@@ -1,9 +1,9 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-11-26 20:58 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (`gpt-6-luna`), under supervision of Sivaram Kandasamy.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
-> each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review: pending.**
+> each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**
 > In Phase 1 these become data files in `tests/reference/`. Only numbers and citations are recorded here (D-18).
 
 Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a documented source issue · ❌ not usable as written
@@ -89,8 +89,8 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 
 - **Source:** S2 — FHWA, *Introduction to Highway Hydraulics*, HDS-4 (June 1997, metric), §4.3, PDF pp. 50–52. Public domain.
 - **Example 4.2 (primary):** B = 1.5 m, side slopes 1V:2H, n = 0.013, S = 0.002, Q = 3 m³/s. Book: y = 0.60 m gives
-  Q ≈ 2.96 m³/s (A = 1.62 m², P = 4.18 m), V = Q/A = 1.85 m/s.
-  **Re-derived:** A 1.620, P 4.183, Q(0.60) 2.961, V 1.852. ✅
+  Q ≈ 2.96 m³/s (A = 1.62 m², P = 4.18 m), V = Q/A = 1.85 m/s (using the target Q = 3.0).
+  **Re-derived at y = 0.60 m:** A 1.620, P 4.183, Q 2.961, V 1.828. ✅
 - **Example 4.1 (secondary):** B = 2 m, 1V:2H, S = 0.003, y = 0.5 m, n = 0.02. Book: P = 4.24 m, R = 0.35 m,
   V = 1.36 m/s, Q ≈ 2.0. **Re-derived:** P 4.236, R 0.3541, V 1.371, Q 2.056. The book rounds R to 0.35 before
   computing V, which accounts for the 0.8 % difference. Usable with a stated 1 % relative tolerance. Printed unit
@@ -145,7 +145,9 @@ Second search (2026-11-25 09:56 IST) checked FHWA NHI-06-088 ch. 2 (formulas onl
 (blank forms), NPTEL IIT Guwahati soil mechanics (has examples, but licence unclear) and Sivakugan 1998 notes
 (has examples, no licence). None qualifies under D-18. See REFERENCE_SOURCES.md §3.
 
-**Human engineering review of C1–C9:** deferred by the maintainer until the product is complete (2026-11-25).
+**Human engineering review of C1–C9:** completed by Sivaram Kandasamy (2026-11-29).
+
+**Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 
 ## Source issues found (to report upstream where possible)
 

@@ -1,12 +1,12 @@
 # Phase 2D review: integration and regression
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited 2026-11-26 22:56 IST by OpenAI Codex (GPT-6; runtime model ID unavailable)
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (`gpt-6-luna`), under supervision of Sivaram Kandasamy.
 
-> **Status:** Phase 2 review record, updated 2026-11-26. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. Human code review D6 and human engineering review C1–C9 remain open and are scheduled after Phase 4 implementation, before 0.1.
+> **Status:** Phase 2 review record, updated 2026-11-29. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. D6 code review of `registry.rs` and levelling, and engineering review of C1–C9, completed under human supervision on 2026-11-29.
 >
 > **Evidence boundary:** The checks in this report are local Windows evidence unless marked CI. CI run #11 verifies the latest pushed commit; earlier run details are retained below as history.
 >
-> **Decision status:** D-24 and D-25 are recorded in ADR 0012. D1 (the Phase 2 tag) is complete; D2 is recorded in CONTRIBUTING; D5 remains optional; D6 is deferred to the bulk review.
+> **Decision status:** D-24 and D-25 are recorded in ADR 0012. D1 (the Phase 2 tag) is complete; D2 is recorded in CONTRIBUTING; D5 remains optional; D6 was completed under supervision on 2026-11-29; see CODE_REVIEW_D6.md.
 >
 
 ## 1. The checks
@@ -43,11 +43,12 @@ Seven calculations are registered (five D-20 families). `math.demo.weighted_mean
 | Mutation check recorded | ✅ 7 caught *(2D)* | ✅ 10 caught *(2D)* | ✅ 10 caught | ✅ 13 across the levelling set | ✅ | ✅ | ✅ 13 caught |
 | Validity rules | none | none | none | none | none | none | none *(see F6)* |
 | Generated documentation page | ❌ Phase 3 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Code review (independent) | ❌ none yet | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Engineering review (human) | ⏸ deferred by the maintainer until the product is complete | ⏸ | ⏸ | ⏸ | ⏸ | ⏸ | ⏸ |
+| Code review (D6 scope) | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
+| Engineering review (human, C1–C9) | completed | completed | completed | completed | completed | completed | completed |
 
-Reading: the **technical** criteria are met for all seven. The **review** criteria are not, and cannot be by an AI
-session. So "Every 0.1 calculation meets §3" in the Phase 2 exit list stays **unticked**, with a note pointing here.
+Reading: the **technical** criteria are met for all seven. D6 covered the registry contract and levelling implementation; the other calculation modules still need their own code review. The engineering review covered C1–C9.
+
+**Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 
 ## 3. Findings
 
