@@ -1,6 +1,6 @@
-# Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 11:00 IST · last edited 2026-11-28 14:13 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+# Provenance: First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 11:00 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
 # Continuous integration (Phase 1, planning/ACCEPTANCE_CRITERIA.md): build and test on Windows, macOS and Linux
-# with the minimum supported Rust (1.98, D-10) and latest stable; formatting; clippy; cargo-deny; the engine
+# with the minimum supported Rust (1.98, D-10) and latest stable; formatting; clippy; cargo-audit and cargo-deny; the engine
 # dependency rule; DCO sign-off (D-11); the whole test suite with networking disabled (docs/OFFLINE_POLICY.md).
 # Actions are pinned to commit SHAs (docs/SECURITY.md).
 name: CI
@@ -71,7 +71,7 @@ jobs:
             cargo test --locked --offline --workspace
 
   dependencies:
-    name: dependency rule and cargo-deny
+    name: dependency and security audits
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,6 +81,12 @@ jobs:
         uses: EmbarkStudios/cargo-deny-action@81891abc19297b21343b15ef67dc61e4aea74fda # v2.1.4
         with:
           command: check
+      - name: Install cargo-audit
+        run: cargo install --locked cargo-audit --version 0.23.0
+      - name: cargo-audit (workspace lockfiles)
+        run: |
+          cargo audit --file Cargo.lock
+          cargo audit --file bindings/python/Cargo.lock
 
   dco:
     name: DCO sign-off

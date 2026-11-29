@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited 2026-11-28 14:15 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -13,7 +13,7 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | **1** | Architecture and Rust core *(done — tag `phase-1-done`)* | Cargo workspace, `civkit-core` registry and contract, CI on Windows/macOS/Linux | — |
 | **2** | Units, geometry, calculations, validation *(done — tag `phase-2-done`)* | civkit-units, civkit-geometry, the 0.1 calculation set with reference tests | — |
 | **3** | Python bindings + local MCP server *(done — tag `phase-3-done`)* | `bindings/python`, `integrations/mcp`, cross-interface parity tests | — |
-| **4** | Drawing model + DXF analysis *(current: the DXF reader is done; the analysis layer is decided (D-28) and being built, its geometry first)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | **0.1** |
+| **4** | Drawing model + DXF analysis *(implementation and fuzz-duration gates complete; bulk human review and release checks remain)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | **0.1** |
 | **5** | AutoCAD / Civil 3D integration | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** |
 | **6** | Standalone desktop app | Tauri 2 app with forms generated from the registry; SQLite history | 0.3 |
 | **7** | Expansion and community | Design codes, MATLAB wrapper, more domains, external contributors | 0.4+ |
@@ -29,12 +29,15 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
    - done, in `civkit-drawing`: the JSON drawing report and the CSV schedule;
    - done: the report from Python (`civkit.drawing`) and MCP (`drawing.analyze`), with parity tests;
    - done: the measured heap check (A4) and fuzzing of read + analyse (A9); every analysis gate closed.
-2. Fuzz the DXF reader for 8 hours in total (the running total is in
-   [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md)).
-3. Bulk human review: the D6 code review and, separately, the engineering review of the calculations; the DXF results
-   and fixtures; the generated documentation.
-4. The release checklist: generated pages reviewed; the offline CI job and the disclaimer in every interface (both
-   added 2026-11-28, ticked after CI); release notes and checksums; tag `v0.1.0`.
+2. **Done:** 8 h 50 min of DXF fuzzing recorded through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651); every fuzz step passed. X2 artifacts from
+   Fuzz #17–#21 await triage.
+3. **Done:** fixture-wide quantity, unit-check and schedule parity passed in CI #40 and Python #25; `cargo-deny`'s
+   advisory/security checks are green. The offline CI and disclaimer checks are also green. **In progress:** the
+   `cargo-audit` CI scan is configured for both Rust lockfiles and awaits its first green run. A draft 0.1.0 release
+   note is prepared; final checksums wait for the reviewed release artifacts.
+4. **Next week:** bulk human review: D6 code review and, separately, engineering review of the calculations; DXF
+   results and fixtures (including X2 artifact triage); generated documentation. Record each outcome.
+5. After sign-off, freeze the release artifacts, generate and publish their checksums, and tag `v0.1.0`.
 
 After 0.1, Phase 5 (AutoCAD / Civil 3D) leads to 0.2.
 

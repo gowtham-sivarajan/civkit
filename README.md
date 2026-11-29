@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST · last edited 2026-11-28 14:15 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -10,14 +10,16 @@
 > assistants, with identical results (both are built from source for now; nothing is on PyPI or crates.io yet).
 > **Current: Phase 4** (drawing model and DXF), which completes release 0.1:
 > - CivKit's own DXF reader is in `main` (D-27, [ADR 0015](planning/decisions/0015-dxf-reader.md)).
-> - The drawing analysis is decided (D-28, [ADR 0016](planning/decisions/0016-drawing-analysis.md)) and is being
->   built, tests first. Its geometry (transformations, areas of regions with holes, a bounded intersection check)
->   bounded block and MINSERT expansion, quantities by layer, drawing units, the unit check, and the JSON report and
->   CSV schedule are written, in Rust, Python (`civkit.drawing`) and MCP (`drawing.analyze`, behind `--drawing-root`).
+> - Drawing analysis is complete (D-28): geometry transforms and regions, bounded block/MINSERT expansion, quantities
+>   and unit checks, and JSON/CSV reports, exposed in Rust, Python (`civkit.drawing`) and MCP (`drawing.analyze`, behind
+>   `--drawing-root`).
 > - Every analysis gate (ADR 0016 A1–A9) passes; A5 and A6 are closed with their own end-to-end tests.
-> - Fuzzing stands at 2 h 30 min of the 8 hours required before 0.1.
-> - Release checks in progress: the disclaimer is shown by every interface, and the whole test suite runs in CI with
->   networking disabled.
+> - Fixture-wide quantity, unit-check and schedule parity is green in CI; the Rust `cargo-deny` advisory/security check is green.
+> - The 8-hour DXF fuzz requirement is met: 8 h 50 min through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651); every fuzz step passed.
+>   X2 disagreement artifacts from Fuzz #17–#21 remain for triage during the bulk review.
+> - Bulk human reviews are scheduled to start next week; the 0.1 tag follows their sign-off.
+> - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
+>   networking disabled (both green in CI).
 >
 > There is no release yet. Exit criteria and current status: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 

@@ -1,6 +1,6 @@
 # Security
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST · last edited 2026-11-27 22:53 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
 
 > **Status:** Draft. No released versions yet.
 
@@ -30,7 +30,8 @@ CivKit runs locally and has no server, so the main risks come from **untrusted i
 ## 4. Supply chain
 
 - Lockfiles (`Cargo.lock`, Python and npm lockfiles) are committed.
-- `cargo-audit` and `cargo-deny` (advisories, licences, bans) run in CI; `pip-audit` and `npm audit` for their parts.
+- `cargo-audit` (RustSec advisories) and `cargo-deny` (advisories, licences, bans and sources) run in CI against both
+  the root and Python workspace lockfiles; `pip-audit` and `npm audit` cover their respective dependencies.
 - Keep dependencies few; every new dependency is justified in its pull request.
 - GitHub Actions pinned to commit SHAs.
 - Releases publish SHA-256 checksums.
