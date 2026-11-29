@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -63,7 +63,7 @@
   `ci.yml` builds, then runs `cargo test --offline` for the whole workspace in a network namespace with no
   interfaces, and first proves that namespace cannot reach the network. Python's P1 and P5 already install and run the
   wheel offline. Passed in [CI #40](https://github.com/gowtham-sivarajan/civkit/actions/runs/46127442637) on `2ca2333`; Python #25 in [Python workflow #25](https://github.com/gowtham-sivarajan/civkit/actions/runs/46127442636) on the same commit.)*
-- [ ] `cargo-audit` / `cargo-deny` clean ([SECURITY.md](../docs/SECURITY.md)). *(`cargo-deny` advisory, licence, ban and source checks passed in [CI #40](https://github.com/gowtham-sivarajan/civkit/actions/runs/46127442637) and [Python #25](https://github.com/gowtham-sivarajan/civkit/actions/runs/46127442636) on `2ca2333`. A pinned `cargo-audit` version is now configured for both Rust lockfiles in CI; close this item when that run is green.)*
+- [x] `cargo-audit` / `cargo-deny` clean ([SECURITY.md](../docs/SECURITY.md)). *(`cargo-deny` advisory, licence, ban and source checks passed in [CI #41](https://github.com/gowtham-sivarajan/civkit/actions/runs/46232131199) and [Python #26](https://github.com/gowtham-sivarajan/civkit/actions/runs/46232131201); `cargo-audit` 0.23.0 passed against both Rust lockfiles in CI #41.)*
 - [ ] Every public calculation has a generated doc page.
 - [x] Disclaimer shown in every interface ([ENGINEERING_STANDARDS §7](../docs/ENGINEERING_STANDARDS.md)), with no
   change to the JSON contract (D-13):

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -134,8 +134,8 @@ acceptance item is ticked with its evidence.
    (Python documentation and display, MCP instructions and tool descriptions; no contract change) and the offline CI
    job (`cargo test --offline` with no network interface); `cargo-deny` advisories, licences, bans and sources are green
    in CI #40 / Python #25; fixture-wide quantity, unit-check and schedule parity is green in CI #40 / Python #25.
-   **In progress:** `cargo-audit` is configured for both Rust lockfiles; await its first green CI run. **Open after
-   human sign-off:** freeze the release artifacts, publish their checksums, and tag `v0.1.0`.
+   `cargo-audit` 0.23.0 passed on both Rust lockfiles in CI #41. **Open after human sign-off:** freeze the release
+   artifacts, publish their checksums, and tag `v0.1.0`.
 
 Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) §Phase 4.
 

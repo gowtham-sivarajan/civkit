@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -14,7 +14,7 @@
 >   and unit checks, and JSON/CSV reports, exposed in Rust, Python (`civkit.drawing`) and MCP (`drawing.analyze`, behind
 >   `--drawing-root`).
 > - Every analysis gate (ADR 0016 A1–A9) passes; A5 and A6 are closed with their own end-to-end tests.
-> - Fixture-wide quantity, unit-check and schedule parity is green in CI; the Rust `cargo-deny` advisory/security check is green.
+> - Fixture-wide quantity, unit-check and schedule parity is green in CI; Rust `cargo-audit` and `cargo-deny` checks are green.
 > - The 8-hour DXF fuzz requirement is met: 8 h 50 min through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651); every fuzz step passed.
 >   X2 disagreement artifacts from Fuzz #17–#21 remain for triage during the bulk review.
 > - Bulk human reviews are scheduled to start next week; the 0.1 tag follows their sign-off.

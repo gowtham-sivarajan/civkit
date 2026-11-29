@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -32,9 +32,9 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 2. **Done:** 8 h 50 min of DXF fuzzing recorded through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651); every fuzz step passed. X2 artifacts from
    Fuzz #17–#21 await triage.
 3. **Done:** fixture-wide quantity, unit-check and schedule parity passed in CI #40 and Python #25; `cargo-deny`'s
-   advisory/security checks are green. The offline CI and disclaimer checks are also green. **In progress:** the
-   `cargo-audit` CI scan is configured for both Rust lockfiles and awaits its first green run. A draft 0.1.0 release
-   note is prepared; final checksums wait for the reviewed release artifacts.
+   advisory/security checks are green, and `cargo-audit` passed on both Rust lockfiles in CI #41. The offline CI and
+   disclaimer checks are also green. A draft 0.1.0 release note is prepared; final checksums wait for the reviewed
+   release artifacts.
 4. **Next week:** bulk human review: D6 code review and, separately, engineering review of the calculations; DXF
    results and fixtures (including X2 artifact triage); generated documentation. Record each outcome.
 5. After sign-off, freeze the release artifacts, generate and publish their checksums, and tag `v0.1.0`.
