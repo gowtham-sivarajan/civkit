@@ -1,6 +1,6 @@
 # API Design
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-11-28 14:15 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable)
 
 > **Status:** Phase 0 deliverable — no open TBDs. The nine former TBDs were resolved in task 0.7 and accepted by the
 > maintainer on 2026-11-25 (D-19, [ADR 0007](../planning/decisions/0007-api-contract-details.md)); summary in §12.
@@ -46,6 +46,8 @@ from JSON when unused, so scalar calculations keep their exact shape.
 | Descriptor | `groups` | Named index sets: `name`, `item` (singular label), `min_len` (≥ 1), `description`. All lists in a group have the same length. |
 | Output | `kind`, `length` | A list output declares `length`: `group`, `offset` ∈ {−1, 0, +1} and `item`. Its length is the group's length plus `offset`. |
 
+- Group names are descriptor references in a namespace separate from input and output field names. Matching spellings
+  are allowed; a group name is not a request field.
 - An item label names an **index set** (group, offset). Outputs that share both may share a label; one label never
   names two different index sets.
 - **Limit:** at most 10 000 elements in any list, input or output. A group's maximum is 10 000 minus the largest

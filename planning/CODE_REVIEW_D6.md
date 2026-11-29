@@ -1,6 +1,6 @@
 # D6 code review: guide and record
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 22:24 IST · last edited 2026-11-29 19:48 IST by GPT-6 Luna (`gpt-6-luna`), under supervision of Sivaram Kandasamy.
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 22:24 IST · review record completed 2026-11-29 19:48 IST under supervision of Sivaram Kandasamy; maintainer follow-up last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable).
 
 > **Status:** **Completed under human supervision (2026-11-29).** Findings R1–R3 were reproduced, fixed, and covered by
 > regression tests. Sivaram Kandasamy supervised and accepted the review outcome; see §6.
@@ -89,3 +89,10 @@ Answers to the five questions in §2:
 **Implementation and record attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:48 IST.
 
 D6 is closed. The completed review and engineering-review status are recorded in [PHASE_2D_REVIEW.md](PHASE_2D_REVIEW.md), [REFERENCE_CASES.md](REFERENCE_CASES.md), and [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+
+### Maintainer follow-up on question 3 (2026-11-29)
+
+The question about group-name collisions was left separate from R1–R3. API_DESIGN §2.1 now states the existing
+descriptor model explicitly: group names and input/output field names are separate namespaces, so matching spellings
+are allowed. A group name is metadata referenced by list inputs and outputs, not a request field. This required a
+documentation clarification, not a code change.

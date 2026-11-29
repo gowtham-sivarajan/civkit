@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 20:16 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -13,7 +13,7 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | **1** | Architecture and Rust core *(done — tag `phase-1-done`)* | Cargo workspace, `civkit-core` registry and contract, CI on Windows/macOS/Linux | — |
 | **2** | Units, geometry, calculations, validation *(done — tag `phase-2-done`)* | civkit-units, civkit-geometry, the 0.1 calculation set with reference tests | — |
 | **3** | Python bindings + local MCP server *(done — tag `phase-3-done`)* | `bindings/python`, `integrations/mcp`, cross-interface parity tests | — |
-| **4** | Drawing model + DXF analysis *(implementation and fuzz-duration gates complete; bulk human review and release checks remain)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | **0.1** |
+| **4** | Drawing model + DXF analysis *(implementation and fuzz-duration gates complete; scoped human reviews recorded; remaining review and release checks tracked below)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | **0.1** |
 | **5** | AutoCAD / Civil 3D integration | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** |
 | **6** | Standalone desktop app | Tauri 2 app with forms generated from the registry; SQLite history | 0.3 |
 | **7** | Expansion and community | Design codes, MATLAB wrapper, more domains, external contributors | 0.4+ |
@@ -35,8 +35,10 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
    advisory/security checks are green, and `cargo-audit` passed on both Rust lockfiles in CI #41. The offline CI and
    disclaimer checks are also green. A draft 0.1.0 release note is prepared; final checksums wait for the reviewed
    release artifacts.
-4. **Next week:** bulk human review: D6 code review and, separately, engineering review of the calculations; DXF
-   results and fixtures (including X2 artifact triage); generated documentation. Record each outcome.
+4. **Human reviews recorded 2026-11-29:** engineering review C1–C9 and D6 review of `registry.rs` plus `levelling.rs`;
+   R1–R3 were fixed and regression-tested. **Still open:** code review of the other calculation modules, human review
+   of generated calculation pages and DXF results, and triage of X2 artifacts from Fuzz #17–#21. Track each outcome
+   in [ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 5. After sign-off, freeze the release artifacts, generate and publish their checksums, and tag `v0.1.0`.
 
 After 0.1, Phase 5 (AutoCAD / Civil 3D) leads to 0.2.

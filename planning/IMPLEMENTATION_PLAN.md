@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 20:16 IST.
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -127,9 +127,10 @@ acceptance item is ticked with its evidence.
    target runs read + analyse + report + schedule (A9). **Done:** 8 h 50 min recorded through Fuzz #21; every fuzz
    step passed. **Open:** triage the saved X2 disagreement artifacts from Fuzz #17–#21 (recorded in the maintainer's
    local DXF cross-check log).
-5. **Next week:** complete the bulk human review: D6, the separate C1-C9 engineering review, Phase 4 DXF results and
-   fixtures (including X2 artifact triage), and generated documentation. Record each outcome; keep the D6 and
-   engineering approvals separate. **Open.**
+5. **Human review status (2026-11-29):** engineering review C1–C9 and D6 review of the shared registry plus
+   `levelling.rs` are recorded as complete; D6 findings R1–R3 were fixed and regression-tested. **Open:** code review
+   of the other calculation modules, human review of generated pages and DXF results, and X2 artifact triage from
+   Fuzz #17–#21. Record each outcome separately; see [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 6. Release checks that need no reviewer. **Done 2026-11-28, green in CI #40 and Python #25 on `2ca2333`:** the disclaimer in every interface
    (Python documentation and display, MCP instructions and tool descriptions; no contract change) and the offline CI
    job (`cargo test --offline` with no network interface); `cargo-deny` advisories, licences, bans and sources are green

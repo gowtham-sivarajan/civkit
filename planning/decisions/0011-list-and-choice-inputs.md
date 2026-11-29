@@ -1,6 +1,6 @@
 # ADR 0011 — List and choice inputs in the calculation contract
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 22:03 IST · last edited 2026-11-25 22:03 IST
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 22:03 IST · implementation clarification added 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable)
 
 - **Status:** Accepted (maintainer, 2026-11-25: direction 21:32 IST, design 21:49 IST, final correction 21:54 IST)
 - **Decision ID:** D-23
@@ -36,6 +36,8 @@ design are in [CONTRACT_LISTS_PROPOSAL.md](../CONTRACT_LISTS_PROPOSAL.md).
 ## Consequences
 
 - API_DESIGN §2, §3, §5, §6, §7, §8 and §11 and `tests/reference/README.md` are updated.
+- **Implementation clarification (2026-11-29):** group names are descriptor references, separate from input/output
+  field names. Matching spellings are allowed; a group name is not a request field (API_DESIGN §2.1).
 - `civkit-core` is extended first, tests first. Then traverse, levelling and earthwork, one at a time, each with
   its descriptor proposed for review before coding.
 - Not in 0.1: optional lists, list defaults, DMS lists, nested lists, records, and machine-readable conditional

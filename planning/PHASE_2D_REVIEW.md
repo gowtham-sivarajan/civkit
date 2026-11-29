@@ -1,6 +1,6 @@
 # Phase 2D review: integration and regression
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (`gpt-6-luna`), under supervision of Sivaram Kandasamy.
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable).
 
 > **Status:** Phase 2 review record, updated 2026-11-29. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. D6 code review of `registry.rs` and levelling, and engineering review of C1–C9, completed under human supervision on 2026-11-29.
 >
@@ -42,8 +42,10 @@ Seven calculations are registered (five D-20 families). `math.demo.weighted_mean
 | Trace present, correct, units and values asserted | ✅ *(fixed in 2D)* | ✅ *(fixed in 2D)* | ✅ *(hardened)* | ✅ | ✅ | ✅ | ✅ |
 | Mutation check recorded | ✅ 7 caught *(2D)* | ✅ 10 caught *(2D)* | ✅ 10 caught | ✅ 13 across the levelling set | ✅ | ✅ | ✅ 13 caught |
 | Validity rules | none | none | none | none | none | none | none *(see F6)* |
-| Generated documentation page | ❌ Phase 3 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Code review (D6 scope) | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
+| Generated documentation page exists | ✅ Phase 3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| D6 shared-code review | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
+| Calculation-module code review | pending | pending | pending | covered by D6 | covered by D6 | covered by D6 | pending |
+| Generated page human review | pending | pending | pending | pending | pending | pending | pending |
 | Engineering review (human, C1–C9) | completed | completed | completed | completed | completed | completed | completed |
 
 Reading: the **technical** criteria are met for all seven. D6 covered the registry contract and levelling implementation; the other calculation modules still need their own code review. The engineering review covered C1–C9.
@@ -66,7 +68,7 @@ Each finding says what it was, how it was found, and what was done. "Fixed" mean
 | **F8** | **Descriptor text and verification records were not machine-checked.** | Review | **Fixed:** two guards. Every descriptor has a title, summary, references, assumptions, examples and a description for every input and output. Every reference case has a title, a provenance line naming a model, and a `verification` text. |
 | **F9** | **The beam's maximum shear and moment are still missing.** D-20 allows them only with one more openly licensed worked example, and it allows moving them to a later release if none is found. | Known since 2C | **Open** (D4). **Decided: D-25** (ADR 0012): deferred from 0.1; the search continues. |
 | **F10** | **`cargo-deny` is not installed locally**, so advisories (RustSec) were not checked here. The licence and ban rules were checked by script against the lockfile. | Review | **Resolved by CI** (cargo-deny job green on `948a49a`); a local install stays optional (D5). One legacy licence spelling, `MIT/Apache-2.0` (`core_detect`), is how `cargo-deny` itself would read "MIT or Apache-2.0", but it was not run. |
-| **F11** | **All code and tests were written by an AI model, with the same model family doing the review.** The independence in this project comes from outside computations (exact rational and 70-digit arithmetic, mutation checks), not from a second reader. | Review | **Open** (D6): a human code review is still missing, as §3 requires. |
+| **F11** | **All code and tests were written by an AI model, with the same model family doing the review.** The independence in this project comes from outside computations (exact rational and 70-digit arithmetic, mutation checks), not from a second reader. | Review | **Partly resolved 2026-11-29:** D6 review of the shared registry and levelling was completed under human supervision; code review of the other calculation modules remains open before 0.1. |
 
 ## 4. Not verified in 2D
 
@@ -87,7 +89,7 @@ Each finding says what it was, how it was found, and what was done. "Fixed" mean
 | **D3** | Validity rules (F6): accept "no stated range, so no rule" as the standard, and say so in ENGINEERING_STANDARDS §1 and ACCEPTANCE §3, or require one per calculation (for example a Manning's n range with a cited source)? | Accept the first, in writing. Inventing ranges would be unverified engineering content. **Decided 2026-11-26: D-24.** |
 | **D4** | Beam maximum shear and moment (F9): keep searching for an open example, or move them explicitly to a later release now? | Move them explicitly, and keep searching in the background. The five families are otherwise complete. **Decided 2026-11-26: D-25.** |
 | **D5** | Install cargo-deny locally? | Optional; CI runs cargo-deny, so local installation is not a blocker. |
-| **D6** | Human code review (F11): who and when? | Before 0.1, bundled at the end of Phase 4 with the separate C1–C9 human engineering review. The reviewer uses [CODE_REVIEW_D6.md](CODE_REVIEW_D6.md); D6 stays open until a human signs it off. |
+| **D6** | Human code review (F11): who and when? | **Completed 2026-11-29 under human supervision** for `registry.rs` and `levelling.rs`; R1–R3 were fixed and regression-tested. The other calculation modules still need code review. See [CODE_REVIEW_D6.md](CODE_REVIEW_D6.md). |
 
 ## 6. What changed in the working tree for 2D
 

@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:42 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 20:16 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -17,7 +17,9 @@
 > - Fixture-wide quantity, unit-check and schedule parity is green in CI; Rust `cargo-audit` and `cargo-deny` checks are green.
 > - The 8-hour DXF fuzz requirement is met: 8 h 50 min through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651); every fuzz step passed.
 >   X2 disagreement artifacts from Fuzz #17–#21 remain for triage during the bulk review.
-> - Bulk human reviews are scheduled to start next week; the 0.1 tag follows their sign-off.
+> - Human reviews recorded 2026-11-29: engineering review of C1–C9, and D6 review of the shared registry and levelling; findings R1–R3 were fixed in `9744563` with regression tests.
+> - Still open before 0.1: code review of the other calculation modules, human review of generated pages and DXF results, and X2 artifact triage. See [acceptance criteria](planning/ACCEPTANCE_CRITERIA.md).
+> - CI, Python and Fuzz workflows passed on the latest push, `1976929`: [CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/46272160767), [Python](https://github.com/gowtham-sivarajan/civkit/actions/runs/46272160778), [Fuzz](https://github.com/gowtham-sivarajan/civkit/actions/runs/46272160882).
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).
 >
@@ -65,8 +67,8 @@ available in every interface with the same inputs, the same results and the same
 | | [`DECISIONS.md`](planning/DECISIONS.md) | Every decision and its status; records in `planning/decisions/`. |
 | | [`REFERENCE_SOURCES.md`](planning/REFERENCE_SOURCES.md) | Openly licensed sources for reference cases. |
 | | [`REFERENCE_CASES.md`](planning/REFERENCE_CASES.md) | Collected worked examples, re-derivations, source errata, 0.1 coverage. |
-| | [`PHASE_2D_REVIEW.md`](planning/PHASE_2D_REVIEW.md) | Phase 2 integration and regression review: checks, findings, decisions needed (2026-11-26). |
-| | [`CODE_REVIEW_D6.md`](planning/CODE_REVIEW_D6.md) | Guide and record for the first human code review (`registry.rs`, `levelling.rs`); open. |
+| | [`PHASE_2D_REVIEW.md`](planning/PHASE_2D_REVIEW.md) | Phase 2 integration and regression review: checks, findings, and the 2026-11-29 human-review status. |
+| | [`CODE_REVIEW_D6.md`](planning/CODE_REVIEW_D6.md) | Record of the supervised D6 review (`registry.rs`, `levelling.rs`), findings and fixes. |
 | | [`MCP_SDK_PROPOSAL.md`](planning/MCP_SDK_PROPOSAL.md) | D-13: the MCP SDK, its pinned version and how the contract maps onto MCP (accepted, ADR 0013). |
 | | [`PYTHON_BINDINGS_PROPOSAL.md`](planning/PYTHON_BINDINGS_PROPOSAL.md) | D-26: Python versions, wheels and the thin binding layer (accepted, ADR 0014). |
 | | [`DXF_READER_PROPOSAL.md`](planning/DXF_READER_PROPOSAL.md) | D-27: CivKit's own DXF reader, its limits and heap budget (accepted, ADR 0015). |

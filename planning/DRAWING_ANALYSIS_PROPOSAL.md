@@ -1,6 +1,6 @@
 # Proposal: drawing analysis (Phase 4, task 3)
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 18:43 IST · last edited 2026-11-27 18:50 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 18:43 IST · last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable)
 
 > **Status:** **Accepted by the maintainer, 2026-11-27: every question Q-A … Q-I as recommended.** Recorded as
 > [ADR 0016](decisions/0016-drawing-analysis.md) (D-28), the source of truth.
@@ -310,4 +310,5 @@ Named A1–A9 (analysis). Tests are written first.
    and a drawing-report section; IMPLEMENTATION_PLAN task 3 and ACCEPTANCE_CRITERIA Phase 4 updated.
 2. Tests first, in order: `Affine2` and `region_area` in `civkit-geometry` (A3, A7); expansion and quantities
    (A1, A4–A6); unit check (A2); schedules; Python and MCP (A8); the fuzz target (A9).
-3. Then task 4's remaining items and the bulk human review before 0.1.
+3. Implementation is complete. Current review, X2 triage and release gates are tracked in
+   [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
