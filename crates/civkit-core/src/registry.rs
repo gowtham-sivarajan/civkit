@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 10:58 IST · last edited 2026-11-27 00:24 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 10:58 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (gpt-6-luna), under supervision of Sivaram Kandasamy.
 
 //! The calculation trait and the registry that validates requests and runs calculations.
 
@@ -408,6 +408,19 @@ fn index_set_len(lengths: &BTreeMap<String, usize>, group: &str, offset: i8) -> 
     usize::try_from(n as i64 + i64::from(offset)).ok()
 }
 
+/// Maximum number of input items in a group, leaving room for its longest positive output offset.
+fn max_group_len(d: &Descriptor, group: &str) -> usize {
+    let largest_offset = d
+        .outputs
+        .iter()
+        .filter_map(|output| output.length.as_ref())
+        .filter(|length| length.group == group)
+        .map(|length| length.offset.max(0) as usize)
+        .max()
+        .unwrap_or(0);
+    MAX_LIST_LEN - largest_offset
+}
+
 /// Checks the request's inputs against the descriptor and returns them in SI, with the trace steps for
 /// conversions that must be visible (bearings to azimuths) and the length of each group.
 fn validate_inputs(d: &Descriptor, request: &Request) -> Result<Validated, Vec<CalcError>> {
@@ -496,6 +509,19 @@ fn validate_inputs(d: &Descriptor, request: &Request) -> Result<Validated, Vec<C
                         .entry(group)
                         .or_default()
                         .push((&spec.name, a.len()));
+                    let max_len = max_group_len(d, group);
+                    if a.len() > max_len {
+                        errors.push(CalcError::for_input(
+                            ErrorCode::InvalidValue,
+                            &spec.name,
+                            format!(
+                                "group '{group}' allows at most {max_len} entries ({item}s); '{}' has {}",
+                                spec.name,
+                                a.len()
+                            ),
+                        ));
+                        continue;
+                    }
                 }
                 match list_to_si(spec, given, item) {
                     Ok((values, list_notes)) => {
@@ -526,15 +552,6 @@ fn validate_inputs(d: &Descriptor, request: &Request) -> Result<Validated, Vec<C
                 ));
             }
         }
-        let largest_offset = d
-            .outputs
-            .iter()
-            .filter_map(|o| o.length.as_ref())
-            .filter(|l| l.group == g.name)
-            .map(|l| l.offset.max(0) as usize)
-            .max()
-            .unwrap_or(0);
-        let max_len = MAX_LIST_LEN - largest_offset;
         if n < g.min_len {
             errors.push(CalcError::for_input(
                 ErrorCode::InvalidValue,
@@ -542,15 +559,6 @@ fn validate_inputs(d: &Descriptor, request: &Request) -> Result<Validated, Vec<C
                 format!(
                     "group '{}' needs at least {} entries ({}s); '{first_name}' has {n}",
                     g.name, g.min_len, g.item
-                ),
-            ));
-        } else if n > max_len {
-            errors.push(CalcError::for_input(
-                ErrorCode::InvalidValue,
-                first_name,
-                format!(
-                    "group '{}' allows at most {max_len} entries ({}s); '{first_name}' has {n}",
-                    g.name, g.item
                 ),
             ));
         }
@@ -676,7 +684,18 @@ fn list_to_si(
         } else {
             match element.as_f64().filter(|v| v.is_finite()) {
                 None => Err(invalid(format!("'{name}[{k}]' must be a finite number"))),
-                Some(v) => Ok(factor.as_ref().map_or(v, |u| u.to_si(v))),
+                Some(v) => {
+                    let si = factor.as_ref().map_or(v, |u| u.to_si(v));
+                    if si.is_finite() {
+                        Ok(si)
+                    } else {
+                        Err(CalcError::for_input(
+                            ErrorCode::OutOfDomain,
+                            name,
+                            format!("'{name}[{k}]' is too large to convert to SI"),
+                        ))
+                    }
+                }
             }
         };
         match converted {
@@ -799,7 +818,16 @@ fn to_si(spec: &InputSpec, given: &InputValue) -> Result<(f64, Option<TraceStep>
                     let unit = Unit::parse(text)
                         .and_then(|u| u.expect(spec.dimension))
                         .map_err(|e| unit_error(name, &e))?;
-                    Ok((unit.to_si(number), None))
+                    let si = unit.to_si(number);
+                    if si.is_finite() {
+                        Ok((si, None))
+                    } else {
+                        Err(CalcError::for_input(
+                            ErrorCode::OutOfDomain,
+                            name,
+                            format!("'{name}' is too large to convert to SI"),
+                        ))
+                    }
                 }
             }
         }
@@ -1019,13 +1047,20 @@ pub fn check_descriptor(d: &Descriptor) -> Result<(), RegistryError> {
         return err("a calculation needs at least one output".into());
     }
     let mut names = BTreeSet::new();
-    for name in d
+    for (kind, name) in d
         .inputs
         .iter()
-        .map(|i| &i.name)
-        .chain(d.outputs.iter().map(|o| &o.name))
+        .map(|input| ("input", input.name.as_str()))
+        .chain(
+            d.outputs
+                .iter()
+                .map(|output| ("output", output.name.as_str())),
+        )
     {
-        if !names.insert(name.as_str()) {
+        if !is_snake_case(name) {
+            return err(format!("{kind} name '{name}' must be non-empty snake_case"));
+        }
+        if !names.insert(name) {
             return err(format!("name '{name}' is used twice"));
         }
     }

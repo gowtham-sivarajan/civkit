@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 22:03 IST · last edited 2026-11-26 00:00 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 22:03 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (gpt-6-luna), under supervision of Sivaram Kandasamy.
 
 //! List and choice inputs (D-23, ADR 0011; planning/CONTRACT_LISTS_PROPOSAL.md §3).
 //!
@@ -383,6 +383,42 @@ fn minimum_and_maximum_lengths() {
         "{}",
         e[0].message
     );
+}
+
+#[test]
+fn oversized_lists_are_rejected_before_elements_are_converted() {
+    let mut inputs = good_inputs();
+    let mut positions = vec![json!(1.0); MAX_LIST_LEN];
+    positions[MAX_LIST_LEN - 1] = json!("invalid element");
+    inputs["positions"]["value"] = json!(positions);
+    inputs["weights"]["value"] = json!(vec![1.0; MAX_LIST_LEN - 1]);
+
+    let e = errors(inputs);
+    assert!(
+        e.iter().any(|error| {
+            error.input.as_deref() == Some("positions")
+                && error.code == ErrorCode::InvalidValue
+                && error.message.contains("at most")
+        }),
+        "{e:?}"
+    );
+    assert!(
+        e.iter().all(|error| error.index != Some(MAX_LIST_LEN - 1)),
+        "the over-limit element must not be converted: {e:?}"
+    );
+}
+
+#[test]
+fn list_unit_conversion_overflow_is_out_of_domain_with_its_index() {
+    let mut inputs = good_inputs();
+    inputs["positions"] = json!({ "value": [1e308, 1.0], "unit": "km" });
+    inputs["weights"]["value"] = json!([1.0, 1.0]);
+
+    let e = errors(inputs);
+    assert_eq!(e.len(), 1, "{e:?}");
+    assert_eq!(e[0].code, ErrorCode::OutOfDomain, "{e:?}");
+    assert_eq!(e[0].input.as_deref(), Some("positions"), "{e:?}");
+    assert_eq!(e[0].index, Some(0), "{e:?}");
 }
 
 #[test]

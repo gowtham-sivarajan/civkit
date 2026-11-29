@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 10:58 IST · last edited 2026-11-27 11:21 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 10:58 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (gpt-6-luna), under supervision of Sivaram Kandasamy.
 
 //! Tests of the JSON contract itself: envelopes, error codes and descriptor checks (`docs/API_DESIGN.md`).
 
@@ -193,6 +193,13 @@ fn units_convert_to_si_before_compute() {
     // the trace is in SI
     assert!((v["trace"][0]["value"].as_f64().expect("number") - 1.8288).abs() < 1e-12);
     assert_eq!(v["trace"][0]["unit"], "m");
+}
+
+#[test]
+fn unit_conversion_overflow_is_rejected_as_out_of_domain() {
+    let v = call(&doubler(), length(json!(1e308), "km"));
+    assert_eq!(single_error_code(&v), "OUT_OF_DOMAIN", "{v}");
+    assert_eq!(v["error"]["input"], "length", "{v}");
 }
 
 #[test]
@@ -458,6 +465,22 @@ fn malformed_descriptors_are_rejected() {
     let mut d = base.clone();
     d.outputs[0].name = "length".into();
     assert!(check_descriptor(&d).is_err(), "duplicate name");
+
+    for bad_name in ["", "Bad Name"] {
+        let mut d = base.clone();
+        d.inputs[0].name = bad_name.into();
+        let message = check_descriptor(&d)
+            .expect_err("bad input name")
+            .to_string();
+        assert!(message.contains("snake_case"), "{bad_name:?}: {message}");
+
+        let mut d = base.clone();
+        d.outputs[0].name = bad_name.into();
+        let message = check_descriptor(&d)
+            .expect_err("bad output name")
+            .to_string();
+        assert!(message.contains("snake_case"), "{bad_name:?}: {message}");
+    }
 }
 
 #[test]
