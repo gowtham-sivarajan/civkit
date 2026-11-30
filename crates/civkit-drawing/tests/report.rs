@@ -266,6 +266,66 @@ fn drawing_text_round_trips_through_json() {
     assert_eq!(layer(&r, layer_name)["counts"]["line"], 1);
 }
 
+#[test]
+fn supported_paper_space_entities_are_listed_without_affecting_totals() {
+    let body = line("LAYOUT", "A1", 0.0) + &format!("{}67\n1\n", line("LAYOUT", "A2", 10.0));
+    let r = json_of(&entities(&body), &AnalysisOptions::default());
+
+    let layout = layer(&r, "LAYOUT");
+    assert_eq!(layout["counts"]["line"], 1, "only model space is measured");
+    assert_eq!(layout["incomplete"], false);
+    assert_eq!(layout["omitted"], 0);
+
+    let listed = r["not_interpreted"]
+        .as_array()
+        .expect("not_interpreted")
+        .iter()
+        .find(|item| item["type"] == "LINE" && item["layer"] == "LAYOUT")
+        .expect("paper-space LINE is listed");
+    assert_eq!(listed["where"], "paper_space");
+    assert_eq!(listed["block"], serde_json::Value::Null);
+    assert_eq!(listed["count"], 1);
+
+    let warning = r["warnings"]
+        .as_array()
+        .expect("warnings")
+        .iter()
+        .find(|item| item["code"] == "NOT_SUPPORTED" && item["entity_type"] == "LINE")
+        .expect("paper-space entity warning");
+    assert_eq!(warning["level"], "info");
+    assert_eq!(warning["count"], 1);
+}
+
+#[test]
+fn si_conversion_overflow_is_null_and_reported() {
+    let body = "0\nCIRCLE\n5\nA1\n8\nLARGE\n10\n0\n20\n0\n30\n0\n40\n5e153\n";
+    let input = entities(body).replace("$INSUNITS\n70\n6", "$INSUNITS\n70\n7");
+    let r = json_of(&input, &AnalysisOptions::default());
+
+    let large = layer(&r, "LARGE");
+    assert!(large["drawing_units"]["circle_area"].as_f64().is_some());
+    assert!(large["si"]["circle_area_m2"].is_null());
+    assert!(
+        r["warnings"]
+            .as_array()
+            .expect("warnings")
+            .iter()
+            .any(|warning| {
+                warning["code"] == "DRAWING_UNITS_CONVERSION_OVERFLOW"
+                    && warning["layer"] == "LARGE"
+                    && warning["feature"] == "SI area conversion overflow"
+            })
+    );
+
+    let analysis = analyze_dxf(input.as_bytes(), &AnalysisOptions::default()).expect("analyses");
+    let rows = parse_csv(&analysis.to_csv().expect("csv"));
+    let circle = rows
+        .iter()
+        .find(|row| row[0] == "LARGE" && row[1] == "circle")
+        .expect("circle row");
+    assert!(circle[7].is_empty(), "overflowed SI area is blank in CSV");
+}
+
 /// Entity rows on request: one per placed, measured entity, with the chain of handles; bounded, and a
 /// truncation is a warning while the totals stay complete.
 #[test]

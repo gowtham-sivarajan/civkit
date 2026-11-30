@@ -76,15 +76,21 @@ The proposal's §3–§11 are the specification. In summary:
 4. **Quantities (Q-D).**
    - Lengths, perimeters and areas by layer and kind. Different kinds are never summed together.
    - Self-intersecting closed polylines: perimeter only, with a warning.
-   - HATCH: edge paths are joined into rings. Several paths are combined by even-odd nesting in a new
-     `civkit_geometry::region_area`, which refuses rings that cross.
+   - HATCH: only normal (group 75 = 0) style and closed boundary paths are measured. Edge paths are joined into
+     rings. Several paths are combined by even-odd nesting in a new `civkit_geometry::region_area`, which refuses
+     rings that cross. Other hatch styles and open polyline boundaries are named as unsupported; they are never
+     treated as closed regions.
    - The all-pairs validity check gets a bounding-box sweep prefilter, giving identical results, plus the work limit.
    - Neumaier summation; no rounding.
 5. **Units (Q-E).**
    - `$INSUNITS` codes converted: 1, 2, 3, 4, 5, 6, 7, 10, 14 and 21 (US survey foot).
    - "Not stated" and 0 (unitless) are reported, never assumed.
    - Other codes give drawing units only and `NOT_SUPPORTED`.
-   - Results are given in drawing units, and in m and m² when the units are known.
+   - Results are given in drawing units, and in m and m² when the units are known and the conversion is representable.
+     A finite drawing-unit total whose SI conversion overflows remains available in drawing units; its SI value is
+     null/blank and `DRAWING_UNITS_CONVERSION_OVERFLOW` names the layer and conversion kind.
+   - A measure or layer sum that overflows before it becomes a finite drawing-unit quantity is omitted with
+     `DRAWING_QUANTITY_OVERFLOW`, distinct from invalid geometry.
 6. **Unit check (Q-F).** P1–P4 are caution warnings, using the rules and thresholds of the proposal's §8.
    They are documented as heuristics. F3 gives exactly these four; the other fixtures give none.
 7. **Schedules (Q-G).**
@@ -97,7 +103,9 @@ The proposal's §3–§11 are the specification. In summary:
    - API_DESIGN §5: clients accept unknown warning codes and treat them as `caution`.
    - One `NOT_SUPPORTED` code, with fields `feature`, `count`, `layer` and `handles`.
    - Geometry notes become `DRAWING_GEOMETRY_NOTE` (info). Precision limited becomes `ROUNDING_SENSITIVE`.
-   - Drawing warning codes as the proposal's §10, aggregated per code, feature and layer, and bounded.
+   - Drawing warning codes as the proposal's §10, aggregated per code, feature and layer, and bounded, including
+     `DRAWING_QUANTITY_OVERFLOW` and `DRAWING_UNITS_CONVERSION_OVERFLOW` for quantities outside the finite numeric
+     range.
    - Totals that leave anything out carry `incomplete` and `omitted`.
    - Two error codes: `DRAWING_UNREADABLE` and `DRAWING_LIMIT`. MCP path problems are `INVALID_VALUE`.
    - Calculations keep ADR 0010 D3's rule.

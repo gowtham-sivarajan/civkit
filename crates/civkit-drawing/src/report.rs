@@ -71,7 +71,7 @@ impl Out {
     }
 }
 
-/// A number in full precision; JSON has no NaN or infinity, so those (never produced) are `null`.
+/// A number in full precision; JSON has no NaN or infinity, so those are `null`.
 fn number(x: f64) -> String {
     if x.is_finite() {
         format!("{x}")
@@ -130,6 +130,15 @@ fn message(i: &Issue) -> &'static str {
         }
         ("NOT_SUPPORTED", Detail::EntityType(_), Level::Info) => {
             "Entities of this type are not interpreted in 0.1; here they carry no quantity (text-like, in paper space, or in a block that is never placed), so no total is affected."
+        }
+        ("NOT_SUPPORTED", Detail::PaperSpaceEntityType(_), _) => {
+            "This supported entity is in paper space, which 0.1 lists without measuring; model-space totals are unaffected."
+        }
+        ("DRAWING_UNITS_CONVERSION_OVERFLOW", _, _) => {
+            "A drawing-unit quantity is finite, but its SI conversion exceeds the numeric range; that converted value is unavailable."
+        }
+        ("DRAWING_QUANTITY_OVERFLOW", _, _) => {
+            "A quantity could not be represented as a finite number and was left out of this layer's totals."
         }
         ("NOT_SUPPORTED", _, Level::Info) => {
             "The size check covered only the first areas; the totals are complete."
@@ -400,8 +409,14 @@ impl Analysis {
             o.s("}")?;
         }
         o.s("],\"not_interpreted\":[")?;
-        for (k, &((kind, layer, place), count)) in d.unsupported_where().iter().enumerate() {
-            o.s(if k == 0 { "{\"type\":" } else { ",{\"type\":" })?;
+        let mut first_uninterpreted = true;
+        for &((kind, layer, place), count) in d.unsupported_where().iter() {
+            o.s(if first_uninterpreted {
+                "{\"type\":"
+            } else {
+                ",{\"type\":"
+            })?;
+            first_uninterpreted = false;
             json_string(&mut o, d.name(kind))?;
             o.s(",\"layer\":")?;
             json_string(&mut o, d.name(layer))?;
@@ -413,6 +428,22 @@ impl Analysis {
             o.s(&format!(",\"where\":\"{where_}\",\"block\":"))?;
             json_opt_string(&mut o, block)?;
             o.s(&format!(",\"count\":{count}}}"))?;
+        }
+        for issue in q.issues() {
+            let Detail::PaperSpaceEntityType(kind) = issue.detail else {
+                continue;
+            };
+            o.s(if first_uninterpreted {
+                "{\"type\":"
+            } else {
+                ",{\"type\":"
+            })?;
+            first_uninterpreted = false;
+            json_string(&mut o, kind)?;
+            o.s(",\"layer\":")?;
+            json_string(&mut o, issue.layer.map_or("", |l| d.name(l)))?;
+            o.s(",\"where\":\"paper_space\",\"block\":null")?;
+            o.s(&format!(",\"count\":{}}}", issue.count))?;
         }
         o.s("],\"warnings\":[")?;
         for (k, i) in q.issues().iter().enumerate() {
@@ -438,6 +469,10 @@ impl Analysis {
                 Detail::EntityType(t) => {
                     o.s(",\"entity_type\":")?;
                     json_string(&mut o, d.name(t))?;
+                }
+                Detail::PaperSpaceEntityType(t) => {
+                    o.s(",\"entity_type\":")?;
+                    json_string(&mut o, t)?;
                 }
                 Detail::UnitCode(c) => o.s(&format!(",\"unit_code\":{c}"))?,
                 Detail::Block(b) => {

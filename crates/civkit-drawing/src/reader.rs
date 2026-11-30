@@ -985,10 +985,12 @@ impl<'a, 'l> Reader<'a, 'l> {
 
     fn hatch(&mut self, c: &mut Common) -> Result<EntityKind, ReadError> {
         let (mut pattern, mut solid, mut elevation) = (None, false, 0.0);
+        let mut style = 0;
+        let mut style_seen = false;
         let mut paths = BVec::new(&self.budget);
         let mut stated_paths = None;
         let mut seen = Seen::default();
-        while let Some(p) = self.field_once(&mut seen, &[2, 70, 30])? {
+        while let Some(p) = self.field_once(&mut seen, &[2, 70, 30, 75])? {
             if self.common(c, &p)? {
                 continue;
             }
@@ -996,6 +998,10 @@ impl<'a, 'l> Reader<'a, 'l> {
                 2 => pattern = Some(self.name(&p)?),
                 70 => solid = p.int::<i32>()? == 1,
                 30 => elevation = p.f64()?,
+                75 => {
+                    style = p.int()?;
+                    style_seen = true;
+                }
                 91 => {
                     stated_paths = Some(p.int::<i64>()?);
                     break;
@@ -1011,7 +1017,16 @@ impl<'a, 'l> Reader<'a, 'l> {
                 .push(Note::HatchNotRead { handle: c.handle })?;
             paths = BVec::new(&self.budget);
         }
-        self.pairs.skip_fields()?; // pattern definition, seed points, gradient: not needed for the boundary
+        while let Some(p) = self.pairs.field()? {
+            if p.code == 75 {
+                if style_seen {
+                    return Err(repeated(&p));
+                }
+                style = p.int()?;
+                style_seen = true;
+            }
+            // Pattern definition, seed points, gradient and other non-boundary fields are not needed.
+        }
         let pattern = match pattern {
             Some(p) => p,
             None => self.intern_str("")?,
@@ -1019,6 +1034,7 @@ impl<'a, 'l> Reader<'a, 'l> {
         Ok(EntityKind::Hatch(Hatch {
             pattern,
             solid,
+            style,
             elevation,
             paths,
         }))

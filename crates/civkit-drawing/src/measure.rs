@@ -76,6 +76,8 @@ pub enum Detail {
     Note(&'static str),
     /// An entity type the reader did not interpret.
     EntityType(NameId),
+    /// A supported entity that is deliberately not measured in paper space.
+    PaperSpaceEntityType(&'static str),
     /// A `$INSUNITS` code.
     UnitCode(i16),
     /// A block (`DRAWING_BLOCK_SCALE_MISMATCH`).
@@ -178,16 +180,20 @@ pub struct Units {
 }
 
 impl Units {
-    /// A length in metres, when the units are known.
+    /// A finite length in metres, when the units are known and the conversion is representable.
     #[must_use]
     pub fn length_m(&self, drawing_units: f64) -> Option<f64> {
-        self.to_metres.map(|f| drawing_units * f)
+        self.to_metres
+            .map(|f| drawing_units * f)
+            .filter(|value| value.is_finite())
     }
 
-    /// An area in square metres, when the units are known.
+    /// A finite area in square metres, when the units are known and the conversion is representable.
     #[must_use]
     pub fn area_m2(&self, drawing_units: f64) -> Option<f64> {
-        self.to_metres.map(|f| drawing_units * f * f)
+        self.to_metres
+            .map(|f| drawing_units * (f * f))
+            .filter(|value| value.is_finite())
     }
 }
 
@@ -318,14 +324,26 @@ struct Sum {
 }
 
 impl Sum {
-    fn add(&mut self, x: f64) {
+    fn add(&mut self, x: f64) -> bool {
+        if !x.is_finite() {
+            return false;
+        }
         let t = self.sum + x;
-        if self.sum.abs() >= x.abs() {
-            self.c += (self.sum - t) + x;
+        if !t.is_finite() {
+            return false;
+        }
+        let correction = if self.sum.abs() >= x.abs() {
+            (self.sum - t) + x
         } else {
-            self.c += (x - t) + self.sum;
+            (x - t) + self.sum
+        };
+        let c = self.c + correction;
+        if !(c.is_finite() && (t + c).is_finite()) {
+            return false;
         }
         self.sum = t;
+        self.c = c;
+        true
     }
 
     fn value(&self) -> f64 {
@@ -354,6 +372,7 @@ const HATCH_AREA: usize = 7;
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Fail {
     Invalid,
+    Overflow(&'static str),
     WorkLimit,
     NotSupported(&'static str),
     NotRead,
@@ -439,9 +458,10 @@ impl Work {
     }
 }
 
-fn geometry_fail(e: GeometryError) -> Fail {
+fn geometry_fail(e: GeometryError, measure: &'static str) -> Fail {
     match e {
         GeometryError::WorkLimitExceeded { .. } => Fail::WorkLimit,
+        GeometryError::Overflow => Fail::Overflow(measure),
         _ => Fail::Invalid,
     }
 }
@@ -466,7 +486,7 @@ fn local(
                     circumference: l.value,
                     area: a.value,
                 },
-                _ => Local::Failed(Fail::Invalid),
+                (Err(e), _) | (_, Err(e)) => Local::Failed(geometry_fail(e, "circle quantity")),
             }
         }
         EntityKind::Arc {
@@ -476,7 +496,9 @@ fn local(
             end_deg,
         } => {
             work.take(1)?;
-            let sweep = (end_deg - start_deg).rem_euclid(360.0);
+            // Reduce each finite angle before subtracting so a DXF using extreme but finite degree
+            // values cannot overflow the difference before its equivalent sweep is found.
+            let sweep = (end_deg.rem_euclid(360.0) - start_deg.rem_euclid(360.0)).rem_euclid(360.0);
             if sweep == 0.0 {
                 Local::Arc {
                     length: 0.0,
@@ -494,7 +516,7 @@ fn local(
                         length: m.value,
                         notes: Notes::from(&m.notes),
                     },
-                    Err(_) => Local::Failed(Fail::Invalid),
+                    Err(e) => Local::Failed(geometry_fail(e, "arc length")),
                 }
             }
         }
@@ -544,7 +566,7 @@ fn polyline(
     let curved = v.iter().take(curved_segments).any(|x| x.bulge != 0.0);
     let length = match polyline_length(&v, p.closed, None) {
         Ok(m) => m,
-        Err(_) => return Ok(Local::Failed(Fail::Invalid)),
+        Err(e) => return Ok(Local::Failed(geometry_fail(e, "polyline length"))),
     };
     if !p.closed {
         return Ok(Local::Open {
@@ -555,7 +577,10 @@ fn polyline(
     }
     let (area, notes) = match polygon_area_limited(&v, None, pairs) {
         Ok(a) => (Ok(a.area), Notes::from(&a.notes)),
-        Err(e) => (Err(geometry_fail(e)), Notes::from(&length.notes)),
+        Err(e) => (
+            Err(geometry_fail(e, "polyline area")),
+            Notes::from(&length.notes),
+        ),
     };
     Ok(Local::Closed {
         perimeter: length.value,
@@ -568,7 +593,11 @@ fn polyline(
 /// A hatch boundary path as a ring of bulged vertices.
 fn path_ring(boundary: &Boundary) -> Result<Vec<GVertex>, Fail> {
     match boundary {
-        Boundary::Polyline { vertices, .. } => Ok(gvertices(vertices).collect()),
+        Boundary::Polyline {
+            vertices,
+            closed: true,
+        } => Ok(gvertices(vertices).collect()),
+        Boundary::Polyline { closed: false, .. } => Err(Fail::NotSupported("open hatch boundary")),
         Boundary::NotSupported { edge } => Err(Fail::NotSupported(match edge {
             EdgeKind::Ellipse => "hatch ellipse edge",
             EdgeKind::Spline => "hatch spline edge",
@@ -611,6 +640,13 @@ fn path_ring(boundary: &Boundary) -> Result<Vec<GVertex>, Fail> {
                         // each, negative when clockwise.
                         let b = turn * (sweep.to_radians() / 8.0).tan();
                         let (p0, pm, p1) = (at(from), at(from + turn * sweep / 2.0), at(to));
+                        if [p0, pm, p1]
+                            .iter()
+                            .flat_map(|p| [p.0, p.1])
+                            .any(|coordinate| !coordinate.is_finite())
+                        {
+                            return Err(Fail::Overflow("hatch boundary"));
+                        }
                         ring.push(GVertex::new(p0.0, p0.1, b));
                         ring.push(GVertex::new(pm.0, pm.1, b));
                         ends.push((p0, p1));
@@ -618,6 +654,9 @@ fn path_ring(boundary: &Boundary) -> Result<Vec<GVertex>, Fail> {
                 }
             }
             // Consecutive edges must join within ε of the path (GEOMETRY §5 rule over its points).
+            if ends.is_empty() {
+                return Err(Fail::Invalid);
+            }
             let pts = ends.iter().flat_map(|&(a, b)| [a, b]);
             let (mut lo, mut hi, mut m) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN), 0.0_f64);
             for (x, y) in pts {
@@ -627,10 +666,17 @@ fn path_ring(boundary: &Boundary) -> Result<Vec<GVertex>, Fail> {
             }
             let d = (hi.0 - lo.0).hypot(hi.1 - lo.1);
             let eps = (1e-9 * d).max(1024.0 * ulp(m));
+            if !(d.is_finite() && eps.is_finite()) {
+                return Err(Fail::Overflow("hatch boundary"));
+            }
             for k in 0..ends.len() {
                 let (_, end) = ends[k];
                 let (next, _) = ends[(k + 1) % ends.len()];
-                if (end.0 - next.0).hypot(end.1 - next.1) > eps {
+                let gap = (end.0 - next.0).hypot(end.1 - next.1);
+                if !gap.is_finite() {
+                    return Err(Fail::Overflow("hatch boundary"));
+                }
+                if gap > eps {
                     return Err(Fail::NotSupported("hatch boundary not joined"));
                 }
             }
@@ -645,6 +691,9 @@ fn hatch(
     work: &mut Work,
     pairs: &mut WorkLimit,
 ) -> Result<Local, AnalysisError> {
+    if h.style != 0 {
+        return Ok(Local::Failed(Fail::NotSupported("hatch style")));
+    }
     if h.paths.is_empty() {
         return Ok(Local::Failed(Fail::NotRead));
     }
@@ -685,10 +734,7 @@ fn hatch(
             }
         }
         Err(e) => Local::Hatch {
-            area: Err(match e {
-                GeometryError::WorkLimitExceeded { .. } => Fail::WorkLimit,
-                _ => Fail::Invalid,
-            }),
+            area: Err(geometry_fail(e, "hatch area")),
             curved,
             notes: Notes::default(),
         },
@@ -890,6 +936,12 @@ impl Collector<'_> {
     ) -> Result<(), AnalysisError> {
         match fail {
             Fail::Invalid => self.left_out("DRAWING_GEOMETRY_INVALID", layer, Detail::None, handle),
+            Fail::Overflow(measure) => self.left_out(
+                "DRAWING_QUANTITY_OVERFLOW",
+                layer,
+                Detail::Feature(measure),
+                handle,
+            ),
             Fail::WorkLimit => self.left_out(
                 "NOT_SUPPORTED",
                 layer,
@@ -1133,6 +1185,45 @@ pub fn measure(
         to_metres: known.map(|k| k.2),
     };
     unit_check(&mut c, insunits)?;
+    // Keep a finite drawing-unit total when its optional SI representation overflows, but name
+    // every affected conversion so a JSON null / CSV blank cannot look like a valid SI value.
+    if units.to_metres.is_some() {
+        for i in 0..c.rows.len() {
+            let row = &c.rows[i];
+            let Some(layer) = row.layer else { continue };
+            let values = row.sums.map(|sum| sum.value());
+            let lengths = [LINE, ARC, OPEN, PERIMETER, CIRCUMFERENCE];
+            let areas = [CLOSED_AREA, CIRCLE_AREA, HATCH_AREA];
+            let bad_lengths = lengths
+                .iter()
+                .filter(|&&index| units.length_m(values[index]).is_none())
+                .count() as u64;
+            let bad_areas = areas
+                .iter()
+                .filter(|&&index| units.area_m2(values[index]).is_none())
+                .count() as u64;
+            if bad_lengths > 0 {
+                c.issue(
+                    "DRAWING_UNITS_CONVERSION_OVERFLOW",
+                    Level::Caution,
+                    Some(layer),
+                    Detail::Feature("SI length conversion overflow"),
+                    bad_lengths,
+                    None,
+                )?;
+            }
+            if bad_areas > 0 {
+                c.issue(
+                    "DRAWING_UNITS_CONVERSION_OVERFLOW",
+                    Level::Caution,
+                    Some(layer),
+                    Detail::Feature("SI area conversion overflow"),
+                    bad_areas,
+                    None,
+                )?;
+            }
+        }
+    }
     for (dropped, list) in
         c.rows_dropped
             .into_iter()
@@ -1206,6 +1297,14 @@ fn on_event(
 ) -> Result<(), AnalysisError> {
     match event {
         Event::Placed(p) => place(c, work, pairs, cache, offsets, &p),
+        Event::PaperSpace { entity, layer } => c.issue(
+            "NOT_SUPPORTED",
+            Level::Info,
+            Some(layer),
+            Detail::PaperSpaceEntityType(entity.kind.dxf_name()),
+            1,
+            entity.handle,
+        ),
         Event::Skipped(s) => {
             let (code, detail) = match s.reason {
                 Skip::MissingBlock => ("DRAWING_BLOCK_MISSING", Detail::None),
@@ -1268,15 +1367,24 @@ fn place(
     if let EntityKind::Line { start, end } = &p.entity.kind {
         work.take(2)?;
         let t = p.transform;
-        let (Ok(a), Ok(b)) = (
+        let (a, b) = (
             t.apply(Point::new(start.x, start.y)),
             t.apply(Point::new(end.x, end.y)),
-        ) else {
-            return c.fail(Fail::Invalid, layer, handle);
+        );
+        let (a, b) = match (a, b) {
+            (Ok(a), Ok(b)) => (a, b),
+            (Err(GeometryError::Overflow), _) | (_, Err(GeometryError::Overflow)) => {
+                return c.fail(Fail::Overflow("line length"), layer, handle);
+            }
+            _ => return c.fail(Fail::Invalid, layer, handle),
         };
         let length = (b.x - a.x).hypot(b.y - a.y);
+        let mut total = c.rows[r].sums[LINE];
+        if !length.is_finite() || !total.add(length) {
+            return c.fail(Fail::Overflow("line length"), layer, handle);
+        }
         c.rows[r].counts.line += 1;
-        c.rows[r].sums[LINE].add(length);
+        c.rows[r].sums[LINE] = total;
         c.entity_row(p, "line", Some(length), None)?;
         if precision_limited(&t, &[(start.x, start.y), (end.x, end.y)]) {
             c.issue(
@@ -1368,20 +1476,39 @@ fn place(
             let Some(s) = similarity else {
                 return c.fail(curve_unsupported, layer, handle);
             };
+            let circumference = circumference * s;
+            let area = area * det;
+            let mut totals = c.rows[r].sums;
+            if !circumference.is_finite() {
+                return c.fail(Fail::Overflow("circle circumference"), layer, handle);
+            }
+            if !area.is_finite() {
+                return c.fail(Fail::Overflow("circle area"), layer, handle);
+            }
+            if !totals[CIRCUMFERENCE].add(circumference) {
+                return c.fail(Fail::Overflow("circle circumference total"), layer, handle);
+            }
+            if !totals[CIRCLE_AREA].add(area) {
+                return c.fail(Fail::Overflow("circle area total"), layer, handle);
+            }
             c.rows[r].counts.circle += 1;
-            c.rows[r].sums[CIRCUMFERENCE].add(circumference * s);
-            c.rows[r].sums[CIRCLE_AREA].add(area * det);
-            c.sample(r, 0, area * det, handle)?;
-            c.entity_row(p, "circle", Some(circumference * s), Some(area * det))?;
+            c.rows[r].sums = totals;
+            c.sample(r, 0, area, handle)?;
+            c.entity_row(p, "circle", Some(circumference), Some(area))?;
             Notes::default()
         }
         Local::Arc { length, notes } => {
             let Some(s) = similarity else {
                 return c.fail(curve_unsupported, layer, handle);
             };
+            let length = length * s;
+            let mut total = c.rows[r].sums[ARC];
+            if !length.is_finite() || !total.add(length) {
+                return c.fail(Fail::Overflow("arc length"), layer, handle);
+            }
             c.rows[r].counts.arc += 1;
-            c.rows[r].sums[ARC].add(length * s);
-            c.entity_row(p, "arc", Some(length * s), None)?;
+            c.rows[r].sums[ARC] = total;
+            c.entity_row(p, "arc", Some(length), None)?;
             notes
         }
         Local::Open {
@@ -1394,11 +1521,15 @@ fn place(
                 None if curved => return c.fail(curve_unsupported, layer, handle),
                 None => match placed_length(p.entity, &t, false, work, &c.budget)? {
                     Some(l) => l,
-                    None => return c.fail(Fail::Invalid, layer, handle),
+                    None => return c.fail(Fail::Overflow("polyline length"), layer, handle),
                 },
             };
+            let mut total = c.rows[r].sums[OPEN];
+            if !length.is_finite() || !total.add(length) {
+                return c.fail(Fail::Overflow("polyline length total"), layer, handle);
+            }
             c.rows[r].counts.polyline_open += 1;
-            c.rows[r].sums[OPEN].add(length);
+            c.rows[r].sums[OPEN] = total;
             c.entity_row(p, "polyline_open", Some(length), None)?;
             notes
         }
@@ -1413,24 +1544,32 @@ fn place(
                 None if curved => return c.fail(curve_unsupported, layer, handle),
                 None => match placed_length(p.entity, &t, true, work, &c.budget)? {
                     Some(l) => l,
-                    None => return c.fail(Fail::Invalid, layer, handle),
+                    None => return c.fail(Fail::Overflow("polyline perimeter"), layer, handle),
                 },
             };
-            c.rows[r].counts.polyline_closed += 1;
-            c.rows[r].sums[PERIMETER].add(perimeter);
-            match area {
-                Ok(a) => {
-                    c.rows[r].sums[CLOSED_AREA].add(a * det);
-                    c.sample(r, 1, a * det, handle)?;
-                }
-                Err(f) => c.fail(f, layer, handle)?,
+            let mut totals = c.rows[r].sums;
+            if !perimeter.is_finite() || !totals[PERIMETER].add(perimeter) {
+                return c.fail(Fail::Overflow("polyline perimeter"), layer, handle);
             }
-            c.entity_row(
-                p,
-                "polyline_closed",
-                Some(perimeter),
-                area.ok().map(|a| a * det),
-            )?;
+            let area = match area {
+                Ok(a) => {
+                    let placed_area = a * det;
+                    if placed_area.is_finite() && totals[CLOSED_AREA].add(placed_area) {
+                        c.sample(r, 1, placed_area, handle)?;
+                        Some(placed_area)
+                    } else {
+                        c.fail(Fail::Overflow("polyline area"), layer, handle)?;
+                        None
+                    }
+                }
+                Err(f) => {
+                    c.fail(f, layer, handle)?;
+                    None
+                }
+            };
+            c.rows[r].counts.polyline_closed += 1;
+            c.rows[r].sums = totals;
+            c.entity_row(p, "polyline_closed", Some(perimeter), area)?;
             notes
         }
         Local::Hatch {
@@ -1443,10 +1582,15 @@ fn place(
             }
             match area {
                 Ok(a) => {
+                    let area = a * det;
+                    let mut total = c.rows[r].sums[HATCH_AREA];
+                    if !area.is_finite() || !total.add(area) {
+                        return c.fail(Fail::Overflow("hatch area"), layer, handle);
+                    }
                     c.rows[r].counts.hatch += 1;
-                    c.rows[r].sums[HATCH_AREA].add(a * det);
-                    c.sample(r, 2, a * det, handle)?;
-                    c.entity_row(p, "hatch", None, Some(a * det))?;
+                    c.rows[r].sums[HATCH_AREA] = total;
+                    c.sample(r, 2, area, handle)?;
+                    c.entity_row(p, "hatch", None, Some(area))?;
                 }
                 Err(f) => return c.fail(f, layer, handle),
             }

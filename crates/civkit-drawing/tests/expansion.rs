@@ -246,6 +246,41 @@ fn f5_positions_match_the_hand_computed_ones() {
     assert_eq!(bays.iter().filter(|s| s.top == Some(0x116)).count(), 3);
 }
 
+/// The parsed MINSERT path uses the nonzero block base, nonuniform scale, rotation and unscaled
+/// column spacing together. Expected points are from p' = P + R(θ)·(offset + S·(p − B)).
+#[test]
+fn minsert_with_block_base_and_rotated_spacing_matches_hand_calculation() {
+    let block = concat!(
+        "0\nBLOCK\n8\n0\n2\nB\n70\n0\n10\n1\n20\n1\n30\n0\n",
+        "0\nLWPOLYLINE\n5\nA1\n8\n0\n90\n4\n70\n1\n",
+        "10\n1\n20\n1\n10\n3\n20\n1\n10\n3\n20\n2\n10\n1\n20\n2\n",
+        "0\nENDBLK\n8\n0\n"
+    );
+    let minsert = concat!(
+        "0\nINSERT\n5\n10\n8\nROAD\n2\nB\n10\n10\n20\n20\n30\n0\n",
+        "41\n2\n42\n3\n50\n90\n70\n2\n71\n1\n44\n5\n45\n0\n"
+    );
+    let d = drawing(block, minsert);
+    let (seen, skipped, result) = run(&d, &ExpandLimits::default());
+    let stats = result.expect("expands both cells");
+
+    assert!(skipped.is_empty(), "{skipped:?}");
+    assert_eq!(stats.placements, 2);
+    let bays = on(&seen, "ROAD", "LWPOLYLINE");
+    assert_eq!(bays.len(), 2);
+    points_match(
+        &sorted_points(&bays),
+        &[(10.0, 20.0), (10.0, 25.0)],
+        "base point and rotated array spacing",
+    );
+    for bay in bays {
+        close(bay.det, 6.0, 0.0, "area scale");
+        close(bay.area, 12.0, 1e-12, "placed area");
+        close(bay.length, 14.0, 1e-12, "placed perimeter");
+        assert_eq!(bay.top, Some(0x10));
+    }
+}
+
 /// BricsCAD: 6 placements of `arrows_lv1`, each placing `arrows` (6 lines) 9 times: 324 lines. A
 /// placement is mirrored when exactly one of the outer and inner inserts is: outer F8, FC, 11C, 120
 /// are mirrored (4 of 6), inner D8, D9, E1, E2, EA, EB (6 of 9): 4 × 3 + 2 × 6 = 24 placements, 144

@@ -180,6 +180,8 @@ pub struct Hatch {
     pub pattern: NameId,
     /// Whether it is a solid fill (group 70 = 1).
     pub solid: bool,
+    /// Hatch style (group 75): only 0 (normal / odd parity) is measured in 0.1.
+    pub style: i32,
     /// Elevation (z of group 10/20/30).
     pub elevation: f64,
     /// Boundary paths in order.

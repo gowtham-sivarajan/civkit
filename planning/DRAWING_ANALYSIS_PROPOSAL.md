@@ -165,9 +165,11 @@ Added to `civkit-geometry` (ADR 0010 D6b) and specified in GEOMETRY.md §11, whi
 length, closed-polyline perimeter and area, circle circumference and area, and hatch area. A closed polyline and
 the hatch over it are both areas of the same building; adding them would count it twice.
 
-**Hatch area.** A boundary path becomes a ring: polyline paths as stated; edge paths joined in order (consecutive
-ends within ε, else `DRAWING_GEOMETRY_INVALID`), each arc edge turned into a bulge (negative when clockwise). Paths
-with an unsupported edge (ellipse, spline) give no area (`NOT_SUPPORTED`, `incomplete`), as the reader's note says.
+**Hatch area.** Only normal style (`group 75 = 0`, odd parity) and closed boundary paths are measured. A polyline path
+must have its closed flag set; edge paths are joined in order (consecutive ends within ε, otherwise
+`NOT_SUPPORTED`, `feature: "hatch boundary not joined"`), with each arc edge turned into a bulge (negative when
+clockwise). Other styles, open polyline paths and unsupported edges (ellipse, spline) give no area
+(`NOT_SUPPORTED`, `incomplete`).
 
 - One path: its area.
 - Several paths: **even-odd nesting** (the DXF default style): a ring at nesting depth k counts with sign (−1)ᵏ. A
@@ -183,8 +185,8 @@ only pairs whose boxes overlap are tested exactly. Results are identical by cons
 it with the all-pairs check). Because a hostile ring can make every box overlap, pair tests also draw on the
 analysis's validity-work limit (Q-B).
 
-**Totals** use compensated (Neumaier) summation, in drawing units and, when units are known, in metres and square
-metres (Q-E). No rounding.
+**Totals** use compensated (Neumaier) summation, in drawing units and, when units are known and the conversion is
+representable, in metres and square metres (Q-E). No rounding.
 
 ## 7. Drawing units (Q-E)
 
@@ -197,6 +199,11 @@ metres (Q-E). No rounding.
 - **0 = unitless:** the same, with a message that says the drawing declares itself unitless.
 - **Any other code** (µin, Å, light years, US survey inch/yard/mile, …): drawing units only; `NOT_SUPPORTED`
   (`feature: "drawing unit code N"`).
+- A finite drawing-unit total whose conversion to m or m² exceeds the finite numeric range stays available in drawing
+  units; the converted value is null in JSON (blank in CSV) and `DRAWING_UNITS_CONVERSION_OVERFLOW` identifies the
+  affected layer and length or area conversion.
+- If a geometric measure or a layer sum overflows before it becomes a finite drawing-unit quantity, that measure is
+  omitted and `DRAWING_QUANTITY_OVERFLOW` names the layer and measure; it is not reported as invalid geometry.
 - The report header carries `units: { "insunits": 6, "name": "m", "to_metres": 1.0 }` or
   `{ "insunits": null, "stated": false }`.
 
@@ -260,7 +267,8 @@ Settles ADR 0010 D3's deferred items.
   `DRAWING_GEOMETRY_NOTE`, level info, with `note`, `count` and handles; **precision limited** becomes the existing
   `ROUNDING_SENSITIVE`, level caution. Calculations keep D3's rule (no new codes for them).
 - **Drawing-specific warnings:** `DRAWING_UNITS_NOT_STATED`, `DRAWING_UNITS_CONFLICT`,
-  `DRAWING_BLOCK_SCALE_MISMATCH`, `DRAWING_SIZE_OUTLIER`, `DRAWING_DIMENSION_OVERRIDE`, `DRAWING_GEOMETRY_INVALID`,
+  `DRAWING_UNITS_CONVERSION_OVERFLOW`, `DRAWING_BLOCK_SCALE_MISMATCH`, `DRAWING_SIZE_OUTLIER`,
+  `DRAWING_QUANTITY_OVERFLOW`, `DRAWING_DIMENSION_OVERRIDE`, `DRAWING_GEOMETRY_INVALID`,
   `DRAWING_BLOCK_MISSING`, `DRAWING_BLOCK_CYCLE`, `DRAWING_ZERO_SCALE`, `DRAWING_TEXT_NOT_DECODED` (the reader's
   note), `DRAWING_HATCH_NOT_READ` (the reader's note), `DRAWING_REPORT_TRUNCATED`.
 - **Aggregation:** one warning per (code, feature or note, layer), with `count` and at most 20 handles, so the

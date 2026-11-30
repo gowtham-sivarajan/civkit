@@ -203,6 +203,21 @@ fn f5_blocks_mirrored_and_nested() {
     assert!(cautions(&q).is_empty(), "{:?}", cautions(&q));
 }
 
+#[test]
+fn extreme_finite_arc_angles_do_not_overflow_the_sweep_difference() {
+    let d = drawing(
+        &metres(),
+        "",
+        &arc("A", "A1", (0.0, 0.0), 1.0, -1e308, 1e308),
+    );
+    let q = measured(&d);
+    let a = layer(&d, &q, "A");
+
+    assert_eq!(a.counts.arc, 1);
+    assert!(a.arc_length.is_finite() && a.arc_length > 0.0);
+    assert!(issues(&q, "DRAWING_QUANTITY_OVERFLOW").is_empty());
+}
+
 // Synthetic drawings ----------------------------------------------------------------------------------
 
 fn block(name: &str, body: &str) -> String {
@@ -437,7 +452,7 @@ fn hatch_areas() {
     };
     let hatch = |layer: &str, handle: &str, paths: &[String]| {
         format!(
-            "0\nHATCH\n5\n{handle}\n8\n{layer}\n10\n0\n20\n0\n30\n0\n210\n0\n220\n0\n230\n1\n2\nSOLID\n70\n1\n71\n0\n91\n{}\n{}75\n1\n76\n1\n98\n0\n",
+            "0\nHATCH\n5\n{handle}\n8\n{layer}\n10\n0\n20\n0\n30\n0\n210\n0\n220\n0\n230\n1\n2\nSOLID\n70\n1\n71\n0\n91\n{}\n{}75\n0\n76\n1\n98\n0\n",
             paths.len(),
             paths.concat()
         )
@@ -553,6 +568,74 @@ fn hatch_areas() {
         q.issues()
     );
     assert!(issues(&q, "NOT_SUPPORTED").is_empty());
+}
+
+#[test]
+fn non_normal_hatch_styles_are_not_measured() {
+    let vertices = "10\n0\n20\n0\n10\n10\n20\n0\n10\n10\n20\n10\n10\n0\n20\n10\n";
+    let hatch = format!(
+        "0\nHATCH\n5\nA1\n8\nH\n2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n1\n93\n4\n{vertices}97\n0\n75\n1\n76\n1\n98\n0\n"
+    );
+    let d = drawing(&metres(), "", &hatch);
+    let q = measured(&d);
+    let h = layer(&d, &q, "H");
+
+    assert_eq!(h.counts.hatch, 0);
+    assert_eq!(h.hatch_area, 0.0);
+    assert_eq!((h.omitted, h.incomplete()), (1, true));
+    assert!(
+        issues(&q, "NOT_SUPPORTED")
+            .iter()
+            .any(|issue| issue.detail == Detail::Feature("hatch style") && issue.count == 1)
+    );
+}
+
+#[test]
+fn open_hatch_polyline_boundaries_are_not_measured_as_closed() {
+    let vertices = "10\n0\n20\n0\n10\n10\n20\n0\n10\n10\n20\n10\n10\n0\n20\n10\n";
+    let hatch = format!(
+        "0\nHATCH\n5\nA1\n8\nH\n2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n0\n93\n4\n{vertices}97\n0\n75\n0\n76\n1\n98\n0\n"
+    );
+    let d = drawing(&metres(), "", &hatch);
+    let q = measured(&d);
+    let h = layer(&d, &q, "H");
+
+    assert_eq!(h.counts.hatch, 0);
+    assert_eq!(h.hatch_area, 0.0);
+    assert_eq!((h.omitted, h.incomplete()), (1, true));
+    assert!(
+        issues(&q, "NOT_SUPPORTED").iter().any(|issue| issue.detail
+            == Detail::Feature("open hatch boundary")
+            && issue.count == 1)
+    );
+}
+
+#[test]
+fn non_finite_line_lengths_and_overflowing_layer_sums_are_omitted() {
+    let d = drawing(
+        &metres(),
+        "",
+        &(line("SUM", "A1", (0.0, 0.0), (1e308, 0.0))
+            + &line("SUM", "A2", (-1e308, 1.0), (0.0, 1.0))
+            + &line("SPAN", "A3", (-1e308, 2.0), (1e308, 2.0))),
+    );
+    let q = measured(&d);
+    let sum = layer(&d, &q, "SUM");
+    let span = layer(&d, &q, "SPAN");
+
+    assert_eq!(sum.counts.line, 1, "only the first finite line is measured");
+    assert_eq!(sum.line_length, 1e308, "the overflowing total is left out");
+    assert_eq!((sum.omitted, sum.incomplete()), (1, true));
+    assert_eq!(span.counts.line, 0, "the unrepresentable line is omitted");
+    assert_eq!(span.line_length, 0.0);
+    assert_eq!((span.omitted, span.incomplete()), (1, true));
+    let issue = issues(&q, "DRAWING_QUANTITY_OVERFLOW");
+    assert_eq!(issue.len(), 2);
+    assert_eq!(issue[0].count, 1);
+    assert_eq!(issue[0].handles(), &[0xA2]);
+    assert_eq!(issue[0].detail, Detail::Feature("line length"));
+    assert_eq!(issue[1].handles(), &[0xA3]);
+    assert_eq!(issue[1].detail, Detail::Feature("line length"));
 }
 
 /// Never silently omitted: an uninterpreted entity type in model space or in a placed block makes

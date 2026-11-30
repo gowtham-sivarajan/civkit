@@ -157,6 +157,13 @@ pub struct Skipped<'d> {
 pub enum Event<'d> {
     /// An entity placed (every kind but INSERT, which expands instead).
     Placed(Placed<'d>),
+    /// A supported top-level entity in paper space. It is listed for review but never measured.
+    PaperSpace {
+        /// The entity.
+        entity: &'d Entity,
+        /// Its layer.
+        layer: NameId,
+    },
     /// An INSERT not expanded.
     Skipped(Skipped<'d>),
     /// A block placed once (one INSERT, or one MINSERT cell), before its entities: content the reader did not
@@ -366,6 +373,10 @@ pub fn expand<'d>(
             } => {
                 work.take(1)?;
                 if depth == 0 && entity.paper_space {
+                    visit(Event::PaperSpace {
+                        entity,
+                        layer: entity.layer,
+                    });
                     continue;
                 }
                 let layer = match inherit {
