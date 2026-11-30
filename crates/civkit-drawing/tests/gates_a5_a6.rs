@@ -181,7 +181,7 @@ fn a5_hostile_inputs_end_quickly_with_the_stated_outcome() {
 
 fn hatch(layer: &str, handle: &str, paths: &[String]) -> String {
     format!(
-        "0\nHATCH\n5\n{handle}\n8\n{layer}\n10\n0\n20\n0\n30\n0\n2\nSOLID\n70\n1\n71\n0\n91\n{}\n{}75\n1\n76\n1\n98\n0\n",
+        "0\nHATCH\n5\n{handle}\n8\n{layer}\n10\n0\n20\n0\n30\n0\n2\nSOLID\n70\n1\n71\n0\n91\n{}\n{}75\n0\n76\n1\n98\n0\n",
         paths.len(),
         paths.concat()
     )
@@ -228,7 +228,7 @@ fn a6_unsupported_hatch_boundaries_are_named() {
                   10\n10\n20\n10\n10\n7\n20\n12\n10\n3\n20\n12\n10\n0\n20\n10\n"
         .to_owned();
     // A hatch whose boundary data has the wrong structure: 93 where a path's 92 must come.
-    let unread = "0\nHATCH\n5\nB3\n8\nR\n10\n0\n20\n0\n30\n0\n2\nSOLID\n70\n1\n71\n0\n91\n1\n93\n4\n75\n1\n76\n1\n98\n0\n";
+    let unread = "0\nHATCH\n5\nB3\n8\nR\n10\n0\n20\n0\n30\n0\n2\nSOLID\n70\n1\n71\n0\n91\n1\n93\n4\n75\n0\n76\n1\n98\n0\n";
     // An edge path with a gap: the last edge stops at (0, 1), not back at (0, 0).
     let gap = line_edge((0.0, 0.0), (10.0, 0.0))
         + &line_edge((10.0, 0.0), (10.0, 10.0))
