@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
 
 //! Structural calculations for 0.1 (D-20, ADR 0009).
 //!
@@ -197,6 +197,16 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
 }
 });
 
+/// Divide by a positive multiple of EI without losing a finite result when its product overflows.
+fn divide_by_rigidity(numerator: f64, scale: f64, ei: f64) -> f64 {
+    let denominator = scale * ei;
+    if denominator.is_finite() {
+        numerator / denominator
+    } else {
+        (numerator / scale) / ei
+    }
+}
+
 impl Calculation for SimplySupportedBeam {
     fn descriptor(&self) -> &Descriptor {
         &BEAM
@@ -251,17 +261,6 @@ impl Calculation for SimplySupportedBeam {
                 "flexural rigidity E·I is outside the positive numeric range of the calculation",
             ));
         }
-        let udl_denominator = 24.0 * ei;
-        let point_denominator = 6.0 * l * ei;
-        if (w > 0.0 && !udl_denominator.is_finite())
-            || (p > 0.0 && (!point_denominator.is_finite() || point_denominator <= 0.0))
-        {
-            return Err(CalcError::new(
-                ErrorCode::OutOfDomain,
-                "the beam load and stiffness combination is outside the numeric range of the calculation",
-            ));
-        }
-
         let reaction_a = w * l / 2.0 + p * b / l;
         ctx.step("R_A = w·L/2 + P·(L − a)/L", reaction_a, Some("N"));
         let reaction_b = w * l / 2.0 + p * a / l;
@@ -271,14 +270,14 @@ impl Calculation for SimplySupportedBeam {
         let y_udl = if w == 0.0 {
             0.0
         } else {
-            -w * x * (l.powi(3) - 2.0 * l * x * x + x.powi(3)) / udl_denominator
+            divide_by_rigidity(-w * x * (l.powi(3) - 2.0 * l * x * x + x.powi(3)), 24.0, ei)
         };
         ctx.step("y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)", y_udl, Some("m"));
         let y_point = if x <= a {
             let y = if p == 0.0 {
                 0.0
             } else {
-                -p * b * x * (l * l - b * b - x * x) / point_denominator
+                divide_by_rigidity(-p * (b / l) * x * (l * l - b * b - x * x), 6.0, ei)
             };
             ctx.step(
                 "y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a",
@@ -290,7 +289,11 @@ impl Calculation for SimplySupportedBeam {
             let y = if p == 0.0 {
                 0.0
             } else {
-                -p * a * (l - x) * (l * l - a * a - (l - x).powi(2)) / point_denominator
+                divide_by_rigidity(
+                    -p * (a / l) * (l - x) * (l * l - a * a - (l - x).powi(2)),
+                    6.0,
+                    ei,
+                )
             };
             ctx.step(
                 "y_P = −P·a·(L − x)·(L² − a² − (L − x)²) / (6·L·EI), x > a",
@@ -305,12 +308,12 @@ impl Calculation for SimplySupportedBeam {
         let slope_w = if w == 0.0 {
             0.0
         } else {
-            -w * l.powi(3) / udl_denominator
+            divide_by_rigidity(-w * l.powi(3), 24.0, ei)
         };
         let slope_p = if p == 0.0 {
             0.0
         } else {
-            -p * b * (l * l - b * b) / point_denominator
+            divide_by_rigidity(-p * (b / l) * (l * l - b * b), 6.0, ei)
         };
         let slope = slope_w + slope_p;
         if [reaction_a, reaction_b, deflection, slope]
@@ -439,7 +442,7 @@ mod tests {
 
     #[test]
     fn unrepresentable_rigidity_and_deformation_return_domain_errors() {
-        for (e, i) in [(1e200, 1e200), (1e-200, 1e-200), (1e307, 1.0)] {
+        for (e, i) in [(1e200, 1e200), (1e-200, 1e-200)] {
             let error = call(&[
                 ("span", 4.0, "m"),
                 ("udl", 1.0, "N/m"),
@@ -459,6 +462,50 @@ mod tests {
         ])
         .expect_err("beam deformation is outside the computation range");
         assert_eq!(error.0[0].code, ErrorCode::OutOfDomain);
+    }
+
+    #[test]
+    fn a_stiff_beam_retains_finite_subnormal_deformation() {
+        fn check_subnormal(actual: f64, expected: f64) {
+            assert!(
+                actual.is_subnormal() && actual.is_sign_negative(),
+                "{actual:e}"
+            );
+            assert!(
+                (actual / expected - 1.0).abs() < 1e-12,
+                "{actual:e} vs {expected:e}"
+            );
+        }
+
+        let udl = call(&[
+            ("span", 1.0, "m"),
+            ("udl", 1.0, "N/m"),
+            ("elastic_modulus", 1e307, "Pa"),
+            ("second_moment", 1.0, "m^4"),
+            ("position", 0.5, "m"),
+        ])
+        .expect("the UDL response is representable");
+        close(value(&udl, "reaction_a"), 0.5);
+        close(value(&udl, "reaction_b"), 0.5);
+        check_subnormal(value(&udl, "deflection"), (-5.0 / 384.0) / 1e307);
+        check_subnormal(value(&udl, "end_slope_a"), (-1.0 / 24.0) / 1e307);
+
+        // A centred point load gives equal deflections to its left and right.
+        for x in [1.0, 3.0] {
+            let point = call(&[
+                ("span", 4.0, "m"),
+                ("point_load", 1.0, "N"),
+                ("point_load_position", 2.0, "m"),
+                ("elastic_modulus", 1e308, "Pa"),
+                ("second_moment", 1.0, "m^4"),
+                ("position", x, "m"),
+            ])
+            .expect("the point-load response is representable");
+            close(value(&point, "reaction_a"), 0.5);
+            close(value(&point, "reaction_b"), 0.5);
+            check_subnormal(value(&point, "deflection"), (-11.0 / 12.0) / 1e308);
+            check_subnormal(value(&point, "end_slope_a"), -1e-308);
+        }
     }
 
     #[test]

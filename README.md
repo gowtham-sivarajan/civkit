@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -19,7 +19,7 @@
 >   The saved X2 disagreement backlog through Fuzz #35 has recorded dispositions.
 > - Human reviews recorded 2026-11-29: engineering review of C1–C9, and D6 review of the shared registry and levelling; findings R1–R3 were fixed in `9744563` with regression tests.
 > - The maintainer approved the F1–F5 DXF quantities and unit handling and all seven generated calculation pages.
->   Implementation checks on the other calculation modules are complete and the maintainer's review of the diff is pending. See [acceptance criteria](planning/ACCEPTANCE_CRITERIA.md).
+>   The maintainer also approved the remaining calculation implementations after the beam correction. See [acceptance criteria](planning/ACCEPTANCE_CRITERIA.md).
 > - CI, Python and Fuzz workflows passed on review commit `15142f4`: [CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/46922126649), [Python](https://github.com/gowtham-sivarajan/civkit/actions/runs/46922126611), [Fuzz](https://github.com/gowtham-sivarajan/civkit/actions/runs/46922126942).
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).

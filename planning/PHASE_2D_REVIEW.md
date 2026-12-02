@@ -1,6 +1,6 @@
 # Phase 2D review: integration and regression
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
 
 > **Status:** Phase 2 review record, updated 2026-11-29. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. D6 code review of `registry.rs` and levelling, and engineering review of C1–C9, completed under human supervision on 2026-11-29.
 >
@@ -44,12 +44,12 @@ Seven calculations are registered (five D-20 families). `math.demo.weighted_mean
 | Validity rules | none | none | none | none | none | none | none *(see F6)* |
 | Generated documentation page exists | ✅ Phase 3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | D6 shared-code review | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
-| Calculation-module code review | pending | pending | pending | covered by D6 | covered by D6 | covered by D6 | pending |
+| Calculation-module code review | approved | approved | approved | covered by D6 | covered by D6 | covered by D6 | approved |
 | Follow-up implementation checks (2026-12-02) | pass | pass | pass | covered by D6 | covered by D6 | covered by D6 | pass |
 | Generated page human review (2026-12-02, [review B](ACCEPTANCE_CRITERIA.md#3-per-calculation-checklist)) | approved | approved | approved | approved | approved | approved | approved |
 | Engineering review (human, C1–C9) | completed | completed | completed | completed | completed | completed | completed |
 
-Reading: the **technical** criteria are met for all seven. D6 covered the registry contract and levelling implementation; the other calculation modules still need their own code review. The engineering review covered C1–C9.
+Reading: the criteria in the table are met for all seven. D6 covered the registry contract and levelling implementation. The later implementation review is recorded in §7. The engineering review covered C1–C9.
 
 **Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 
@@ -69,7 +69,7 @@ Each finding says what it was, how it was found, and what was done. "Fixed" mean
 | **F8** | **Descriptor text and verification records were not machine-checked.** | Review | **Fixed:** two guards. Every descriptor has a title, summary, references, assumptions, examples and a description for every input and output. Every reference case has a title, a provenance line naming a model, and a `verification` text. |
 | **F9** | **The beam's maximum shear and moment are still missing.** D-20 allows them only with one more openly licensed worked example, and it allows moving them to a later release if none is found. | Known since 2C | **Open** (D4). **Decided: D-25** (ADR 0012): deferred from 0.1; the search continues. |
 | **F10** | **`cargo-deny` is not installed locally**, so advisories (RustSec) were not checked here. The licence and ban rules were checked by script against the lockfile. | Review | **Resolved by CI** (cargo-deny job green on `948a49a`); a local install stays optional (D5). One legacy licence spelling, `MIT/Apache-2.0` (`core_detect`), is how `cargo-deny` itself would read "MIT or Apache-2.0", but it was not run. |
-| **F11** | **All code and tests were written by an AI model, with the same model family doing the review.** The independence in this project comes from outside computations (exact rational and 70-digit arithmetic, mutation checks), not from a second reader. | Review | **Partly resolved 2026-11-29:** D6 review of the shared registry and levelling was completed under human supervision; code review of the other calculation modules remains open before 0.1. |
+| **F11** | **All code and tests were written by an AI model, with the same model family doing the review.** The independence in this project comes from outside computations (exact rational and 70-digit arithmetic, mutation checks), not from a second reader. | Review | **Resolved:** D6 review of the shared registry and levelling was completed under human supervision on 2026-11-29. The maintainer approved the other calculation implementations on 2026-12-02 after the beam correction in §7. |
 
 ## 4. Not verified in 2D
 
@@ -90,7 +90,7 @@ Each finding says what it was, how it was found, and what was done. "Fixed" mean
 | **D3** | Validity rules (F6): accept "no stated range, so no rule" as the standard, and say so in ENGINEERING_STANDARDS §1 and ACCEPTANCE §3, or require one per calculation (for example a Manning's n range with a cited source)? | Accept the first, in writing. Inventing ranges would be unverified engineering content. **Decided 2026-11-26: D-24.** |
 | **D4** | Beam maximum shear and moment (F9): keep searching for an open example, or move them explicitly to a later release now? | Move them explicitly, and keep searching in the background. The five families are otherwise complete. **Decided 2026-11-26: D-25.** |
 | **D5** | Install cargo-deny locally? | Optional; CI runs cargo-deny, so local installation is not a blocker. |
-| **D6** | Human code review (F11): who and when? | **Completed 2026-11-29 under human supervision** for `registry.rs` and `levelling.rs`; R1–R3 were fixed and regression-tested. The other calculation modules still need code review. See [CODE_REVIEW_D6.md](CODE_REVIEW_D6.md). |
+| **D6** | Human code review (F11): who and when? | **Completed 2026-11-29 under human supervision** for `registry.rs` and `levelling.rs`. R1–R3 were fixed and regression-tested. See [CODE_REVIEW_D6.md](CODE_REVIEW_D6.md) and §7 for the remaining modules approved on 2026-12-02. |
 
 ## 6. What changed in the working tree for 2D
 
@@ -102,13 +102,15 @@ this file. No behaviour of any calculation changed.
 
 On 2026-12-02 the maintainer confirmed that the formula and reference review for Manning, beam, earthwork and
 traverse was consistent with the evidence. Codex reviewed the implementation paths and checked their published
-reference cases, domain behaviour, unit handling and trace output. This record documents the technical checks.
-The maintainer's review of the resulting implementation diff is pending.
+reference cases, domain behaviour, unit handling and trace output. In the review of `32c384f`, the maintainer found
+one issue: a denominator overflow rejected a loaded beam whose reactions, deflection and slope were representable.
+The maintainer approved the implementation review subject to correcting that issue. The correction passes the
+reported 1 m case and a point load evaluated on both sides of its application point.
 
 | Module | Checks and findings |
 |---|---|
 | Manning | Trapezoid geometry and the FHWA cases agree. Side length uses a scaled hypotenuse to avoid squaring a large side slope. Unrepresentable geometry and flow return `OUT_OF_DOMAIN`. Tests cover overflow, underflow and a representable channel with a steep side slope. |
-| Beam | Reactions, superposition, both point-load branches, continuity and the published examples pass. Unrepresentable stiffness, denominators and deformations return `OUT_OF_DOMAIN`. An unloaded beam avoids evaluating unused load terms. |
+| Beam | Reactions, superposition, both point-load branches, continuity and the published examples pass. Dividing by the scale and stiffness separately when their product overflows preserves finite subnormal deformations. Unrepresentable stiffness, reactions and deformations return `OUT_OF_DOMAIN`. An unloaded beam avoids evaluating unused load terms. |
 | Traverse | Latitude and departure orientation, closure, proportional correction, unit changes and the recorded CD erratum agree with the existing reference and property checks. |
 | Earthwork | The explicit average-end-area and zero-end pyramid behaviour matches the published cases. The two formulas now avoid intermediate overflow when the final volume is finite. The existing overflow error still names the quantity and segment. |
 
