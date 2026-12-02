@@ -90,6 +90,8 @@ Source: US Navy, Engineering Aid, NAVEDTRA 14070, chapter 7, Figs 7-12 to 7-14, 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/surveying.traverse.compass_rule/navedtra-14070-fig7-12.json`.
 
+**Source erratum (leg CD).** The bearing S 10°49′ E and distance 212.00 ft give an eastward departure of **39.785413 ft** (212.00 × sin 10°49′). The comparison skips the book’s printed **39.77 ft** and its adjusted departure of **39.59 ft**, which carries forward the original error. The two dashes in the Source column mark these skipped comparisons.
+
 ## Use it
 
 Python:

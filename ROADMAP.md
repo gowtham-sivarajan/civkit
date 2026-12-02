@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 20:16 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:34 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -36,8 +36,9 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
    disclaimer checks are also green. A draft 0.1.0 release note is prepared; final checksums wait for the reviewed
    release artifacts.
 4. **Human reviews recorded 2026-11-29:** engineering review C1–C9 and D6 review of `registry.rs` plus `levelling.rs`;
-   R1–R3 were fixed and regression-tested. **Still open:** code review of the other calculation modules, human review
-   of generated calculation pages and DXF results, and triage of X2 artifacts from Fuzz #17–#21. Track each outcome
+   R1–R3 were fixed and regression-tested. The maintainer approved the F1–F5 DXF quantities and unit handling on
+   2026-12-02. **Still open:** code review of the other calculation modules, follow-up approval of the generated
+   calculation pages, and X2 artifact triage. Track each outcome
    in [ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 5. After sign-off, freeze the release artifacts, generate and publish their checksums, and tag `v0.1.0`.
 

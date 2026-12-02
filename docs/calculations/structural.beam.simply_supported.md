@@ -33,15 +33,16 @@ A prismatic beam on a pin and a roller, span L, carrying a uniformly distributed
 
 ## Method
 
-The steps of the calculation, in order, as its trace records them (worked example below):
+The method shows both point-load branches. Each call records the branch for its requested position `x`.
 
 1. `R_A = w·L/2 + P·(L − a)/L`
 2. `R_B = w·L/2 + P·a/L`
 3. `EI = E·I`
 4. `y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)`
 5. `y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a`
-6. `y = y_w + y_P`
-7. `θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)`
+6. `y_P = −P·a·(L − x)·(L² − a² − (L − x)²) / (6·L·EI), x > a`
+7. `y = y_w + y_P`
+8. `θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)`
 
 ## Validity and limits
 
