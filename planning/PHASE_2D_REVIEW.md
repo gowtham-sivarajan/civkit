@@ -1,6 +1,6 @@
 # Phase 2D review: integration and regression
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 > **Status:** Phase 2 review record, updated 2026-11-29. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. D6 code review of `registry.rs` and levelling, and engineering review of C1–C9, completed under human supervision on 2026-11-29.
 >
@@ -45,6 +45,7 @@ Seven calculations are registered (five D-20 families). `math.demo.weighted_mean
 | Generated documentation page exists | ✅ Phase 3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | D6 shared-code review | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
 | Calculation-module code review | pending | pending | pending | covered by D6 | covered by D6 | covered by D6 | pending |
+| Follow-up implementation checks (2026-12-02) | pass | pass | pass | covered by D6 | covered by D6 | covered by D6 | pass |
 | Generated page human review (2026-12-02, [review B](ACCEPTANCE_CRITERIA.md#3-per-calculation-checklist)) | approved | approved | approved | approved | approved | approved | approved |
 | Engineering review (human, C1–C9) | completed | completed | completed | completed | completed | completed | completed |
 
@@ -96,3 +97,20 @@ Each finding says what it was, how it was found, and what was done. "Fixed" mean
 `crates/civkit-core/src/calcs/{demo,fluids,structural}.rs` (descriptor list, two Manning tests, one beam test),
 `crates/civkit-core/tests/reference_cases.rs` (three new tests), `crates/civkit-core/tests/json_surface.rs` (new, eight tests), the docs listed in F5, and
 this file. No behaviour of any calculation changed.
+
+## 7. Calculation implementation follow-up
+
+On 2026-12-02 the maintainer confirmed that the formula and reference review for Manning, beam, earthwork and
+traverse was consistent with the evidence. Codex reviewed the implementation paths and checked their published
+reference cases, domain behaviour, unit handling and trace output. This record documents the technical checks.
+The maintainer's review of the resulting implementation diff is pending.
+
+| Module | Checks and findings |
+|---|---|
+| Manning | Trapezoid geometry and the FHWA cases agree. Side length uses a scaled hypotenuse to avoid squaring a large side slope. Unrepresentable geometry and flow return `OUT_OF_DOMAIN`. Tests cover overflow, underflow and a representable channel with a steep side slope. |
+| Beam | Reactions, superposition, both point-load branches, continuity and the published examples pass. Unrepresentable stiffness, denominators and deformations return `OUT_OF_DOMAIN`. An unloaded beam avoids evaluating unused load terms. |
+| Traverse | Latitude and departure orientation, closure, proportional correction, unit changes and the recorded CD erratum agree with the existing reference and property checks. |
+| Earthwork | The explicit average-end-area and zero-end pyramid behaviour matches the published cases. The two formulas now avoid intermediate overflow when the final volume is finite. The existing overflow error still names the quantity and segment. |
+
+The Windows checks used Rust's bundled linker and the Windows SDK libraries. The core suite and 22 DXF malformed
+input tests passed. A freshly rebuilt Python wheel passed all 68 Python tests and the generated page consistency check.

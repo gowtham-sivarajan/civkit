@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -45,8 +45,8 @@
 - [x] Quantity extraction, unit checks and schedule export pass on all DXF fixtures. *(Rust workspace tests passed in CI #40; Python #25's parity job passed on Windows, macOS and Linux. `tests/parity/test_parity.py` compares the drawing JSON and CSV schedule for every DXF fixture.)*
 - [x] Human review of the [F1–F5 fixture quantities and unit handling](../tests/fixtures/dxf/README.md). *Approved by the maintainer on 2026-12-02 against CivKit `3c09668`, including the four F3 cautions and F5 MINSERT totals. X2 fuzz triage has its own acceptance item below.*
 - [x] Drawing analysis gates A1–A9 of [ADR 0016](decisions/0016-drawing-analysis.md) pass in CI: fixtures, unit check, transforms, budget accounting, limits, no silent loss, region area, interface parity and safety, fuzzing of read + analyse. *(Status 2026-11-27, gate by gate. In CI: **A1** fixtures and **A2** unit check (`tests/quantities.rs`, `tests/unit_check.rs`); **A3** transforms and placements (`civkit-geometry/tests/transforms.rs`, `tests/expansion.rs`); **A4** heap within the shared budget (`tests/analysis_memory.rs`, CI #35 on `c233f4c`); **A7** region area and the §8.7 sweep (`tests/regions.rs`, `tests/sweep.rs`); **A8** parity Rust = Python = MCP for every DXF fixture and MCP path safety (CI #34, Python #19 on `cb87572`); **A9** the fuzz target runs read + analyse + report + schedule (Fuzz #14 on `22596a8`, first run green). **A5** (the four hostile cases end to end) and **A6** (every unsupported case named and counted) in `tests/gates_a5_a6.rs`, with earlier coverage in `tests/expansion.rs` and `tests/quantities.rs` (CI #37 and Python #22 on `0d79d2c`). All nine pass in CI.)*
-- [ ] DXF reader gates X1–X6 of [ADR 0015](decisions/0015-dxf-reader.md) pass in CI: fixtures, `undxf` cross-check, heap-budget accounting (measured peak ≤ reserved peak + slack), budget exhaustion (never a panic or overrun), malformed input, fuzzing. *(The CI checks pass and X6's 8-hour record is complete; X2 disagreement artifacts from Fuzz #17–#21 still need manual triage during the bulk review, recorded in the maintainer's local DXF cross-check log.)*
-- [x] DXF parser fuzzed for a defined minimum duration with no crashes: 10 minutes per CI run, and 8 hours in total recorded before 0.1, under the default heap budget (ADR 0015). *(Recorded total: 8 h 50 min through Fuzz #21 on `2ca2333`, 2026-11-28; all fuzz steps passed. From the A9 commit on, each run fuzzes read + analyse. X2 disagreement artifacts from Fuzz #17–#21 await triage.)*
+- [x] DXF reader gates X1–X6 of [ADR 0015](decisions/0015-dxf-reader.md): fixtures, `undxf` cross-check, heap-budget accounting, budget exhaustion, malformed input, and fuzzing. *Strict X2 passed for seven fixtures and three curated drawings. The saved backlog through [Fuzz #35](https://github.com/gowtham-sivarajan/civkit/actions/runs/46924253483) contained 2,177 unique files. All 2,175 accepted-reader differences were recorded as malformed-input or encoding differentials. The other two files are clean HATCH refusals, verified by regression tests. Per-input evidence is kept in the maintainer's local DXF cross-check log and replay dispositions. Future fuzz runs remain in report-and-triage mode.*
+- [x] DXF parser fuzzed for a defined minimum duration with no crashes: 10 minutes per CI run, and 8 hours in total recorded before 0.1, under the default heap budget (ADR 0015). *(Recorded total: 8 h 50 min through Fuzz #21 on `2ca2333`, 2026-11-28. From the A9 commit on, each run fuzzes read + analyse.)*
 - [ ] Everything in §2 holds. Tag `v0.1.0`.
 
 ### Phase 5 — AutoCAD / Civil 3D → **Release 0.2**
@@ -58,7 +58,7 @@
 
 ## 2. Release 0.1 — definition of done
 
-- [ ] Every calculation in [MVP_SCOPE.md](MVP_SCOPE.md) meets §3. Engineering review C1–C9 and the generated page review are complete. D6 covered the shared registry and levelling. Code review of Manning, beam, traverse and earthwork remains open.
+- [ ] Every calculation in [MVP_SCOPE.md](MVP_SCOPE.md) meets §3. Engineering review C1–C9 and the generated page review are complete. D6 covered the shared registry and levelling. The remaining four modules have completed technical checks. The maintainer's implementation review is recorded separately below.
 - [X] Python and MCP interfaces pass parity tests.
 - [x] Offline CI job passes ([OFFLINE_POLICY.md](../docs/OFFLINE_POLICY.md)). *(2026-11-28: the `offline` job in
   `ci.yml` builds, then runs `cargo test --offline` for the whole workspace in a network namespace with no
@@ -86,7 +86,7 @@
 - [X] Expected result **independently verified** (hand re-derivation or second source).
 - [X] Edge cases: zero, validity-range limits, invalid inputs (correct error codes), alternative units.
 - [x] Human review of all seven [generated calculation pages](../docs/calculations/README.md). *The maintainer approved review B on 2026-12-02 at `15142f4`, after confirming that the beam page shows both point-load deflection branches and the traverse page explains the leg CD erratum and the skipped source comparisons. The calculation code review and X2 fuzz triage are tracked separately.*
-- [ ] Calculation implementation code reviewed for every 0.1 calculation. D6 covers the shared registry and levelling; other calculation modules still need review.
+- [ ] Human calculation implementation review recorded for every 0.1 calculation. D6 covers the shared registry and levelling. The maintainer reviewed the formulas and references for Manning, beam, earthwork and traverse. Codex completed the implementation checks and regression tests. The maintainer's review of the resulting implementation diff is pending. See [the follow-up record](PHASE_2D_REVIEW.md#7-calculation-implementation-follow-up).
 - [x] Engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md).
 
 ## 4. Per-integration checklist

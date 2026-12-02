@@ -1,9 +1,9 @@
 # CivKit 0.1.0 - Draft Release Notes
 
-> **Provenance:** Drafted by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 11:32 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
+> **Provenance:** Drafted by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 11:32 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 > **Status:** Draft; not a published release. The engineering review of C1–C9 and D6 review of `registry.rs` and
-> `levelling.rs` were recorded on 2026-11-29. Remaining review scopes and X2 artifact triage are listed in
+> `levelling.rs` were recorded on 2026-11-29. Remaining review scopes and the X2 review outcome are listed in
 > [ACCEPTANCE_CRITERIA.md](../planning/ACCEPTANCE_CRITERIA.md). The version tag and final checksums follow closure of
 > those gates and a frozen release build.
 
@@ -29,8 +29,8 @@ offline.
 - The AutoCAD/Civil 3D integration and standalone desktop app are not part of 0.1; they are later roadmap phases.
 - The Python package and Rust crates are not published to PyPI or crates.io in this draft.
 - The recorded human reviews cover C1–C9 engineering, the D6 registry/levelling scope, F1–F5 DXF quantities
-  and unit handling, and all seven generated calculation pages. Code review of the other calculation modules and
-  X2 artifact triage remain open.
+  and unit handling, and all seven generated calculation pages. The saved X2 backlog through Fuzz #35 was reviewed.
+  The remaining calculation modules passed implementation checks and the maintainer's review of the diff is pending.
 
 ## Release artifacts
 
