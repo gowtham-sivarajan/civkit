@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:34 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -128,8 +128,8 @@ acceptance item is ticked with its evidence.
    step passed. **Open:** triage the saved X2 disagreement artifacts from Fuzz #17–#21 (recorded in the maintainer's
    local DXF cross-check log).
 5. **Human review status:** engineering review C1–C9, D6 review of the shared registry and `levelling.rs`, and
-   maintainer approval of the F1–F5 quantities and unit handling are recorded. **Open:** code review of the other
-   calculation modules, follow-up approval of the generated pages, and X2 artifact triage. See
+   maintainer approval of the F1–F5 quantities, unit handling and seven generated calculation pages are recorded.
+   **Open:** code review of the other calculation modules and X2 artifact triage. See
    [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 6. Release checks that need no reviewer. **Done 2026-11-28, green in CI #40 and Python #25 on `2ca2333`:** the disclaimer in every interface
    (Python documentation and display, MCP instructions and tool descriptions; no contract change) and the offline CI

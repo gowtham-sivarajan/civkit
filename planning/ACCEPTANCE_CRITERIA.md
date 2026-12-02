@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:34 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -29,7 +29,7 @@
 - [x] Tag `phase-1-done`. *Exists locally (checked 2026-11-26).*
 
 ### Phase 2 — Units, geometry, calculations
-- [x] Phase 2 implementation and technical checks are complete. Human-review status is tracked below: engineering review C1–C9 and the scoped D6 review (registry and levelling) are complete; broader calculation-code and generated-document reviews remain release gates. Technical findings are in [PHASE_2D_REVIEW.md](PHASE_2D_REVIEW.md); validity and beam scope follow D-24 and D-25 ([ADR 0012](decisions/0012-validity-basis-and-beam-scope.md)).
+- [x] Phase 2 implementation and technical checks are complete. Engineering review C1–C9, the scoped D6 review (registry and levelling), and the generated calculation page review are recorded below. The other calculation modules still need code review. Technical findings are in [PHASE_2D_REVIEW.md](PHASE_2D_REVIEW.md); validity and beam scope follow D-24 and D-25 ([ADR 0012](decisions/0012-validity-basis-and-beam-scope.md)).
 - [x] Property tests for units and geometry pass. *7 in `civkit-units`, 6 in `civkit-geometry`; CI green on `6d3d16a` and `bc06cb1` (2026-11-25); traverse, levelling and earthwork add property tests of their own (2026-11-26, local).*
 - [x] Tag phase-2-done. CI run #11 passed on commit 87fa3d2; the tag is present on GitHub (2026-11-26).
 
@@ -58,7 +58,7 @@
 
 ## 2. Release 0.1 — definition of done
 
-- [ ] Every calculation in [MVP_SCOPE.md](MVP_SCOPE.md) meets §3. Engineering review C1–C9 is complete; D6 covered the shared registry and levelling only. Code review of the other calculation modules and recorded human review of generated pages remain open.
+- [ ] Every calculation in [MVP_SCOPE.md](MVP_SCOPE.md) meets §3. Engineering review C1–C9 and the generated page review are complete. D6 covered the shared registry and levelling. Code review of Manning, beam, traverse and earthwork remains open.
 - [X] Python and MCP interfaces pass parity tests.
 - [x] Offline CI job passes ([OFFLINE_POLICY.md](../docs/OFFLINE_POLICY.md)). *(2026-11-28: the `offline` job in
   `ci.yml` builds, then runs `cargo test --offline` for the whole workspace in a network namespace with no
@@ -85,7 +85,7 @@
 - [X] ≥1 reference case: known input, documented method and assumptions, cited source, result within the source's printed precision.
 - [X] Expected result **independently verified** (hand re-derivation or second source).
 - [X] Edge cases: zero, validity-range limits, invalid inputs (correct error codes), alternative units.
-- [ ] Generated doc pages receive final human approval. *The maintainer reviewed the seven pages on 2026-12-02 and found the other values, assumptions and limits consistent with the evidence. The beam `x > a` branch and traverse leg CD source erratum were added to the generated pages and await follow-up approval.*
+- [x] Human review of all seven [generated calculation pages](../docs/calculations/README.md). *The maintainer approved review B on 2026-12-02 at `15142f4`, after confirming that the beam page shows both point-load deflection branches and the traverse page explains the leg CD erratum and the skipped source comparisons. The calculation code review and X2 fuzz triage are tracked separately.*
 - [ ] Calculation implementation code reviewed for every 0.1 calculation. D6 covers the shared registry and levelling; other calculation modules still need review.
 - [x] Engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md).
 

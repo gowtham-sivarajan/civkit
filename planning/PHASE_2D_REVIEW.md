@@ -1,6 +1,6 @@
 # Phase 2D review: integration and regression
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable).
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 00:52 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:47 IST.
 
 > **Status:** Phase 2 review record, updated 2026-11-29. CI run #11 passed on commit 87fa3d2; the phase-2-done tag is on GitHub. Phase 2 technical work is complete. D6 code review of `registry.rs` and levelling, and engineering review of C1–C9, completed under human supervision on 2026-11-29.
 >
@@ -45,7 +45,7 @@ Seven calculations are registered (five D-20 families). `math.demo.weighted_mean
 | Generated documentation page exists | ✅ Phase 3 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | D6 shared-code review | registry | registry | registry | registry + levelling | registry + levelling | registry + levelling | registry |
 | Calculation-module code review | pending | pending | pending | covered by D6 | covered by D6 | covered by D6 | pending |
-| Generated page human review | pending | pending | pending | pending | pending | pending | pending |
+| Generated page human review (2026-12-02, [review B](ACCEPTANCE_CRITERIA.md#3-per-calculation-checklist)) | approved | approved | approved | approved | approved | approved | approved |
 | Engineering review (human, C1–C9) | completed | completed | completed | completed | completed | completed | completed |
 
 Reading: the **technical** criteria are met for all seven. D6 covered the registry contract and levelling implementation; the other calculation modules still need their own code review. The engineering review covered C1–C9.
