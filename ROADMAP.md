@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -14,7 +14,7 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | **2** | Units, geometry, calculations, validation *(done — tag `phase-2-done`)* | civkit-units, civkit-geometry, the 0.1 calculation set with reference tests | — |
 | **3** | Python bindings + local MCP server *(done — tag `phase-3-done`)* | `bindings/python`, `integrations/mcp`, cross-interface parity tests | — |
 | **4** | Drawing model + DXF analysis *(released 2026-12-02)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | [**0.1.0**](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) |
-| **5** | AutoCAD / Civil 3D integration | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** |
+| **5** | AutoCAD / Civil 3D integration | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** · [Unverified candidates](release-candidates/v0.2.0-unverified/) |
 | **6** | Standalone desktop app | Tauri 2 app with forms generated from the registry; SQLite history | 0.3 |
 | **7** | Expansion and community | Design codes, MATLAB wrapper, more domains, external contributors | 0.4+ |
 
@@ -40,7 +40,14 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 5. **Done:** tagged and published [`v0.1.0`](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) on
    2026-12-02 with a source archive, five Python wheels and their checksums.
 
-After 0.1, Phase 5 (AutoCAD / Civil 3D) leads to 0.2.
+## Path to 0.2
+
+1. Build the native C ABI and both Windows x64 plugins. Run the Rust fixture parity tests and the Windows managed
+   interop smoke test.
+2. Stage the [unverified plugin ZIPs and SHA-256 checksums](release-candidates/v0.2.0-unverified/). See the
+   [CAD integration guide](integrations/autocad/README.md) and [draft release notes](docs/RELEASE_NOTES_v0.2.0.md).
+3. Complete the [in-host checklist](integrations/autocad/README.md#in-host-acceptance-checklist) in AutoCAD 2027
+   and Civil 3D 2027 before tagging and publishing the release.
 
 ## Changes from the original proposal
 

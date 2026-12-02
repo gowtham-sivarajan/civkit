@@ -1,10 +1,18 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
+> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
+
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
 AutoCAD 2027 and Civil 3D 2027.
 
-## Build and load
+## Load a Windows release build
+
+Extract the ZIP for your product. Keep `civkit_ffi.dll` beside the managed DLL in a location trusted by the host.
+Run `NETLOAD` and select `CivKit.AutoCAD.dll` in AutoCAD or `CivKit.Civil3D.dll` in Civil 3D. Load one plugin per
+session because both register the same command names.
+
+## Build from source
 
 Use the .NET 10 **SDK**, Rust and the x64 MSVC build tools with a Windows SDK. Use the managed assemblies installed with
 AutoCAD 2027 or the corresponding ObjectARX SDK. Build from the repository root in PowerShell.
@@ -19,9 +27,9 @@ Set `-p:CadManagedDir="C:\path\to\managed-assemblies"` if the Autodesk assemblie
 custom Cargo target directory or an explicit Rust target, set `-p:CivKitNativePath="C:\path\to\civkit_ffi.dll"` to the
 matching release DLL.
 
-In the host, run `NETLOAD` and select the plugin from `bin/Release/net10.0-windows/` in the corresponding project.
-Keep `civkit_ffi.dll` beside the managed DLL, in a location trusted by the host. Use `CivKit.AutoCAD.dll` for AutoCAD
-and `CivKit.Civil3D.dll` for Civil 3D. Load one plugin per session because both register the same command names.
+The DLLs are in `bin/Release/net10.0-windows/` under each project. To stage both release ZIPs and their SHA-256
+checksums, run `python tools/package_cad.py target/cad-release` with Python 3.11 or later. Use a new output directory
+for each build. Use `--autocad-dir` and `--civil3d-dir` if the two builds use custom output directories.
 
 ## Commands
 
@@ -41,12 +49,28 @@ analysis in this release.
 
 CivKit results support, and do not replace, the judgement of a qualified engineer.
 
+## Checks without Autodesk access
+
+With the Windows build tools and .NET SDK installed, run these commands from the repository root. They require no
+Autodesk installation or licence. The stable Windows job in GitHub CI runs the same managed smoke test.
+
+```powershell
+cargo test --locked -p civkit-ffi
+cargo build --locked --release -p civkit-ffi
+dotnet run --configuration Release --project tests/interop/cad/CivKit.CadSmoke.csproj
+```
+
+The Rust tests compare the FFI's reports and schedules with the engine's exact output on F1 through F5. The managed
+smoke test calls the same C# interop code used by both plugins and checks the ABI handshake, disclaimer, error response,
+and selected JSON and CSV results on those fixtures.
+
 ## In-host acceptance checklist
 
 Record the host version, plugin commit, date, fixture, pass/fail and any DXF serialization differences.
 
-- [ ] Build both release DLL pairs. Run `cargo test --locked -p civkit-ffi` to check exact report and schedule parity
-  at the native boundary for F1 through F5.
+- [x] Record passing [native and managed interop checks](#checks-without-autodesk-access) for F1 through F5.
+  Passed locally against the release x64 Rust DLL on 2026-12-03.
+- [ ] Build both release DLL pairs with the Autodesk 2027 references.
 - [ ] In AutoCAD 2027, load the plugin and run all three commands on copies of [F1 through F5](../../tests/fixtures/dxf/README.md).
   Compare the exported report and schedule with the standalone analysis of the same current drawing exported by the
   host as AutoCAD 2018 ASCII DXF at precision 16. Compare drawing and SI quantities, omission flags, warning codes,

@@ -1,4 +1,4 @@
-# Provenance: First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 11:00 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
+# Provenance: First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 11:00 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
 # Continuous integration (Phase 1, planning/ACCEPTANCE_CRITERIA.md): build and test on Windows, macOS and Linux
 # with the minimum supported Rust (1.98, D-10) and latest stable; formatting; clippy; cargo-audit and cargo-deny; the engine
 # dependency rule; DCO sign-off (D-11); the whole test suite with networking disabled (docs/OFFLINE_POLICY.md).
@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,6 +45,13 @@ jobs:
       - run: cargo test --locked --workspace
       - if: matrix.rust == 'stable'
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Smoke-test the CAD plugin interop on Windows
+        if: matrix.os == 'windows-latest' && matrix.rust == 'stable'
+        shell: pwsh
+        run: |
+          cargo build --locked --release -p civkit-ffi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --configuration Release --project tests/interop/cad/CivKit.CadSmoke.csproj
 
   offline:
     # OFFLINE_POLICY "Offline CI job": the test suite runs with networking disabled after dependencies are fetched.

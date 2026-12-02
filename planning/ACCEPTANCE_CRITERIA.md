@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -50,6 +50,12 @@
 - [x] Everything in §2 holds. Tagged and published [`v0.1.0`](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) on 2026-12-02 at `dd2450a`, after [CI #56](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320119), [Python #41](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320071), [Fuzz #39](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320154) and [CodeQL #13](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320139) passed on that commit.
 
 ### Phase 5 — AutoCAD / Civil 3D → **Release 0.2**
+- [x] Rust FFI parity and managed smoke tests passed for F1–F5 against the x64 Windows 0.2.0 build on 2026-12-03.
+  The managed test was compiled with Visual Studio's C# compiler and executed on .NET 10.
+- [x] Both CAD candidate ZIPs were assembled and their SHA-256 digests, file lists and x64 binaries were
+  verified. The Windows Python wheel installed offline and passed all 68 binding tests and 9 parity tests.
+- [ ] Verify the SDK-based build and run the release CI and dependency audits. Local Rust workspace tests passed
+  with one existing MCP test excluded because this environment denies creation of a Windows directory junction.
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 

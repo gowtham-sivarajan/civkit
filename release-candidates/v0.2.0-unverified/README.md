@@ -1,0 +1,18 @@
+# CivKit 0.2.0 Windows candidates
+
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
+
+> **UNVERIFIED IN AUTOCAD AND CIVIL 3D. CivKit 0.2.0 is unreleased.** These ZIPs are for testing.
+
+The native ABI and the Windows managed smoke test passed on DXF fixtures F1–F5. The candidate plugin assemblies
+were compiled with Visual Studio's C# compiler. The standard .NET SDK build, fresh dependency audits, and the
+in-host acceptance checks for AutoCAD 2027 and Civil 3D 2027 are pending.
+
+| File | Contents |
+|---|---|
+| [AutoCAD candidate ZIP](civkit-0.2.0-autocad-windows-x64-unverified.zip) | AutoCAD 2027 plugin and native CivKit DLL |
+| [Civil 3D candidate ZIP](civkit-0.2.0-civil3d-windows-x64-unverified.zip) | Civil 3D 2027 plugin and native CivKit DLL |
+| [SHA256SUMS.txt](SHA256SUMS.txt) | SHA-256 digests for these two ZIPs |
+
+See the [draft release notes](../../docs/RELEASE_NOTES_v0.2.0.md) and
+[acceptance checklist](../../integrations/autocad/README.md#in-host-acceptance-checklist).

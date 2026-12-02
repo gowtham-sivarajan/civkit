@@ -1,0 +1,19 @@
+<!-- Provenance: last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <CivKitNativePath Condition="'$(CivKitNativePath)' == ''">$(MSBuildThisFileDirectory)..\..\..\target\release\civkit_ffi.dll</CivKitNativePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\integrations\autocad\Shared\Native.cs" Link="Native.cs" />
+    <Content Include="$(CivKitNativePath)" Link="civkit_ffi.dll" CopyToOutputDirectory="Always" />
+    <Content Include="..\..\fixtures\dxf\f?_*.dxf" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckNativeLibrary" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(CivKitNativePath)')"
+           Text="Build civkit-ffi in release mode first, or set CivKitNativePath to the x64 native DLL." />
+  </Target>
+</Project>

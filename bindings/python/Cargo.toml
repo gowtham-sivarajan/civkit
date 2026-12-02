@@ -1,4 +1,4 @@
-# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:02 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
+# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:02 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST. — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
 # The Python extension (D-26, ADR 0014). Its own workspace, excluded from the root one, so the root CI jobs do not
 # build PyO3 (which needs a Python >= 3.11 to build). Built with maturin; see pyproject.toml.
 [workspace]
@@ -6,7 +6,7 @@
 [package]
 name = "civkit-python"
 description = "CivKit for Python: the thin Rust layer (civkit._civkit)"
-version = "0.1.0"                # equals the engine's version; civkit.__version__ comes from civkit-core
+version = "0.2.0"                # equals the engine's version; civkit.__version__ comes from civkit-core
 edition = "2024"
 rust-version = "1.98"
 license = "Apache-2.0"
