@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 15:40 IST · last edited 2026-11-27 23:16 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 15:40 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 //! ADR 0015 gate X5: malformed input gives a clean error naming the problem and its line; limits are enforced;
 //! encodings and unsupported content are reported, not guessed or dropped.
@@ -104,6 +104,24 @@ fn bad_numbers_name_their_line_and_code() {
     let r = read_text(&entities("0\nLWPOLYLINE\n8\nL\n70\n99999999999\n"));
     assert!(
         matches!(r, Err(ReadError::InvalidNumber { line: 10, code: 70 })),
+        "{r:?}"
+    );
+}
+
+#[test]
+fn a_non_numeric_hatch_style_is_refused() {
+    let r = read_text(&entities("0\nHATCH\n8\nH\n75\n01.0\n"));
+    assert!(
+        matches!(r, Err(ReadError::InvalidNumber { code: 75, line: 10 })),
+        "{r:?}"
+    );
+}
+
+#[test]
+fn a_repeated_hatch_style_is_refused() {
+    let r = read_text(&entities("0\nHATCH\n8\nH\n75\n0\n75\n16\n"));
+    assert!(
+        matches!(r, Err(ReadError::Malformed { line: 12, .. })),
         "{r:?}"
     );
 }

@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-26 00:18 IST · last edited 2026-11-26 20:58 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-26 00:18 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 //! Quantities calculations for 0.1 (D-20, ADR 0009).
 //!
@@ -49,8 +49,17 @@ impl Method {
 /// one end area is zero. Areas are never negative (the registry has checked the domain), so "zero" is `≤ 0`.
 fn segment_volume(method: Method, a1: f64, a2: f64, length: f64) -> (f64, bool) {
     match method {
-        Method::PyramidAtZeroEnd if (a1 <= 0.0) != (a2 <= 0.0) => ((a1 + a2) * length / 3.0, true),
-        _ => ((a1 + a2) / 2.0 * length, false),
+        Method::PyramidAtZeroEnd if (a1 <= 0.0) != (a2 <= 0.0) => {
+            let area = a1 + a2;
+            let product = area * length;
+            let volume = if product.is_finite() {
+                product / 3.0
+            } else {
+                (area / 3.0) * length
+            };
+            (volume, true)
+        }
+        _ => (a1.midpoint(a2) * length, false),
     }
 }
 
@@ -419,5 +428,25 @@ mod tests {
         )
         .expect_err("fill");
         assert_eq!(e.input.as_deref(), Some("fill_areas"));
+    }
+
+    #[test]
+    fn finite_volumes_survive_large_intermediate_values() {
+        let fill = [0.0, 0.0];
+        let average = earthwork(
+            Method::AverageEndArea,
+            &[0.0, 1.5],
+            &[1.1e308, 9e307],
+            &fill,
+        )
+        .expect("average");
+        close(average.total_cut, 1.5e308, "finite average volume");
+        let pyramid = earthwork(Method::PyramidAtZeroEnd, &[0.0, 2.0], &[0.0, 1e308], &fill)
+            .expect("pyramid");
+        close(
+            pyramid.total_cut,
+            2.0 * (1e308 / 3.0),
+            "finite pyramid volume",
+        );
     }
 }

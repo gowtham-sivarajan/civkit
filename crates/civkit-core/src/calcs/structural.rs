@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-11-27 11:21 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 //! Structural calculations for 0.1 (D-20, ADR 0009).
 //!
@@ -245,6 +245,22 @@ impl Calculation for SimplySupportedBeam {
         }
         let b = l - a;
         let ei = e * i;
+        if !ei.is_finite() || ei <= 0.0 {
+            return Err(CalcError::new(
+                ErrorCode::OutOfDomain,
+                "flexural rigidity E·I is outside the positive numeric range of the calculation",
+            ));
+        }
+        let udl_denominator = 24.0 * ei;
+        let point_denominator = 6.0 * l * ei;
+        if (w > 0.0 && !udl_denominator.is_finite())
+            || (p > 0.0 && (!point_denominator.is_finite() || point_denominator <= 0.0))
+        {
+            return Err(CalcError::new(
+                ErrorCode::OutOfDomain,
+                "the beam load and stiffness combination is outside the numeric range of the calculation",
+            ));
+        }
 
         let reaction_a = w * l / 2.0 + p * b / l;
         ctx.step("R_A = w·L/2 + P·(L − a)/L", reaction_a, Some("N"));
@@ -252,10 +268,18 @@ impl Calculation for SimplySupportedBeam {
         ctx.step("R_B = w·L/2 + P·a/L", reaction_b, Some("N"));
         ctx.step("EI = E·I", ei, Some("N*m^2"));
 
-        let y_udl = -w * x * (l.powi(3) - 2.0 * l * x * x + x.powi(3)) / (24.0 * ei);
+        let y_udl = if w == 0.0 {
+            0.0
+        } else {
+            -w * x * (l.powi(3) - 2.0 * l * x * x + x.powi(3)) / udl_denominator
+        };
         ctx.step("y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)", y_udl, Some("m"));
         let y_point = if x <= a {
-            let y = -p * b * x * (l * l - b * b - x * x) / (6.0 * l * ei);
+            let y = if p == 0.0 {
+                0.0
+            } else {
+                -p * b * x * (l * l - b * b - x * x) / point_denominator
+            };
             ctx.step(
                 "y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a",
                 y,
@@ -263,7 +287,11 @@ impl Calculation for SimplySupportedBeam {
             );
             y
         } else {
-            let y = -p * a * (l - x) * (l * l - a * a - (l - x).powi(2)) / (6.0 * l * ei);
+            let y = if p == 0.0 {
+                0.0
+            } else {
+                -p * a * (l - x) * (l * l - a * a - (l - x).powi(2)) / point_denominator
+            };
             ctx.step(
                 "y_P = −P·a·(L − x)·(L² − a² − (L − x)²) / (6·L·EI), x > a",
                 y,
@@ -274,7 +302,26 @@ impl Calculation for SimplySupportedBeam {
         let deflection = y_udl + y_point;
         ctx.step("y = y_w + y_P", deflection, Some("m"));
 
-        let slope = -w * l.powi(3) / (24.0 * ei) - p * b * (l * l - b * b) / (6.0 * l * ei);
+        let slope_w = if w == 0.0 {
+            0.0
+        } else {
+            -w * l.powi(3) / udl_denominator
+        };
+        let slope_p = if p == 0.0 {
+            0.0
+        } else {
+            -p * b * (l * l - b * b) / point_denominator
+        };
+        let slope = slope_w + slope_p;
+        if [reaction_a, reaction_b, deflection, slope]
+            .into_iter()
+            .any(|value| !value.is_finite())
+        {
+            return Err(CalcError::new(
+                ErrorCode::OutOfDomain,
+                "the beam reactions or deformation are outside the numeric range of the calculation",
+            ));
+        }
         ctx.step(
             "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)",
             slope,
@@ -388,6 +435,43 @@ mod tests {
         j.push(("position", 1.0 + 1e-12, "m"));
         let past = value(&call(&j).expect("past a"), "deflection");
         assert!((at - past).abs() <= 1e-12 * at.abs());
+    }
+
+    #[test]
+    fn unrepresentable_rigidity_and_deformation_return_domain_errors() {
+        for (e, i) in [(1e200, 1e200), (1e-200, 1e-200), (1e307, 1.0)] {
+            let error = call(&[
+                ("span", 4.0, "m"),
+                ("udl", 1.0, "N/m"),
+                ("elastic_modulus", e, "Pa"),
+                ("second_moment", i, "m^4"),
+                ("position", 2.0, "m"),
+            ])
+            .expect_err("beam stiffness is outside the computation range");
+            assert_eq!(error.0[0].code, ErrorCode::OutOfDomain);
+        }
+        let error = call(&[
+            ("span", 1e105, "m"),
+            ("udl", 1.0, "N/m"),
+            ("elastic_modulus", 1.0, "Pa"),
+            ("second_moment", 1.0, "m^4"),
+            ("position", 1.0, "m"),
+        ])
+        .expect_err("beam deformation is outside the computation range");
+        assert_eq!(error.0[0].code, ErrorCode::OutOfDomain);
+    }
+
+    #[test]
+    fn unloaded_beam_skips_unused_terms_outside_the_numeric_range() {
+        let response = call(&[
+            ("span", 1e105, "m"),
+            ("elastic_modulus", 1.0, "Pa"),
+            ("second_moment", 1.0, "m^4"),
+            ("position", 1.0, "m"),
+        ])
+        .expect("zero loads");
+        close(value(&response, "deflection"), 0.0);
+        close(value(&response, "end_slope_a"), 0.0);
     }
 
     #[test]

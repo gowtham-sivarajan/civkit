@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-11-26 20:58 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
 
 //! Fluids calculations for 0.1 (D-20, ADR 0009).
 //!
@@ -146,14 +146,26 @@ impl Calculation for ManningTrapezoidal {
         }
 
         let area = (b + z * y) * y;
-        ctx.step("A = (B + z·y)·y", area, Some("m^2"));
-        let perimeter = b + 2.0 * y * (1.0 + z * z).sqrt();
-        ctx.step("P = B + 2·y·√(1 + z²)", perimeter, Some("m"));
+        let perimeter = b + 2.0 * y.hypot(y * z);
         let radius = area / perimeter;
-        ctx.step("R = A / P", radius, Some("m"));
         let velocity = radius.powf(2.0 / 3.0) * s.sqrt() / n;
-        ctx.step("V = (1/n)·R^(2/3)·S^(1/2)", velocity, Some("m/s"));
         let discharge = velocity * area;
+        if [area, perimeter, radius]
+            .into_iter()
+            .any(|value| !value.is_finite() || value <= 0.0)
+            || [velocity, discharge]
+                .into_iter()
+                .any(|value| !value.is_finite() || (s > 0.0 && value <= 0.0))
+        {
+            return Err(CalcError::new(
+                ErrorCode::OutOfDomain,
+                "the channel geometry or flow is outside the numeric range of the calculation",
+            ));
+        }
+        ctx.step("A = (B + z·y)·y", area, Some("m^2"));
+        ctx.step("P = B + 2·y·√(1 + z²)", perimeter, Some("m"));
+        ctx.step("R = A / P", radius, Some("m"));
+        ctx.step("V = (1/n)·R^(2/3)·S^(1/2)", velocity, Some("m/s"));
         ctx.step("Q = V·A", discharge, Some("m^3/s"));
 
         Ok(Outputs::new()
@@ -278,6 +290,25 @@ mod tests {
         let e = call(&channel(0.0, 0.0, 1.0)).expect_err("no channel");
         assert_eq!(e.0[0].code, ErrorCode::OutOfDomain);
         assert_eq!(e.0[0].input.as_deref(), Some("bottom_width"));
+    }
+
+    #[test]
+    fn extreme_channel_inputs_return_domain_errors() {
+        for inputs in [channel(1e308, 1.0, 2.0), channel(0.0, 1.0, 1e-200)] {
+            let err = call(&inputs).expect_err("channel area outside finite range");
+            assert_eq!(err.0[0].code, ErrorCode::OutOfDomain);
+        }
+        let mut inputs = channel(2.0, 1.0, 2.0);
+        inputs[3].1 = f64::from_bits(1);
+        let err = call(&inputs).expect_err("velocity outside finite range");
+        assert_eq!(err.0[0].code, ErrorCode::OutOfDomain);
+    }
+
+    #[test]
+    fn steep_side_with_finite_geometry_is_measured() {
+        let result = call(&channel(0.0, 1e200, 1e-100)).expect("finite channel");
+        close(out(&result, "area"), 1.0);
+        close(out(&result, "wetted_perimeter"), 2e100);
     }
 
     #[test]
