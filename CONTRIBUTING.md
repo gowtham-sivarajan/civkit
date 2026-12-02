@@ -58,8 +58,8 @@ reverse. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | SQLite CLI | optional | Inspecting desktop-app data (Phase 6) |
 | AutoCAD 2027 / Civil 3D 2027 | proprietary, only for those integrations | Phase 5 |
 
-Libraries such as PyO3, `rmcp`, Tauri and the AutoCAD .NET packages are project dependencies — they are
-downloaded by the build, not installed separately.
+The build resolves project dependencies such as PyO3, `rmcp` and Tauri. The CAD plugins reference local Autodesk
+managed assemblies. See the [AutoCAD and Civil 3D build instructions](integrations/autocad/README.md).
 
 Python environment (from the repository folder):
 

@@ -87,3 +87,4 @@ It is shown by the interfaces and is never part of the JSON contract, so respons
 - **MCP:** the server instructions (which ask the client to show it with any CivKit result) and the end of every tool
   description: per-calculation, generic and drawing tools. Tool results are the contract JSON, unchanged. CivKit gives
   the text to the client; it cannot make a third-party client display it.
+- **AutoCAD and Civil 3D:** the command window shows the engine's disclaimer after a successful analysis or export.

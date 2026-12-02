@@ -51,7 +51,7 @@
 
 ### Phase 5 — AutoCAD / Civil 3D → **Release 0.2**
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
-- [ ] Manual in-host test checklist completed and recorded.
+- [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
 ### Phase 6 — Desktop app
 - [ ] A generated form for every calculation; works with networking disabled; no remote content.

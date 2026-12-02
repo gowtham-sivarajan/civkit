@@ -1,0 +1,65 @@
+# CivKit for AutoCAD and Civil 3D 2027
+
+CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
+commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
+AutoCAD 2027 and Civil 3D 2027.
+
+## Build and load
+
+Use the .NET 10 **SDK**, Rust and the x64 MSVC build tools with a Windows SDK. Use the managed assemblies installed with
+AutoCAD 2027 or the corresponding ObjectARX SDK. Build from the repository root in PowerShell.
+
+```powershell
+cargo build --locked --release -p civkit-ffi
+dotnet build integrations/autocad/CivKit.AutoCAD.csproj -c Release -p:RequireCivKitNative=true
+dotnet build integrations/civil3d/CivKit.Civil3D.csproj -c Release -p:RequireCivKitNative=true
+```
+
+Set `-p:CadManagedDir="C:\path\to\managed-assemblies"` if the Autodesk assemblies are in a different directory. If using a
+custom Cargo target directory or an explicit Rust target, set `-p:CivKitNativePath="C:\path\to\civkit_ffi.dll"` to the
+matching release DLL.
+
+In the host, run `NETLOAD` and select the plugin from `bin/Release/net10.0-windows/` in the corresponding project.
+Keep `civkit_ffi.dll` beside the managed DLL, in a location trusted by the host. Use `CivKit.AutoCAD.dll` for AutoCAD
+and `CivKit.Civil3D.dll` for Civil 3D. Load one plugin per session because both register the same command names.
+
+## Commands
+
+| Command | Result |
+|---|---|
+| `CIVKITANALYZE` | Shows the units, report warnings and model-space plan quantities in the command window. Preview lists show up to 20 entries each. |
+| `CIVKITREPORT` | Prompts for a new file and writes the Rust engine's JSON drawing report. |
+| `CIVKITSCHEDULE` | Prompts for a new file and writes the Rust engine's CSV quantity schedule. |
+
+The plugin exports the active database to an ASCII DXF snapshot using Autodesk's `Database.DxfOut`, then the
+Rust engine translates that DXF into CivKit's drawing model. The snapshot is written under
+`%LOCALAPPDATA%\CivKit\CadSnapshots` and removed after reading. If the host is interrupted during export or file
+cleanup fails, an operation directory may remain there. The DXF compatibility and analysis limits are the same as for
+the standalone DXF interface. The engine treats paper space separately and reports unsupported drawing content.
+Civil 3D uses the shared AutoCAD commands. Civil-specific surfaces, alignments and corridors have no dedicated
+analysis in this release.
+
+CivKit results support, and do not replace, the judgement of a qualified engineer.
+
+## In-host acceptance checklist
+
+Record the host version, plugin commit, date, fixture, pass/fail and any DXF serialization differences.
+
+- [ ] Build both release DLL pairs. Run `cargo test --locked -p civkit-ffi` to check exact report and schedule parity
+  at the native boundary for F1 through F5.
+- [ ] In AutoCAD 2027, load the plugin and run all three commands on copies of [F1 through F5](../../tests/fixtures/dxf/README.md).
+  Compare the exported report and schedule with the standalone analysis of the same current drawing exported by the
+  host as AutoCAD 2018 ASCII DXF at precision 16. Compare drawing and SI quantities, omission flags, warning codes,
+  and CSV rows. Where Autodesk fills header defaults or normalizes entities on open/export, also compare with the
+  original fixture's expected values and record the differences. Check F3's planted unit findings and F5's block
+  quantities explicitly.
+- [ ] With a copied drawing open, add an unsaved 10-unit line on its own layer. Run the commands again and confirm
+  that line is included, the drawing filename and modified state are preserved, and the source file hash is unchanged.
+- [ ] Verify cancellation leaves no output. Try an existing destination and an unwritable directory. Check that no
+  file is replaced, no incomplete output is published and any failure is explained in the command window.
+- [ ] Load the plugin in a fresh session with its native DLL absent. Verify that running a command produces a clear
+  install diagnostic. Restore the DLL and repeat with a fresh session.
+- [ ] Run with network access disabled after the host is ready. Verify the disclaimer appears with each successful
+  command and that the operation directories under `CadSnapshots` have been removed.
+- [ ] In Civil 3D 2027, load `CivKit.Civil3D.dll` and repeat analysis and both exports on a fixture copy. Include a
+  drawing with a Civil object and verify the report describes unsupported content where applicable.

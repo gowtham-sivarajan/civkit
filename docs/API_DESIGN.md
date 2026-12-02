@@ -450,7 +450,17 @@ Request processing:
 
 - Functions: `civkit_call(const char* request_json) → char*`, `civkit_list() → char*`,
   `civkit_describe(const char* id) → char*`, `civkit_free(char*)`, `civkit_version() → const char*`.
-- All strings UTF-8, NUL-terminated. Every returned `char*` is owned by CivKit and must be released with `civkit_free`.
+- The public declarations are in [civkit.h](../crates/civkit-ffi/include/civkit.h).
+- All strings are UTF-8 and NUL-terminated. Release each JSON response once with `civkit_free`, passing the
+  original pointer and leaving the bytes unmodified. The version string is borrowed until the library unloads.
+- `civkit_list` returns an array of full descriptors. `civkit_describe` returns the latest descriptor for the
+  requested ID. Errors use the core JSON error envelope.
+- `civkit_analyze_dxf(const uint8_t* input, size_t length, uint32_t format)` borrows the input bytes for the
+  call. It uses the default DXF and analysis limits. Format 0 returns the drawing report JSON and format 1
+  returns the schedule CSV (§13). Both formats return a JSON error envelope on failure and use `civkit_free`
+  for the returned string. Query the byte limit with `civkit_dxf_max_input_bytes()`.
+- `civkit_disclaimer()` returns the borrowed engineering disclaimer. Plugin commands display it separately
+  from report and schedule output.
 - **No panic crosses the boundary**: panics are caught and returned as `INTERNAL` errors.
 - Thread-safe: calls may be made from any thread.
 - **Resolved: ABI versioning.**

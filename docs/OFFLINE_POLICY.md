@@ -22,8 +22,9 @@ npm and NuGet while developing is allowed.
 7. **The desktop app loads no remote content.** Tauri is configured with a strict Content Security Policy;
    no remote URLs, fonts, scripts or images.
 8. **No data fetched at import or start-up.** The Python package and plugins do not download anything.
-9. **Data stays local.** CivKit writes only where the user asks (exports) or to its own local data folder
-   (desktop history). Export formats are open: CSV, JSON, DXF.
+9. **Data stays local.** CivKit writes only where the user asks (exports) or to its own local data folder.
+   CAD commands create a temporary snapshot in that folder for analysis and remove it after reading.
+   Export formats are open: CSV, JSON, DXF.
 
 ## 3. Enforcement
 

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CivKit.Civil3D</AssemblyName>
+  </PropertyGroup>
+  <Import Project="..\autocad\CivKit.CadHost.targets" />
+</Project>

@@ -1,0 +1,32 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CadManagedDir Condition="'$(CadManagedDir)' == ''">$(ProgramW6432)\Autodesk\AutoCAD 2027</CadManagedDir>
+    <CivKitNativePath Condition="'$(CivKitNativePath)' == ''">$(MSBuildThisFileDirectory)..\..\target\release\civkit_ffi.dll</CivKitNativePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared\*.cs" />
+    <Reference Include="AcCoreMgd">
+      <HintPath>$(CadManagedDir)\AcCoreMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcDbMgd">
+      <HintPath>$(CadManagedDir)\AcDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcMgd">
+      <HintPath>$(CadManagedDir)\AcMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Content Include="$(CivKitNativePath)" Link="civkit_ffi.dll" CopyToOutputDirectory="Always" Condition="Exists('$(CivKitNativePath)')" />
+  </ItemGroup>
+  <Target Name="CheckCadReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(CadManagedDir)\AcCoreMgd.dll') Or !Exists('$(CadManagedDir)\AcDbMgd.dll') Or !Exists('$(CadManagedDir)\AcMgd.dll')"
+           Text="Set CadManagedDir to the AutoCAD 2027 installation or matching ObjectARX managed assemblies directory." />
+    <Error Condition="'$(RequireCivKitNative)' == 'true' And !Exists('$(CivKitNativePath)')"
+           Text="Build civkit-ffi in release mode before building the plugin, or set CivKitNativePath." />
+  </Target>
+</Project>

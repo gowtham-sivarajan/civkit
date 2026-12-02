@@ -30,6 +30,9 @@ pub struct Limits {
 }
 
 impl Limits {
+    /// The default maximum DXF input size in bytes: 256 MiB.
+    pub const DEFAULT_MAX_INPUT_BYTES: usize = 256 << 20;
+
     /// The default heap budget for reading a drawing and analysing it: 512 MiB.
     pub const DEFAULT_BUDGET_BYTES: usize = 512 << 20;
 }
@@ -37,7 +40,7 @@ impl Limits {
 impl Default for Limits {
     fn default() -> Self {
         Self {
-            max_input_bytes: 256 << 20,
+            max_input_bytes: Self::DEFAULT_MAX_INPUT_BYTES,
             max_vertices: 1_000_000,
             max_string_bytes: 64 << 10,
             max_type_name_bytes: 256,
