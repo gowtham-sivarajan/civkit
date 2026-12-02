@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -30,10 +30,9 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
    - done: the report from Python (`civkit.drawing`) and MCP (`drawing.analyze`), with parity tests;
    - done: the measured heap check (A4) and fuzzing of read + analyse (A9); every analysis gate closed.
 2. **Done:** 8 h 50 min of DXF fuzzing recorded through [Fuzz #21](https://github.com/gowtham-sivarajan/civkit/actions/runs/46135079651). The saved X2 backlog through Fuzz #35 has dispositions in the local replay log.
-3. **Done:** fixture-wide quantity, unit-check and schedule parity passed in CI #40 and Python #25; `cargo-deny`'s
-   advisory/security checks are green, and `cargo-audit` passed on both Rust lockfiles in CI #41. The offline CI and
-   disclaimer checks are also green. A draft 0.1.0 release note is prepared; final checksums wait for the reviewed
-   release artifacts.
+3. **Done:** fixture-wide quantity, unit-check and schedule parity passed in CI #40 and Python #25. The offline CI,
+   dependency audits and disclaimer checks are part of the release validation. The [0.1.0 release notes](docs/RELEASE_NOTES_v0.1.0.md)
+   list the artifacts and link to their checksums.
 4. **Human reviews recorded 2026-11-29:** engineering review C1–C9 and D6 review of `registry.rs` plus `levelling.rs`;
    R1–R3 were fixed and regression-tested. On 2026-12-02, the maintainer approved F1–F5 DXF quantities and unit
    handling, all seven generated calculation pages, and the remaining calculation implementations after the beam fix. See

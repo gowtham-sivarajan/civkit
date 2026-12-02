@@ -1,11 +1,6 @@
-# CivKit 0.1.0 - Draft Release Notes
+# CivKit 0.1.0
 
-> **Provenance:** Drafted by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 11:32 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
-
-> **Status:** Draft; not a published release. The engineering review of C1–C9 and D6 review of `registry.rs` and
-> `levelling.rs` were recorded on 2026-11-29. Remaining review scopes and the X2 review outcome are listed in
-> [ACCEPTANCE_CRITERIA.md](../planning/ACCEPTANCE_CRITERIA.md). The version tag and final checksums follow closure of
-> those gates and a frozen release build.
+> **Provenance:** Drafted by OpenAI Codex (GPT-6; runtime model ID unavailable), 2026-11-29 11:32 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
 
 ## Summary
 
@@ -27,7 +22,7 @@ offline.
 
 - DXF analysis is read-only and covers the supported entity subset; it does not edit drawings or read DWG files.
 - The AutoCAD/Civil 3D integration and standalone desktop app are not part of 0.1; they are later roadmap phases.
-- The Python package and Rust crates are not published to PyPI or crates.io in this draft.
+- Distribution for 0.1.0 is through GitHub Releases.
 - The recorded human reviews cover C1–C9 engineering, the D6 registry/levelling scope, F1–F5 DXF quantities
   and unit handling, and all seven generated calculation pages. The saved X2 backlog through Fuzz #35 was reviewed.
   The maintainer approved the remaining calculation implementations after correcting the beam's false rejection
@@ -35,5 +30,11 @@ offline.
 
 ## Release artifacts
 
-The final source/package artifacts and their SHA-256 checksums will be listed here after human review and the release
-build are complete.
+Download the artifacts and `SHA256SUMS.txt` from the [GitHub release](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0).
+
+- `civkit-0.1.0-source.tar.gz` contains the Rust workspace, MCP server, Python sources, notebooks and documentation.
+- Five `civkit-0.1.0-cp311-abi3` wheels cover standard CPython 3.11–3.15 on Windows x86-64, macOS Intel and Apple
+  silicon, and Linux x86-64 and ARM64 (manylinux2014).
+
+Install the wheel for your platform from a local file using `python -m pip install --no-index --no-deps PATH_TO_WHEEL`.
+Build the MCP server from the source tree with `cargo build --release --locked -p civkit-mcp`.

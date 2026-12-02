@@ -1,8 +1,6 @@
 # Security
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6, gpt-6), 2026-11-29 11:32 IST.
-
-> **Status:** Draft. No released versions yet.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
 
 ## 1. Reporting a vulnerability
 
@@ -11,7 +9,8 @@ Report vulnerabilities through GitHub's **private vulnerability reporting** on t
 
 ## 2. Supported versions
 
-None yet. Before 1.0, only the latest release receives security fixes.
+[CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) is the supported release.
+Before 1.0, only the latest release receives security fixes.
 
 ## 3. Threat model
 

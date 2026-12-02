@@ -1,14 +1,14 @@
 # Accessibility
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 10:35 IST · last edited 2026-11-25 10:35 IST
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 10:35 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
 
 CivKit should be usable by every engineer and student, including people who use screen readers, keyboard-only navigation,
 magnification or high-contrast settings.
 
 ## Where the project stands
 
-CivKit is in **Phase 0 (planning)**: there is no released software yet. This statement says what we commit to as each interface is built.
-It will be updated when each interface ships ([ROADMAP.md](ROADMAP.md)).
+CivKit 0.1 provides a Python package, a local MCP server, and Jupyter examples. These interfaces expose results,
+warnings and drawing quantities as text. The desktop app is planned for a later release ([ROADMAP.md](ROADMAP.md)).
 
 ## Commitments
 

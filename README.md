@@ -2,13 +2,14 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
 > cases. They can be used from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
-> assistants, with identical results (both are built from source for now; nothing is on PyPI or crates.io yet).
-> **Current: Phase 4** (drawing model and DXF), which completes release 0.1:
+> assistants, with identical results. [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
+> provides Python wheels and a source archive. [Release notes](docs/RELEASE_NOTES_v0.1.0.md).
+> **Phase 4** (drawing model and DXF) delivers release 0.1:
 > - CivKit's own DXF reader is in `main` (D-27, [ADR 0015](planning/decisions/0015-dxf-reader.md)).
 > - Drawing analysis is complete (D-28): geometry transforms and regions, bounded block/MINSERT expansion, quantities
 >   and unit checks, and JSON/CSV reports, exposed in Rust, Python (`civkit.drawing`) and MCP (`drawing.analyze`, behind
@@ -24,7 +25,7 @@
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).
 >
-> There is no release yet. Exit criteria and current status: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
+> Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 
 CivKit is a free, open-source, offline-first engineering toolkit. It brings reliable civil-engineering
 calculations, unit handling and drawing analysis into the tools engineers already use — AutoCAD / Civil 3D,

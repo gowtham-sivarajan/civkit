@@ -1,0 +1,77 @@
+# Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol) · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
+name: Release wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of the validated commit on the selected ref
+        required: true
+        type: string
+      version:
+        description: Expected CivKit version
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: Wheel (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64, manylinux: "2014" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64, manylinux: "2014" }
+          - { name: macos-x86_64, os: macos-15-intel, target: x86_64, manylinux: "off" }
+          - { name: macos-arm64, os: macos-latest, target: aarch64, manylinux: "off" }
+          - { name: windows-x86_64, os: windows-latest, target: x64, manylinux: "off" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm the validated commit
+        env:
+          EXPECTED_COMMIT: ${{ inputs.commit }}
+        shell: bash
+        run: 'test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Build the abi3 wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          working-directory: bindings/python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out dist
+      - name: Install and verify the release wheel
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/release-venv"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            VPY="$RUNNER_TEMP/release-venv/Scripts/python.exe"
+          else
+            VPY="$RUNNER_TEMP/release-venv/bin/python"
+          fi
+          OFFLINE=()
+          if [ "$RUNNER_OS" = "Linux" ]; then OFFLINE=(sudo unshare --net --); fi
+          wheels=(bindings/python/dist/*.whl)
+          [[ ${#wheels[@]} -eq 1 && -f "${wheels[0]}" ]]
+          "${OFFLINE[@]}" "$VPY" -m pip install --no-index --no-deps "${wheels[0]}"
+          "$VPY" -c 'import importlib.metadata, os, civkit; expected = os.environ["EXPECTED_VERSION"]; assert importlib.metadata.version("civkit") == civkit.__version__ == expected'
+          "${OFFLINE[@]}" "$VPY" bindings/python/tools/offline_check.py
+          "$VPY" -m unittest discover -s bindings/python/tests
+      - name: Save the verified wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.name }}
+          path: bindings/python/dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
