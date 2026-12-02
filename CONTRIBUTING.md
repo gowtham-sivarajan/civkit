@@ -1,9 +1,10 @@
 # Contributing to CivKit
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited 2026-11-27 23:16 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
 
-> **Status:** Phases 1–3 are complete (core, units, geometry, calculations, Python and MCP); Phase 4 (drawing model and
-> DXF, release 0.1) is under way. Code contributions are not open yet; feedback on the planning documents is
+> **Status:** Phases 1–4 are complete (core, units, geometry, calculations, Python, MCP and DXF).
+> [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) is available on GitHub.
+> Code contributions are not open yet; feedback on the planning documents is
 > welcome through GitHub issues. CivKit is licensed under [Apache-2.0](LICENSE); by contributing you agree that
 > your contribution is licensed under the same terms (Apache-2.0, section 5).
 
