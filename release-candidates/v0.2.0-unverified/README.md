@@ -1,14 +1,15 @@
 # CivKit 0.2.0 Windows candidates
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:12 IST.
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:26 IST.
 
 > **UNVERIFIED IN AUTOCAD AND CIVIL 3D. CivKit 0.2.0 is unreleased.** These ZIPs are for testing.
 
-The native ABI and the Windows managed smoke test passed on DXF fixtures F1–F5. These ZIPs contain the
-assemblies built with Visual Studio's C# compiler. The subsequent .NET SDK build passed with zero warnings
-and errors and also passed the interop smoke test. Fresh Rust and Python dependency audits passed.
-In-host acceptance checks for AutoCAD 2027 and Civil 3D 2027 are pending.
-[SDK build and binaries](https://github.com/gowtham-sivarajan/civkit/actions/runs/47044246398).
+These ZIPs contain the Windows x64 binaries built with .NET SDK 10.0.404 from commit
+[`9b4d861`](https://github.com/gowtham-sivarajan/civkit/commit/9b4d861c464b8c50d21d0cc95c5b705837cd3018).
+Both plugin builds completed with zero warnings and errors, and the Windows managed smoke test passed
+on DXF fixtures F1–F5. Fresh Rust and Python dependency audits passed. Use these packages for the pending
+AutoCAD 2027 and Civil 3D 2027 acceptance checks.
+[SDK build and packaging run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47045909742).
 
 | File | Contents |
 |---|---|

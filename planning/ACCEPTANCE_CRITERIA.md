@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:12 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:26 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -56,7 +56,8 @@
   verified. The Windows Python wheel installed offline and passed all 68 binding tests and 9 parity tests.
 - [x] Both CAD projects built with .NET SDK 10.0.404 with zero warnings and errors after adding the Windows Desktop
   framework reference. The SDK build also passed the F1–F5 smoke test on Windows on 2026-12-03.
-  [SDK verification run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47044246398).
+  The two unverified Windows x64 candidate ZIPs were packaged from the SDK build of `9b4d861`, with their
+  contents and SHA-256 digests checked. [SDK build and packaging run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47045909742).
 - [x] Fresh `cargo-audit` and `cargo-deny` checks passed on 2026-12-03 for the Rust workspace and Python bindings.
   [CI audit job](https://github.com/gowtham-sivarajan/civkit/actions/runs/46951354325/job/144038156254) and
   [Python audit job](https://github.com/gowtham-sivarajan/civkit/actions/runs/46951354231/job/144038093151).
