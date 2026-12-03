@@ -10,6 +10,8 @@
     <CivKitNativePath Condition="'$(CivKitNativePath)' == ''">$(MSBuildThisFileDirectory)..\..\target\release\civkit_ffi.dll</CivKitNativePath>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Autodesk's managed assemblies reference the Windows Desktop framework. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
     <Compile Include="$(MSBuildThisFileDirectory)Shared\*.cs" />
     <Reference Include="AcCoreMgd">
       <HintPath>$(CadManagedDir)\AcCoreMgd.dll</HintPath>

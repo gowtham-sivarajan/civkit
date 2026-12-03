@@ -65,7 +65,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           foreach ($project in 'integrations/autocad/CivKit.AutoCAD.csproj','integrations/civil3d/CivKit.Civil3D.csproj') {
-            dotnet build $project --configuration Release "-p:CadManagedDir=$env:CIVKIT_CAD_REFS" -p:RequireCivKitNative=true
+            dotnet build $project --configuration Release "-p:CadManagedDir=$env:CIVKIT_CAD_REFS" -p:RequireCivKitNative=true -warnaserror
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
