@@ -1,0 +1,108 @@
+# Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 IST.
+name: CAD SDK verification
+
+on:
+  push:
+    branches: [codex/v0.2-dotnet-sdk-check]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select .NET 10 SDK and restore Autodesk 2027 references
+        shell: pwsh
+        run: |
+          $versions = @(dotnet --list-sdks | ForEach-Object {
+            if ($_ -match '^(10\.0\.\d+) \[') { [version]$Matches[1] }
+          })
+          if ($versions.Count -eq 0) { throw 'The runner has no stable .NET 10 SDK.' }
+          $version = ($versions | Sort-Object -Descending | Select-Object -First 1).ToString()
+          @{ sdk = @{ version = $version; rollForward = 'disable' } } |
+            ConvertTo-Json | Set-Content global.json -Encoding utf8
+          dotnet --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $work = Join-Path $env:RUNNER_TEMP 'civkit-cad-references'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $project = Join-Path $work 'cad-references.csproj'
+          $packages = Join-Path $work 'packages'
+          $references = Join-Path $work 'references'
+          @'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net10.0</TargetFramework>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="AutoCAD.NET" Version="[26.0.0]" />
+            </ItemGroup>
+          </Project>
+          '@ | Set-Content $project -Encoding utf8
+          dotnet restore $project --packages $packages --source https://api.nuget.org/v3/index.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory -Path $references | Out-Null
+          foreach ($name in 'AcCoreMgd.dll','AcDbMgd.dll','AcMgd.dll') {
+            $files = @(Get-ChildItem $packages -Recurse -File -Filter $name)
+            if ($files.Count -ne 1) { throw "Expected one Autodesk reference for $name." }
+            Copy-Item -LiteralPath $files[0].FullName -Destination $references
+          }
+          "CIVKIT_CAD_REFS=$references" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build both .NET SDK projects and run interop smoke test
+        shell: pwsh
+        run: |
+          cargo build --locked --release -p civkit-ffi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          foreach ($project in 'integrations/autocad/CivKit.AutoCAD.csproj','integrations/civil3d/CivKit.Civil3D.csproj') {
+            dotnet build $project --configuration Release "-p:CadManagedDir=$env:CIVKIT_CAD_REFS" -p:RequireCivKitNative=true
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          dotnet run --configuration Release --project tests/interop/cad/CivKit.CadSmoke.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify and stage unverified CAD DLLs
+        shell: pwsh
+        run: |
+          $stage = 'target/cad-sdk-artifact'
+          $nativeHash = (Get-FileHash 'target/release/civkit_ffi.dll').Hash
+          foreach ($product in 'AutoCAD','Civil3D') {
+            $project = if ($product -eq 'AutoCAD') { 'autocad' } else { 'civil3d' }
+            $build = "integrations/$project/bin/Release/net10.0-windows"
+            $target = Join-Path $stage $product
+            New-Item -ItemType Directory -Force -Path $target | Out-Null
+            $dlls = @(Get-ChildItem $build -File -Filter '*.dll' | ForEach-Object Name)
+            if ($dlls.Count -ne 2 -or "CivKit.$product.dll" -notin $dlls -or 'civkit_ffi.dll' -notin $dlls) {
+              throw "Unexpected DLL contents in $build."
+            }
+            if ((Get-FileHash "$build/civkit_ffi.dll").Hash -ne $nativeHash) {
+              throw "Wrong native DLL in $build."
+            }
+            $managed = (Resolve-Path "$build/CivKit.$product.dll").Path
+            if ([Reflection.AssemblyName]::GetAssemblyName($managed).Version.ToString() -ne '0.2.0.0') {
+              throw "Wrong managed plugin version in $build."
+            }
+            Copy-Item -LiteralPath $managed,"$build/civkit_ffi.dll" -Destination $target
+          }
+          'Unverified in AutoCAD 2027 and Civil 3D 2027. CivKit 0.2.0 is unreleased.' |
+            Set-Content "$stage/UNVERIFIED.txt" -Encoding utf8
+          Get-ChildItem $stage -Recurse -File -Filter '*.dll' | Get-FileHash -Algorithm SHA256
+
+      - name: Upload unverified SDK build binaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: civkit-0.2.0-cad-sdk-unverified
+          path: target/cad-sdk-artifact/
+          if-no-files-found: error
+          retention-days: 7
