@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -63,6 +63,7 @@ available in every interface with the same inputs, the same results and the same
 | | [`calculations/`](docs/calculations/README.md) | One generated page per calculation: inputs, method, limits, references, worked example. |
 | `integrations/` — *interfaces* | [`mcp/`](integrations/mcp/README.md) | The MCP server: tools, protocol versions, client set-up. |
 | | [`jupyter/`](integrations/jupyter/README.md) | Example notebooks for the Python package. |
+| | [`matlab/`](integrations/matlab/README.md) | MATLAB wrapper, offline setup, and Live Editor example. |
 | `planning/` — *how we get there (changes often)* | [`MVP_SCOPE.md`](planning/MVP_SCOPE.md) | What is in and out of 0.1? |
 | | [`IMPLEMENTATION_PLAN.md`](planning/IMPLEMENTATION_PLAN.md) | Tasks per phase, dependencies, risks. |
 | | [`ACCEPTANCE_CRITERIA.md`](planning/ACCEPTANCE_CRITERIA.md) | When is a phase, release or calculation "done"? |
@@ -100,13 +101,12 @@ CivKit/
 ├── Cargo.toml       Rust workspace
 ├── crates/          the engine — never depends on anything outside crates/
 ├── bindings/        python/ — the `civkit` Python package (PyO3; its own Cargo workspace)
-├── integrations/    mcp/ — the MCP server   jupyter/ — example notebooks
+├── integrations/    mcp/, jupyter/, matlab/, autocad/, civil3d/
 ├── tests/           reference cases (tests/reference/), Rust/Python/MCP parity (tests/parity/),
 │                    DXF fixtures (tests/fixtures/dxf/)
 ├── tools/           repository scripts: dependency rule, calculation-page generator
 │
 │   created in later phases:
-├── integrations/    autocad/  civil3d/  matlab/
 └── apps/            desktop/
 ```
 

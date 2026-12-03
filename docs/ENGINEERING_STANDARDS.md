@@ -1,6 +1,6 @@
 # Engineering Standards
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited 2026-11-28 14:15 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 22:21 IST.
 
 > **Status:** Draft. Applies to every calculation in CivKit, whoever (or whatever) writes it.
 
@@ -88,3 +88,4 @@ It is shown by the interfaces and is never part of the JSON contract, so respons
   description: per-calculation, generic and drawing tools. Tool results are the contract JSON, unchanged. CivKit gives
   the text to the client; it cannot make a third-party client display it.
 - **AutoCAD and Civil 3D:** the command window shows the engine's disclaimer after a successful analysis or export.
+- **MATLAB:** the command window shows the engine's disclaimer with calculation results, DXF reports, and CSV schedules.

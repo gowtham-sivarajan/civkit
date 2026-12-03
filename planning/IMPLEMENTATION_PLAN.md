@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 22:21 IST.
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -150,6 +150,14 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 ## Phase 6 — Desktop app
 
 Tauri 2 app; forms generated from descriptors; SQLite history; offline and CSP checks.
+
+## Phase 7 - Expansion and community
+
+### MATLAB interface
+
+The [MATLAB adapter](../integrations/matlab/README.md) uses the Python package for registry discovery,
+calculations, DXF reports, and CSV schedules. The integration directory includes a Live Editor example
+and the Windows host verification record.
 
 ## Risks
 
