@@ -1,0 +1,30 @@
+[package]
+name = "civkit-desktop"
+version = "0.3.0-alpha.1"
+description = "CivKit offline desktop application"
+authors = ["CivKit contributors"]
+edition = "2024"
+
+[workspace]
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+civkit-core = { path = "../../../crates/civkit-core" }
+civkit-drawing = { path = "../../../crates/civkit-drawing" }
+civkit-geometry = { path = "../../../crates/civkit-geometry" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"

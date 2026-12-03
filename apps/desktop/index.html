@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-motion="off">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    />
+    <title>CivKit</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" data-tauri-drag-region>
+        <div class="brand">
+          <span class="orb-mark" id="status-orb" data-state="idle" aria-hidden="true">
+            <img id="orb-poster" src="/orb/poster.png" alt="" />
+          </span>
+          <a id="home-link" href="#" aria-label="CivKit home">CivKit</a>
+        </div>
+        <nav class="sections" aria-label="CivKit sections">
+          <span class="nav-selection" aria-hidden="true"></span>
+          <button class="section-link" id="nav-home" aria-current="page">Home</button>
+          <button class="section-link" id="nav-calc">Calculations</button>
+          <button class="section-link" id="nav-drawing">Drawings</button>
+          <button class="section-link" id="nav-apps">Apps</button>
+        </nav>
+        <div class="topbar-right">
+          <div class="engine-state" role="status" aria-live="polite">
+            <span id="status-text">Ready · offline</span>
+          </div>
+          <button class="button button-secondary button-small" id="open-settings" type="button" aria-haspopup="dialog">
+            Settings
+          </button>
+        </div>
+        <div class="window-controls" role="group" aria-label="Window controls">
+          <button type="button" id="window-minimize" aria-label="Minimize" title="Minimize">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h10"/></svg>
+          </button>
+          <button type="button" id="window-maximize" aria-label="Maximize" title="Maximize">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path class="window-maximize-icon" d="M3.5 3.5h9v9h-9z"/><path class="window-restore-icon" d="M2.5 5.5h8v8h-8zM5.5 4V2.5h8v8H12"/></svg>
+          </button>
+          <button type="button" id="window-close" aria-label="Close" title="Close">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m4 4 8 8m0-8-8 8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="screen home-screen" id="home-screen">
+          <div class="launch-panel">
+            <div>
+              <p class="eyebrow">WORKSPACE</p>
+              <h1 id="home-title" tabindex="-1">Open local work</h1>
+              <p class="lede">Open a DXF drawing or start a calculation worksheet.</p>
+            </div>
+            <div class="home-actions">
+              <button class="button button-primary" id="open-dxf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 5 H8 L11 8 H21 V18 Q21 20 19 20 H4 Q2 20 2 18 Z"/></svg>Open file</button>
+              <button class="button button-secondary" id="new-worksheet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M11 4 V18 M4 11 H18"/></svg>New worksheet</button>
+            </div>
+          </div>
+          <div class="home-grid">
+            <section class="panel home-card" aria-labelledby="recent-work">
+              <div class="panel-heading"><h2 id="recent-work">Recent work</h2></div>
+              <p id="history-status" class="file-path" role="status"></p>
+              <div id="history-list"></div>
+              <button id="history-more" type="button" class="text-button history-more" hidden>Show older work</button>
+              <h3 class="eyebrow sample-heading">Sample files</h3>
+              <button class="work-row" id="open-site"><span class="host-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 5 H8 L11 8 H21 V18 Q21 20 19 20 H4 Q2 20 2 18 Z"/></svg></span><span><strong>Site plan</strong><small>f1_site_plan_m.dxf</small></span><span class="row-kind">DXF</span><span aria-hidden="true">›</span></button>
+              <button class="work-row" id="recent-earthwork"><span class="host-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M5 2 H15 L20 7 V21 H5 Z M15 2 V8 H20 M8 12 H17 M8 16 H15"/></svg></span><span><strong>Earthwork volume</strong><small>Average end area · C1</small></span><span class="row-kind">Worksheet</span><span aria-hidden="true">›</span></button>
+              <button class="work-row" id="open-sample"><span class="host-badge review-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21 V3 M4 4 Q8 1 12 4 Q15 7 20 4 V13 Q16 16 12 13 Q8 10 4 13"/></svg></span><span><strong>Drawing-unit review</strong><small>f3_units_mismatch.dxf</small></span><span class="row-kind">DXF</span><span aria-hidden="true">›</span></button>
+            </section>
+            <section class="panel home-card" aria-labelledby="pinned-apps">
+              <div class="panel-heading"><h2 id="pinned-apps">Apps</h2><button class="text-button" id="manage-apps">Manage apps</button></div>
+              <div id="home-pins"></div>
+            </section>
+          </div>
+        </section>
+        <section class="screen worksheet-screen" id="worksheet-screen" hidden></section>
+        <section class="screen" id="apps-screen" hidden></section>
+        <section class="screen host-screen" id="host-screen" hidden></section>
+
+        <section class="screen workspace-screen" id="workspace-screen" hidden>
+          <div class="workspace-heading">
+            <div>
+              <button class="back-link" id="back-home">← Home</button>
+              <p class="eyebrow">DRAWING WORKSPACE</p>
+              <h1 id="drawing-name" tabindex="-1">Drawing report</h1>
+              <button class="button button-secondary button-small" id="drawing-path" type="button" hidden>Open source DXF ↗</button>
+            </div>
+            <div class="workspace-actions">
+              <button class="button button-secondary button-small" id="change-drawing">Open another DXF</button>
+              <button class="button button-primary button-small" id="export-csv" disabled>Export CSV schedule</button>
+            </div>
+          </div>
+
+          <div class="error-banner workspace-error" id="workspace-error" role="alert" tabindex="-1" hidden></div>
+          <div class="success-banner" id="export-message" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          <p class="history-notice" id="drawing-history-note" role="status" hidden></p>
+          <div class="loading-panel" id="loading-panel" role="status" aria-live="polite" hidden>
+            <span>Reading and analyzing drawing…</span>
+          </div>
+          <div id="report" hidden>
+            <section class="panel fix-panel" id="fix-panel" aria-labelledby="fix-title" hidden>
+              <div class="panel-heading">
+                <h2 id="fix-title" tabindex="-1">Fix drawing warning</h2>
+                <button class="text-button" id="close-fix" type="button">Close</button>
+              </div>
+              <p id="fix-context" class="finding-detail"></p>
+              <p id="fix-advice"></p>
+              <button class="button button-secondary button-small" id="reanalyze-dxf" type="button" hidden>Reanalyze DXF</button>
+            </section>
+            <section class="report-strip" id="report-units">
+              <div>
+                <span class="metric-label">DRAWING UNITS</span>
+                <strong id="drawing-units">—</strong>
+                <span class="unit-source">DXF header <code>$INSUNITS</code> <span id="unit-source"></span></span>
+              </div>
+              <button class="text-button" id="open-unit-review">Review unit findings <span aria-hidden="true">→</span></button>
+            </section>
+
+            <div id="site-inspector" hidden></div>
+            <section class="content-grid" id="report-content">
+              <article class="panel quantity-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">MEASURED QUANTITIES</p>
+                    <h2>By layer</h2>
+                  </div>
+                  <span class="count-pill" id="layer-count">0 layers</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Layer</th>
+                        <th scope="col">Counts by type</th>
+                        <th scope="col">Lengths by kind</th>
+                        <th scope="col">Areas by kind</th>
+                      </tr>
+                    </thead>
+                    <tbody id="layer-rows"></tbody>
+                  </table>
+                </div>
+                <p class="empty-note" id="quantity-empty" hidden>No measurable quantities were reported.</p>
+              </article>
+
+              <aside class="panel findings-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">ENGINE FINDINGS</p>
+                    <h2>Warnings &amp; limits</h2>
+                  </div>
+                  <span class="finding-count" id="warning-count">0</span>
+                </div>
+                <ul class="finding-list" id="warning-list"></ul>
+                <p class="empty-note" id="warning-empty" hidden>No warnings or limits reported for this drawing.</p>
+                <button class="button button-secondary button-small see-findings" id="see-findings" type="button" aria-haspopup="dialog" hidden>See more</button>
+              </aside>
+            </section>
+
+            <section class="panel unit-review" id="unit-review" hidden>
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">DRAWING UNIT REVIEW</p>
+                  <h2>Declared units and findings</h2>
+                </div>
+                <div class="unit-review-actions">
+                  <span class="unit-status" id="unit-warning-count"></span>
+                  <span class="unit-status" id="unit-status">—</span>
+                  <button class="text-button" id="close-unit-review" aria-label="Close unit review">Close</button>
+                </div>
+              </div>
+              <div class="unit-review-grid">
+                <div>
+                  <span class="metric-label">DECLARED</span>
+                  <strong id="declared-units">—</strong>
+                  <p id="declared-unit-detail"></p>
+                </div>
+                <div>
+                  <span class="metric-label">INTERPRETATION</span>
+                  <strong id="unit-interpretation">—</strong>
+                  <p id="unit-interpretation-detail"></p>
+                </div>
+              </div>
+              <ul class="finding-list unit-finding-list" id="unit-finding-list"></ul>
+              <p class="empty-note" id="unit-empty" hidden>No unit findings were returned by the engine.</p>
+            </section>
+
+            <p class="disclaimer">
+              CivKit results support, and do not replace, the judgement of a qualified engineer. Quantities are
+              computed from supported geometry only; review engine findings and drawing context before relying on them.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="app-notice" id="app-notice" role="status"></div>
+    <dialog class="settings-dialog" id="export-dialog" aria-labelledby="export-title">
+      <div class="panel-heading">
+        <h2 id="export-title">Export CSV schedule</h2>
+        <form method="dialog"><button class="button button-secondary button-small" id="export-cancel">Cancel</button></form>
+      </div>
+      <p id="export-name"></p>
+      <div class="workspace-actions">
+        <button class="button button-primary button-small" id="export-default" type="button" autofocus>Save to CivKit exports</button>
+        <button class="button button-secondary button-small" id="export-browse" type="button">Save as…</button>
+        <button class="text-button" id="export-location" type="button">Enter a path</button>
+      </div>
+      <p class="error-banner" id="export-destination-error" role="alert" tabindex="-1" hidden></p>
+      <form id="export-destination-form" class="export-destination" hidden>
+        <label for="export-destination">Full path to the CSV file</label>
+        <input id="export-destination" type="text" autocomplete="off" spellcheck="false" required />
+        <div class="workspace-actions">
+          <button class="button button-primary button-small" type="submit">Save CSV</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="settings-dialog findings-dialog" id="findings-dialog" aria-labelledby="findings-title">
+      <div class="panel-heading">
+        <h2 id="findings-title">Warnings &amp; limits</h2>
+        <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
+      </div>
+      <div class="findings-columns">
+        <section class="findings-column findings-warnings" aria-labelledby="all-warnings-title">
+          <h3 id="all-warnings-title">Warnings</h3>
+          <div class="findings-scroll" tabindex="0" role="region" aria-labelledby="all-warnings-title">
+            <ul class="finding-list" id="all-warnings"></ul>
+            <p class="empty-note" id="no-warnings" hidden>No warnings reported.</p>
+          </div>
+        </section>
+        <section class="findings-column findings-limits" aria-labelledby="all-limits-title">
+          <h3 id="all-limits-title">Limits</h3>
+          <div class="findings-scroll" tabindex="0" role="region" aria-labelledby="all-limits-title">
+            <ul class="finding-list" id="all-limits"></ul>
+            <p class="empty-note" id="no-limits" hidden>No limits reported.</p>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog class="settings-dialog" id="detail-dialog" aria-labelledby="detail-title">
+      <div class="panel-heading">
+        <h2 id="detail-title"></h2>
+        <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
+      </div>
+      <div id="detail-body"></div>
+    </dialog>
+    <dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
+      <div class="panel-heading">
+        <h2 id="settings-title">Settings</h2>
+        <form method="dialog">
+          <button class="button button-secondary button-small" type="submit">Done</button>
+        </form>
+      </div>
+      <div class="settings-row">
+        <label for="text-size">Text size</label>
+        <select id="text-size" autofocus>
+          <option value="standard">Standard</option>
+          <option value="large">Large</option>
+          <option value="extra-large">Extra large</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <label for="motion-toggle">Motion effects</label>
+        <input id="motion-toggle" type="checkbox" />
+        <p id="motion-note" hidden>Motion is off because your system requests reduced motion.</p>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
