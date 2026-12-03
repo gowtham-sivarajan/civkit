@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: 9b4d861c464b8c50d21d0cc95c5b705837cd3018
 
       - name: Select .NET 10 SDK and restore Autodesk 2027 references
         shell: pwsh
@@ -99,10 +100,91 @@ jobs:
             Set-Content "$stage/UNVERIFIED.txt" -Encoding utf8
           Get-ChildItem $stage -Recurse -File -Filter '*.dll' | Get-FileHash -Algorithm SHA256
 
-      - name: Upload unverified SDK build binaries
+      - name: Create and verify unverified candidate ZIPs
+        shell: pwsh
+        run: |
+          python tools/package_cad.py target/cad-sdk-package-base
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import base64
+          import hashlib
+          import io
+          import json
+          from pathlib import Path
+          import struct
+          import subprocess
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          source = Path("target/cad-sdk-package-base")
+          output = Path("target/cad-sdk-candidates")
+          output.mkdir()
+          commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          sdk = subprocess.check_output(["dotnet", "--version"], text=True).strip()
+          notice = (
+              "# Unverified CivKit 0.2.0 candidate\n\n"
+              "For testing. Verification in AutoCAD 2027 and Civil 3D 2027 is pending. "
+              "CivKit 0.2.0 is unreleased.\n\n"
+              f"Source commit {commit}\n"
+              f".NET SDK {sdk}\n"
+          )
+          paths = []
+          checksums = []
+          for product in ("autocad", "civil3d"):
+              original = next(source.glob(f"civkit-*-{product}-windows-x64.zip"))
+              target = output / f"{original.stem}-unverified.zip"
+              with ZipFile(original) as built:
+                  with ZipFile(target, "x", compression=ZIP_DEFLATED) as marked:
+                      for info in built.infolist():
+                          marked.writestr(info, built.read(info), compress_type=ZIP_DEFLATED)
+                      marked.writestr("UNVERIFIED.md", notice)
+                  with ZipFile(target) as archive:
+                      assert archive.testzip() is None
+                      assert set(archive.namelist()) == {*built.namelist(), "UNVERIFIED.md"}
+                      for member in built.namelist():
+                          assert archive.read(member) == built.read(member)
+              digest = hashlib.sha256(target.read_bytes()).hexdigest()
+              checksums.append(f"{digest}  {target.name}")
+              paths.append(target)
+              print(checksums[-1])
+          sums = "\n".join(checksums) + "\n"
+          (output / "SHA256SUMS.txt").write_text(sums, encoding="ascii", newline="\n")
+
+          # The packages share the compressed native DLL. Send that block once
+          # when relaying the packages through the connector's job logs.
+          def native_range(path, data):
+              with ZipFile(path) as archive:
+                  info = archive.getinfo("civkit_ffi.dll")
+              name_size, extra_size = struct.unpack_from("<HH", data, info.header_offset + 26)
+              return info.header_offset + 30 + name_size + extra_size, info.compress_size
+
+          first, second = [path.read_bytes() for path in paths]
+          offset, size = native_range(paths[0], first)
+          other_offset, other_size = native_range(paths[1], second)
+          assert size == other_size
+          assert first[offset:offset + size] == second[other_offset:other_offset + size]
+          transport = io.BytesIO()
+          with ZipFile(transport, "w", compression=ZIP_DEFLATED) as payload:
+              payload.writestr(paths[0].name, first)
+              payload.writestr("civil3d-without-shared-dll", second[:other_offset] + second[other_offset + size:])
+              payload.writestr("SHA256SUMS.txt", sums)
+              payload.writestr("transport.json", json.dumps({
+                  "civil3d": paths[1].name, "autocad": paths[0].name,
+                  "offset": offset, "size": size, "other_offset": other_offset,
+              }))
+          data = transport.getvalue()
+          digest = hashlib.sha256(data).hexdigest()
+          chunk_size = 6000
+          print(f"CIVKIT_TRANSFER_HEADER {len(data)} {digest}")
+          for i, start in enumerate(range(0, len(data), chunk_size)):
+              block = base64.b64encode(data[start:start + chunk_size]).decode("ascii")
+              print(f"CIVKIT_TRANSFER_BLOCK {i:03d} {block}")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload unverified SDK candidate ZIPs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: civkit-0.2.0-cad-sdk-unverified
-          path: target/cad-sdk-artifact/
+          name: civkit-0.2.0-cad-sdk-candidates-unverified
+          path: target/cad-sdk-candidates/
           if-no-files-found: error
           retention-days: 7
