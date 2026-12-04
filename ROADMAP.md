@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -15,7 +15,7 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | **3** | Python bindings + local MCP server *(done — tag `phase-3-done`)* | `bindings/python`, `integrations/mcp`, cross-interface parity tests | — |
 | **4** | Drawing model + DXF analysis *(released 2026-12-02)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | [**0.1.0**](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) |
 | **5** | AutoCAD / Civil 3D integration *(implementation complete, awaiting final in-host reviews)* | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** · [Review candidates](release-candidates/v0.2.0-unverified/) |
-| **6** | Standalone desktop app | Tauri 2 app with forms generated from the registry; SQLite history | 0.3 |
+| **6** | Standalone desktop app *(alpha installers built)* | Tauri 2 app with registry-generated forms, SQLite history, and DXF review | [0.3 desktop alpha](docs/RELEASE_NOTES_v0.3.0-alpha.1.md) |
 | **7** | Expansion and community | Design codes, [MATLAB wrapper](integrations/matlab/README.md), more domains, external contributors | 0.4+ |
 
 ## Path to 0.1
@@ -49,6 +49,15 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 3. **Awaiting final review.** Complete the [in-host checklist](integrations/autocad/README.md#in-host-acceptance-checklist) in AutoCAD 2027
    and Civil 3D 2027 before tagging and publishing the release.
 
+## Path to 0.3
+
+1. **Alpha implemented.** The desktop branch has registry-generated forms, SQLite history, DXF review, CSV export,
+   and local integration setup.
+2. **Installer candidates built.** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
+   [Installer downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
+3. **Release checks pending.** Verify clean installs and the offline workflow, finish accessibility and in-host
+   integration checks, then sign and notarize the macOS release package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
+
 ## Changes from the original proposal
 
 | Change | Why | Decision |
@@ -57,7 +66,7 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | Python moved from Phase 5 to Phase 3, beside MCP | Both are thin layers over the registry; Python is the fastest way to get engineers testing | D-4 (accepted) |
 | Drawing model + DXF added as Phase 4 | Drawing analysis written once, testable in CI, usable without AutoCAD | D-12 (accepted) |
 | AutoCAD plugin moved to 0.2 | Riskiest piece; depends on a proprietary host | D-3 (accepted) |
-| SQLite deferred to Phase 6 | Only the desktop app needs it | D-14 (proposed) |
+| SQLite deferred to Phase 6 | Only the desktop app needs it | D-14 (implemented in the desktop alpha) |
 
 ## Beyond 0.x
 

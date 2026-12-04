@@ -1,0 +1,44 @@
+# CivKit Desktop 0.3.0-alpha.1
+
+> **Provenance:** OpenAI Codex (GPT-6, runtime model ID unavailable) — first drafted 2026-12-04 16:50 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+
+The desktop alpha is available for testing from [Desktop installers #1](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784).
+It was built from [`61accc3`](https://github.com/gowtham-sivarajan/civkit/commit/61accc3852424310ad592044f94bfca4ef53ab2c)
+on the [desktop development branch](https://github.com/gowtham-sivarajan/civkit/tree/desktop-v0.3-in-progress).
+
+## Download and architecture coverage
+
+| Platform | Native architecture | GitHub Actions artifact |
+|---|---|---|
+| Windows | x64 (Intel and AMD) | [NSIS setup EXE with offline WebView2](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784/artifacts/15828769686) |
+| macOS | x64 and ARM64 (Intel and Apple Silicon) | [Universal DMG](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784/artifacts/15828858739) |
+| Linux | x64 (Intel and AMD) | [DEB and AppImage](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784/artifacts/15828089091) |
+
+The current matrix covers 64-bit builds. The 32-bit x86 (x32) target and native Windows and Linux ARM64 targets
+have no desktop artifacts. Windows 11 on Arm provides x64 emulation. CivKit's setup has yet to be verified under
+emulation. [Windows on Arm documentation](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-x86-emulation)
+
+Sign in to GitHub, open the workflow run, and download the appropriate ZIP from **Artifacts**. Each ZIP contains the
+platform's packages and a `SHA256SUMS.txt` file. Use the checksum file to verify the extracted packages. GitHub Actions
+artifacts expire, so the workflow run is the reference for availability.
+[GitHub artifact download instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+
+## What is in the alpha
+
+- Seven registry-generated calculation worksheets with worked results.
+- DXF plan views with layer selection, quantities, grouped findings, and CSV schedule exports.
+- Local SQLite history for calculations and drawing reports.
+- Text sizing, reduced-motion controls, and locally bundled assets.
+- An Apps page with setup for MCP, Jupyter, MATLAB, IDLE, and the platform editor. Windows and Linux include
+  the VS Code VSIX. The Mac installer includes the Xcode extension source archive for a signed build in Xcode.
+  IDLE uses the CivKit Python wheel and the existing Python shell.
+
+## Verification and remaining checks
+
+The installer workflow passed all four desktop tests on each of Windows, macOS, and Linux. Local Windows checks
+covered native CSV Save As, the Python setup controls, and IDLE shell startup and restart. Clean-machine installation
+and end-to-end offline acceptance are pending, along with macOS release signing and notarization. The VS Code
+workbench still needs a live editor walkthrough, and the Xcode extension needs a signed in-host test.
+[Acceptance criteria](../planning/ACCEPTANCE_CRITERIA.md)
+
+CivKit results support, and do not replace, the judgement of a qualified engineer.

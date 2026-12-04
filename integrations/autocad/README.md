@@ -1,10 +1,13 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
+> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
 AutoCAD 2027 and Civil 3D 2027.
+
+The 0.2 implementation and candidate packaging are complete. Final in-host acceptance checks are pending.
+[Windows x64 review candidates](../../release-candidates/v0.2.0-unverified/README.md)
 
 ## Load a Windows release build
 

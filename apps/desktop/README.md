@@ -1,5 +1,7 @@
 # CivKit desktop
 
+> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+
 **Status: In progress (v0.3 alpha).**
 
 The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines.
@@ -30,12 +32,16 @@ local assets and system fallbacks. `npm run tauri -- dev` starts the development
 
 The [Desktop installers workflow](../../.github/workflows/desktop-installers.yml) builds candidate packages
 and uploads their SHA-256 checksums with the artifacts.
+[Download the 0.3.0-alpha.1 installers](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
 
 | Platform | Package |
 |---|---|
 | Windows x64 | NSIS installer with the offline WebView2 installer |
 | macOS Intel and Apple Silicon | Universal DMG |
 | Linux x64 | Debian package and AppImage built on Ubuntu 22.04 |
+
+This matrix covers 64-bit architectures, with native ARM64 on macOS. Windows and Linux candidates currently target x64.
+The Windows setup under x64 emulation on Windows 11 Arm still needs verification.
 
 To bundle a candidate locally, first run `python tools/package_python_editors.py` from the repository root.
 Then run `npm run tauri -- build --ci --config ../../dist/python-editors/tauri-resources.json -- --locked`
@@ -46,6 +52,8 @@ the final `-- --locked`. Linux AppImage builds also need `patchelf`.
 Test packages should be installed on a clean system and checked offline. Run a worksheet, import a DXF,
 save its CSV with the native picker, and restart CivKit to reopen both history entries. Public macOS
 distribution also requires Developer ID signing and notarization.
+The [first installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784) passed four desktop
+tests on each platform. The clean-machine install checks remain open.
 
 ## Python editors
 

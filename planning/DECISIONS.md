@@ -1,6 +1,6 @@
 # Decisions
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of HANDOFF.md) · last edited 2026-11-27 18:50 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of HANDOFF.md) · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 The register of every project decision. Status flow: **Proposed → Accepted** (or Rejected / Superseded).
 Every Accepted decision gets a short record in [`decisions/`](decisions/) (`NNNN-title.md`, template at the end).
@@ -35,7 +35,7 @@ Priority: **P0** = must be decided to leave Phase 0 · **P1** = before the relev
 | D-11 | P1 | Contribution sign-off? | DCO (`git commit -s`), no CLA. | **Accepted** 2026-11-25 · [ADR 0008](decisions/0008-rust-edition-and-sign-off.md) |
 | D-12 | P0 | Neutral drawing model + DXF reader in Rust? | Yes. | **Accepted** 2026-11-25 · [ADR 0002](decisions/0002-neutral-drawing-model.md) |
 | D-13 | P1 | MCP SDK? | `rmcp` pinned `=3.12.0`, `default-features = false`, `server` + `transport-io`; both protocol eras (2026-07-28 and 2025-11-25); tool name = calculation ID; full contract response as `structuredContent` plus text; contract errors as `isError` with the envelope. Gates G1–G3 before the server counts as done. | **Accepted** 2026-11-26 · [ADR 0013](decisions/0013-mcp-sdk-and-surface.md) |
-| D-14 | P1 | When does SQLite enter? | Phase 6 (desktop history). | Proposed |
+| D-14 | P1 | When does SQLite enter? | Phase 6 (desktop history). | Implemented in the [0.3 desktop alpha](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md). |
 | D-15 | P0 | Repository layout? | Monorepo: `crates/` · `bindings/` · `integrations/` · `apps/` · `tests/`; engine never depends outside `crates/`. | **Accepted** 2026-11-25 · [ADR 0001](decisions/0001-monorepo-layout.md) |
 | D-16 | P0 | Documentation structure and AI provenance? | Root README/ROADMAP/CONTRIBUTING · `docs/` (stable design) · `planning/` (plans, decisions, handover); provenance line on every AI-written file. | **Accepted** 2026-11-25 · [ADR 0003](decisions/0003-documentation-structure.md) |
 | D-17 | P0 | When does the code become public? | **Public GitHub repository from day one**, including the planning history. | **Accepted** 2026-11-25 · [ADR 0004](decisions/0004-name-licence-public-repo.md) |

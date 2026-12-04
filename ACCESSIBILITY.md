@@ -1,6 +1,6 @@
 # Accessibility
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 10:35 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:34 IST.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 10:35 IST · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 CivKit should be usable by every engineer and student, including people who use screen readers, keyboard-only navigation,
 magnification or high-contrast settings.
@@ -8,7 +8,8 @@ magnification or high-contrast settings.
 ## Where the project stands
 
 CivKit 0.1 provides a Python package, a local MCP server, and Jupyter examples. These interfaces expose results,
-warnings and drawing quantities as text. The desktop app is planned for a later release ([ROADMAP.md](ROADMAP.md)).
+warnings and drawing quantities as text. The [0.3 desktop alpha](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
+has three text sizes and a motion toggle. The app honours the operating system's reduced-motion preference.
 
 ## Commitments
 
@@ -22,7 +23,7 @@ warnings and drawing quantities as text. The desktop app is planned for a later 
   - tables with header rows
   - descriptive link text
   - alt text for any image or diagram
-- **Desktop app (planned, 0.3):**
+- **Desktop app (0.3 release targets):**
   - Target: WCAG 2.2 level AA for its interface.
   - Full keyboard operation and visible focus.
   - Labelled controls for screen readers.
@@ -35,7 +36,7 @@ warnings and drawing quantities as text. The desktop app is planned for a later 
 - CAD drawings are visual by nature. CivKit can describe what a drawing contains, but it cannot make the drawing itself accessible.
 - The AutoCAD and Civil 3D plugins (0.2) run inside Autodesk products. Their accessibility is limited by those hosts.
 - Interfaces and documentation are in English only for now.
-- No interface has been tested with assistive technology yet, because none has been built.
+- NVDA and VoiceOver verification for the desktop alpha is pending.
 
 ## Reporting a barrier
 
