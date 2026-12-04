@@ -1,5 +1,8 @@
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 23:21 IST.
+import { invoke } from "@tauri-apps/api/core";
 import workbench from "../../../integrations/vscode/ui/workbench.html?raw";
 import workbenchStyle from "../../../integrations/vscode/ui/workbench.css?raw";
+import { mountWorkbench } from "../../../integrations/vscode/ui/workbench.js";
 import earthwork from "../../../integrations/xcode/CivKitSourceEditor/earthwork.py?raw";
 import examples from "./reference-examples.json";
 
@@ -14,7 +17,7 @@ export function renderPythonPreview(screen) {
   if (isMac) {
     frame.classList.add("xcode-preview");
     frame.innerHTML = `<div class="editor-menu" aria-label="Xcode menu path">
-      <span>Editor</span><span aria-hidden="true">›</span><strong>CivKit</strong>
+      <span>Editor</span><span aria-hidden="true">></span><strong>CivKit</strong>
     </div>
     <div class="xcode-preview-body">
       <ul aria-label="CivKit source editor commands">
@@ -26,16 +29,8 @@ export function renderPythonPreview(screen) {
     </div>`;
     frame.querySelector("code").textContent = earthwork.trimEnd();
   } else {
-    const { request } = examples.examples.find(example => example.key === "average_end_area:wikibooks-ex1");
     const template = new DOMParser().parseFromString(workbench.replace("{{script}}", ""), "text/html");
     const sample = template.querySelector("main");
-    sample.querySelector("#select-python").disabled = true;
-    sample.querySelector("#connection").textContent = "Local Python environment";
-    sample.querySelector("#method option").textContent = "Earthwork volumes";
-    sample.querySelector("#request").value = JSON.stringify(request, null, 2);
-    sample.querySelector("#status").textContent = "Earthwork reference result";
-    sample.querySelector("#outputs").innerHTML = "<dt>Total cut</dt><dd>4,900 m³</dd><dt>Total fill</dt><dd>0 m³</dd>";
-    sample.querySelector("#disclaimer").textContent = "CivKit results support, and do not replace, the judgement of a qualified engineer.";
     const preview = document.createElement("div");
     const shadow = preview.attachShadow({ mode: "open" });
     const style = document.createElement("style");
@@ -48,6 +43,30 @@ export function renderPythonPreview(screen) {
     tab.className = "editor-menu";
     tab.textContent = "VS Code / CivKit Workbench";
     frame.append(tab, preview);
+    populateVsCodePreview(shadow);
   }
   screen.querySelector("h1").focus();
+}
+
+async function populateVsCodePreview(shadow) {
+  const example = examples.examples.find(item => item.key === "average_end_area:wikibooks-ex1");
+  const { request } = example;
+  const preview = mountWorkbench(shadow, () => {}, { preview: true, orb: "/orb/poster.png" });
+  preview.receive({ type: "interpreter", interpreter: "Local sample" });
+  try {
+    const [catalog, result] = await Promise.all([
+      invoke("calculations"),
+      invoke("calculate", { request: JSON.stringify(request), saveToHistory: false }),
+    ]);
+    const calculation = catalog.find(item => item.id === request.id && item.version === request.version);
+    const response = JSON.parse(result.response);
+    if (!calculation || !response.outputs) throw new Error("The Earthwork sample is unavailable.");
+    preview.receive({
+      type: "catalog", version: response.civkit_version, calculations: [calculation], examples: [example],
+      disclaimer: "CivKit results support, and do not replace, the judgement of a qualified engineer.",
+    });
+    preview.showPreview({ request, response });
+  } catch (error) {
+    preview.receive({ type: "error", text: String(error) });
+  }
 }

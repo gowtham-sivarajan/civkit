@@ -1,3 +1,4 @@
+# Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 23:18 IST.
 """Build the CivKit VSIX and Xcode source ZIP with the Python standard library."""
 
 import json
@@ -57,6 +58,7 @@ def package_vscode():
   <Default Extension="js" ContentType="application/javascript"/>
   <Default Extension="css" ContentType="text/css"/>
   <Default Extension="html" ContentType="text/html"/>
+  <Default Extension="png" ContentType="image/png"/>
   <Default Extension="py" ContentType="text/plain"/>
   <Default Extension="md" ContentType="text/plain"/>
   <Override PartName="/extension/LICENSE" ContentType="text/plain"/>
@@ -68,6 +70,9 @@ def package_vscode():
         for name in ("package.json", "extension.cjs", "engine.py", "README.md",
                      "ui/workbench.html", "ui/workbench.js", "ui/workbench.css"):
             write_file(archive, source / name, f"extension/{name}")
+        desktop = ROOT / "apps/desktop"
+        write_file(archive, desktop / "src/reference-examples.json", "extension/ui/reference-examples.json")
+        write_file(archive, desktop / "public/orb/poster.png", "extension/ui/orb.png")
         write_file(archive, ROOT / "LICENSE", "extension/LICENSE")
 
 

@@ -2,7 +2,7 @@
   "name": "civkit-python",
   "displayName": "CivKit Python",
   "description": "Run offline CivKit calculations with a local Python environment.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "civkit",
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "https://github.com/gowtham-sivarajan/civkit.git" },

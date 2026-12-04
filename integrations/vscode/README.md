@@ -1,6 +1,6 @@
 # CivKit Python for VS Code
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
+> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST.
 
 Install the extension with **Extensions → … → Install from VSIX…** and choose
 `CivKit-VSCode.vsix`. Install the CivKit wheel into a local Python environment.
@@ -13,17 +13,26 @@ In CivKit Desktop, open **Apps → Python → VS Code setup & install** to save 
    that environment (`Scripts/python.exe` on Windows or `bin/python` on Linux).
 2. Run **CivKit: Open Workbench**. The Earthwork worksheet starts with the
    reference calculation that produces a total cut of 4,900 m³.
-3. Edit the JSON and click **Calculate**. Expand **Calculation record** for the
-   trace, references, assumptions, and warnings.
+3. Enter values in the worksheet and choose units next to the inputs. Use **Load example** for a worked
+   starting point. For grouped inputs, use **Paste rows** to replace the table with tab- or comma-separated
+   rows in the displayed column order.
+4. Click **Calculate** to see quantities and units. Expand **Calculation steps and assumptions** for the
+   detailed tables, steps, and references. Warnings appear with the results.
+5. Use **Copy value** to choose an output and copy its value with its unit. **Open Markdown summary**
+   creates an untitled report beside the Workbench. **Developer details** shows request and response JSON
+   and can open an untitled Python script that reproduces the run. Editing the inputs marks the previous
+   result stale and disables its handoff actions until recalculation.
+
+Open **Apps → Python → Preview VS Code** in CivKit Desktop to see a read-only Earthwork worksheet.
 
 You can also select a CivKit JSON request in the editor and run **CivKit:
 Calculate Selected JSON**. It opens a separate Markdown result with the full
 record and leaves the source document intact. The interpreter is saved in
 VS Code's extension state and must be chosen locally.
 
-## Live verification
+## Initial extension verification
 
-On 2026-12-04, VS Code 1.149.0 on Windows x64 ran the VSIX built from the integration source. The interpreter
+On 2026-12-04, VS Code 1.149.0 on Windows x64 ran the initial VSIX with the JSON worksheet. The interpreter
 picker connected to CPython 3.14.10 with the CivKit 0.2.0 wheel. The default Earthwork request returned
 4,900 m³ total cut. Editing the first cut area from 40 to 52 m² marked the previous result stale and
 recalculating returned 5,200 m³. The expanded calculation record showed the trace, references, assumptions,

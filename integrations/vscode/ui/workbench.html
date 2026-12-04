@@ -1,38 +1,69 @@
 <!doctype html>
+<!-- Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 23:15 IST. -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{{policy}}">
 <link rel="stylesheet" href="{{style}}">
 <title>CivKit Workbench</title>
-<main>
-  <header>
-    <div>
-      <h1>CivKit Workbench</h1>
-      <p id="connection">Select a Python interpreter to connect to CivKit.</p>
-    </div>
-    <button type="button" id="select-python">Select Python</button>
+<main class="workbench" data-orb="{{orb}}">
+  <header class="workbench-header">
+    <span class="workbench-name">CivKit Workbench</span>
+    <div class="connection"><span id="connection" role="status"></span><button type="button" id="select-python">Select Python</button></div>
   </header>
-  <div class="columns">
-    <form id="worksheet">
-      <h2>Worksheet</h2>
-      <label for="method">Calculation</label>
-      <select id="method" disabled><option>Calculations</option></select>
+  <h1 id="worksheet-title">Engineering worksheets</h1>
+  <p id="method-summary" class="muted"></p>
+  <p id="connection-error" class="error" role="status" hidden></p>
+  <form id="worksheet" novalidate hidden>
+    <fieldset id="worksheet-fields">
+      <div class="method-bar">
+        <label for="method">Calculation</label>
+        <select id="method"></select>
+        <button type="button" id="load-example" hidden>Load example</button>
+      </div>
+      <section class="card">
+        <h2 id="inputs-title">Inputs</h2>
+        <div id="inputs"></div>
+        <p id="validation-summary" class="error" role="status" hidden></p>
+        <div class="actions calculate-row"><button type="submit" id="calculate" class="primary">Calculate</button></div>
+      </section>
+    </fieldset>
+  </form>
+  <section class="card result" id="result" aria-labelledby="result-title" hidden>
+    <div class="result-heading"><h2 id="result-title">Result</h2><span id="status" role="status"></span></div>
+    <ul id="warnings" class="warnings" hidden></ul>
+    <dl id="outputs"></dl>
+    <div id="result-table"></div>
+    <div class="actions" id="handoff" hidden>
+      <button type="button" id="copy-value">Copy value</button>
+      <button type="button" id="create-markdown">Open Markdown summary</button>
+    </div>
+    <p id="handoff-status" class="muted" role="status" hidden></p>
+  </section>
+  <details id="record" class="card disclosure" hidden>
+    <summary>Calculation steps and assumptions</summary>
+    <div id="calculation-record"></div>
+  </details>
+  <details id="developer" class="card disclosure" hidden>
+    <summary>Developer details</summary>
+    <div class="developer-content">
+      <button type="button" id="create-python" hidden>Open Python snippet</button>
       <label for="request">Request JSON</label>
-      <textarea id="request" spellcheck="false" rows="14" disabled></textarea>
-      <button type="submit" id="calculate" disabled>Calculate</button>
+      <textarea id="request" rows="7" spellcheck="false" readonly></textarea>
+      <label for="response">Response JSON</label>
+      <textarea id="response" rows="7" spellcheck="false" readonly></textarea>
+    </div>
+  </details>
+  <p id="disclaimer" class="muted"></p>
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <form id="paste-form">
+      <h2 id="paste-title">Paste rows</h2>
+      <label id="paste-label" for="paste-data"></label>
+      <textarea id="paste-data" rows="6" spellcheck="false"></textarea>
+      <p id="paste-error" class="error" role="status" hidden></p>
+      <div class="actions"><button type="button" id="cancel-paste">Cancel</button><button type="submit" class="primary">Replace rows</button></div>
     </form>
-    <section aria-labelledby="results-title">
-      <h2 id="results-title">Worked result</h2>
-      <p id="status" role="status">Run a calculation to see the result.</p>
-      <dl id="outputs"></dl>
-      <details id="record" hidden>
-        <summary>Calculation record</summary>
-        <pre id="response"></pre>
-      </details>
-    </section>
-  </div>
-  <p id="disclaimer"></p>
+  </dialog>
 </main>
 {{script}}
 </html>
