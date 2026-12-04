@@ -50,6 +50,9 @@
 - [x] Everything in §2 holds. Tagged and published [`v0.1.0`](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) on 2026-12-02 at `dd2450a`, after [CI #56](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320119), [Python #41](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320071), [Fuzz #39](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320154) and [CodeQL #13](https://github.com/gowtham-sivarajan/civkit/actions/runs/46931320139) passed on that commit.
 
 ### Phase 5 — AutoCAD / Civil 3D → **Release 0.2**
+
+**Implementation complete. Awaiting final in-host reviews.**
+
 - [x] Rust FFI parity and managed smoke tests passed for F1–F5 against the x64 Windows 0.2.0 build on 2026-12-03.
   The managed test was compiled with Visual Studio's C# compiler and executed on .NET 10.
 - [x] Both CAD candidate ZIPs were assembled and their SHA-256 digests, file lists and x64 binaries were

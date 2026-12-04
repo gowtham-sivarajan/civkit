@@ -2,7 +2,8 @@
 
 > **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST.
 
-> **Unreleased draft.** The candidate plugin DLLs are pending verification in AutoCAD 2027 and Civil 3D 2027.
+> **Implementation complete. Awaiting final reviews.** The candidate DLLs are built and the final
+> in-host acceptance checks in AutoCAD 2027 and Civil 3D 2027 are pending.
 
 CivKit 0.2 adds read-only drawing analysis in AutoCAD and Civil 3D 2027 on x64 Windows. Each plugin passes an ASCII
 DXF snapshot of the active drawing to the existing Rust engine. The plugin shows quantities and unit warnings in the

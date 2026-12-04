@@ -142,6 +142,9 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 
 ## Phase 5 — AutoCAD / Civil 3D → 0.2
 
+**Implementation and candidate packaging complete.** The final AutoCAD 2027 and Civil 3D 2027
+in-host reviews are pending.
+
 1. `civkit-ffi` C ABI.
 2. AutoCAD 2027 plugin (.NET 10): entity → neutral model translation, read-only commands, results display.
 3. Civil 3D project referencing the AutoCAD shared project.
