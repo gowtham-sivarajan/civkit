@@ -1,6 +1,6 @@
 # CivKit Desktop 0.3.0-alpha.1
 
-> **Provenance:** OpenAI Codex (GPT-6, runtime model ID unavailable) — first drafted 2026-12-04 16:50 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** OpenAI Codex (GPT-6, runtime model ID unavailable) — first drafted 2026-12-04 16:50 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
 
 The desktop alpha is available for testing from [Desktop installers #1](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784).
 It was built from [`61accc3`](https://github.com/gowtham-sivarajan/civkit/commit/61accc3852424310ad592044f94bfca4ef53ab2c)
@@ -36,9 +36,12 @@ artifacts expire, so the workflow run is the reference for availability.
 ## Verification and remaining checks
 
 The installer workflow passed all four desktop tests on each of Windows, macOS, and Linux. Local Windows checks
-covered native CSV Save As, the Python setup controls, and IDLE shell startup and restart. Clean-machine installation
-and end-to-end offline acceptance are pending, along with macOS release signing and notarization. The VS Code
-workbench still needs a live editor walkthrough, and the Xcode extension needs a signed in-host test.
+covered native CSV Save As, the Python setup controls, and IDLE shell startup and restart. A separate live Windows
+test passed with the VSIX built from the integration source and the CivKit 0.2.0 wheel.
+[VS Code verification](../integrations/vscode/README.md)
+
+Clean-machine installation, end-to-end offline acceptance, accessibility checks, the signed Xcode extension test,
+and macOS Developer ID signing and notarization are still open.
 [Acceptance criteria](../planning/ACCEPTANCE_CRITERIA.md)
 
 CivKit results support, and do not replace, the judgement of a qualified engineer.

@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 19:23 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -75,7 +75,10 @@
 - [ ] On clean Windows, macOS, and Linux installs, run the seven forms offline, review a DXF, save and reopen its CSV,
   and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
 - [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
-- [ ] Complete the live VS Code walkthrough and signed Xcode extension check for the editor integrations shipped with the alpha.
+- [x] Complete the live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
+  The packaged VSIX loaded the Earthwork worksheet, ran the reference case and an edited request, showed a validation
+  error, and returned a separate Markdown result for selected JSON. [VS Code verification](../integrations/vscode/README.md).*
+- [ ] Build, sign, and test the Xcode source editor extension in Xcode on macOS.
 - [ ] Sign and notarize the public macOS release package.
 
 [Desktop alpha downloads and architecture coverage](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
@@ -114,6 +117,10 @@
 - [x] Engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md).
 
 ## 4. Per-integration checklist
+
+- [x] Execute the Jupyter drawing-review notebook in a live kernel. *On Windows x64 with CivKit 0.2.0, all three
+  code cells ran and produced the F3 drawing report, its four expected cautions, and the CSV preview.
+  [Jupyter verification](../integrations/jupyter/README.md).*
 
 - [ ] Uses only the public contract — no engine internals.
 - [ ] Respects the dependency rule.

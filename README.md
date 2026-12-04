@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 19:23 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -31,7 +31,8 @@
 > and Civil 3D 2027 are pending. [Release notes](docs/RELEASE_NOTES_v0.2.0.md).
 >
 > **0.3 desktop alpha:** Installer candidates are available for Windows x64, macOS Intel and Apple Silicon,
-> and Linux x64. [Downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
+> and Linux x64. The Windows VS Code walkthrough passed. The signed Xcode test and macOS package signing and
+> notarization remain open. [Downloads, architecture coverage and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 >
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 

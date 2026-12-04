@@ -1,6 +1,6 @@
 # CivKit notebooks
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:56 IST.
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
 
 > **Disclaimer.** CivKit results support, and do not replace, the judgement of a qualified engineer.
 
@@ -20,3 +20,7 @@ are in [docs/calculations](../../docs/calculations/README.md).
 
 The notebooks are stored without outputs. `bindings/python/tests/test_notebooks.py` runs every code cell in order
 in each Python CI job, so they keep working as the package changes.
+
+On 2026-12-04, `jupyter nbconvert --execute` ran all three drawing-review code cells on Windows x64 with
+CPython 3.14.10 and the CivKit 0.2.0 wheel. The F3 report showed inch units, the three layer rows, four expected
+cautions, and the engineering disclaimer. The JSON serialization and the three-row CSV preview also succeeded.

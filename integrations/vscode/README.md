@@ -1,6 +1,6 @@
 # CivKit Python for VS Code
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
 
 Install the extension with **Extensions → … → Install from VSIX…** and choose
 `CivKit-VSCode.vsix`. Install the CivKit wheel into a local Python environment.
@@ -21,5 +21,12 @@ Calculate Selected JSON**. It opens a separate Markdown result with the full
 record and leaves the source document intact. The interpreter is saved in
 VS Code's extension state and must be chosen locally.
 
-The VSIX installation and calculation command handlers passed on Windows. A live walkthrough of the VS Code
-workbench remains pending.
+## Live verification
+
+On 2026-12-04, VS Code 1.149.0 on Windows x64 ran the VSIX built from the integration source. The interpreter
+picker connected to CPython 3.14.10 with the CivKit 0.2.0 wheel. The default Earthwork request returned
+4,900 m³ total cut. Editing the first cut area from 40 to 52 m² marked the previous result stale and
+recalculating returned 5,200 m³. The expanded calculation record showed the trace, references, assumptions,
+and warnings field. Duplicate chainages displayed `OUT_OF_DOMAIN` and cleared the previous result.
+**Calculate Selected JSON** opened the 5,200 m³ result with the engineering disclaimer as a separate Markdown
+document beside the unchanged source.
