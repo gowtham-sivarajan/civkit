@@ -95,7 +95,17 @@
           </div>
 
           <div class="error-banner workspace-error" id="workspace-error" role="alert" tabindex="-1" hidden></div>
-          <div class="success-banner" id="export-message" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          <div class="success-banner export-receipt" id="export-message" tabindex="-1" hidden>
+            <div class="export-receipt-summary" role="status">
+              <strong>CSV schedule saved</strong>
+              <span id="saved-csv-name"></span>
+            </div>
+            <div class="workspace-actions">
+              <button class="button button-primary button-small" id="open-saved-csv" type="button">Open CSV</button>
+              <button class="button button-secondary button-small" id="show-saved-csv" type="button">Show in folder</button>
+            </div>
+            <p id="saved-csv-error" class="export-receipt-error" role="alert" hidden></p>
+          </div>
           <p class="history-notice" id="drawing-history-note" role="status" hidden></p>
           <div class="loading-panel" id="loading-panel" role="status" aria-live="polite" hidden>
             <span>Reading and analyzing drawing…</span>
@@ -244,6 +254,13 @@
         <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
       </div>
       <div id="detail-body"></div>
+    </dialog>
+    <dialog class="settings-dialog integration-dialog" id="integration-dialog" aria-labelledby="integration-title">
+      <div class="panel-heading">
+        <h2 id="integration-title"></h2>
+        <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
+      </div>
+      <div id="integration-body"></div>
     </dialog>
     <dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
       <div class="panel-heading">

@@ -21,6 +21,7 @@ struct CurrentReport {
     revision: u64,
     schedule: Option<Schedule>,
     source: Option<PathBuf>,
+    last_export: Option<PathBuf>,
 }
 
 enum Schedule {
@@ -52,6 +53,7 @@ impl DrawingSession {
         current.revision += 1;
         current.schedule = None;
         current.source = None;
+        current.last_export = None;
         Ok(current.revision)
     }
 
@@ -136,6 +138,7 @@ impl DrawingSession {
         report.id = current.revision.to_string();
         current.schedule = Some(Schedule::Saved(csv));
         current.source = source_file(&report.source_path);
+        current.last_export = None;
         Ok(report)
     }
 
@@ -166,6 +169,27 @@ impl DrawingSession {
             Some(Schedule::Saved(csv)) => Ok(csv.clone()),
             None => Err("Analyze a drawing before exporting a schedule.".to_owned()),
         }
+    }
+
+    pub(crate) fn remember_export(&self, report_id: &str, path: &Path) -> Result<(), String> {
+        let mut current = self.current()?;
+        if report_id.parse::<u64>().ok() == Some(current.revision) {
+            current.last_export = Some(path.to_path_buf());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn last_export(&self, report_id: &str) -> Result<PathBuf, String> {
+        let current = self.current()?;
+        if report_id.parse::<u64>().ok() != Some(current.revision) {
+            return Err(
+                "The drawing changed. Export a schedule from the current report.".to_owned(),
+            );
+        }
+        current
+            .last_export
+            .clone()
+            .ok_or_else(|| "Export a CSV schedule before opening it.".to_owned())
     }
 
     pub(crate) fn export_csv(&self, path: &Path, report_id: &str) -> Result<(), String> {
@@ -256,4 +280,27 @@ fn write_new_csv(path: &Path, csv: &[u8]) -> io::Result<()> {
         return Err(error);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_current_drawings_latest_export_can_be_opened() {
+        let session = DrawingSession::default();
+        let first = session.begin_analysis().unwrap().to_string();
+        let original = std::env::temp_dir().join("original.csv");
+        let newest = std::env::temp_dir().join("newest.csv");
+
+        assert!(session.last_export(&first).is_err());
+        session.remember_export(&first, &original).unwrap();
+        session.remember_export(&first, &newest).unwrap();
+        assert_eq!(session.last_export(&first).unwrap(), newest);
+
+        let next = session.begin_analysis().unwrap().to_string();
+        session.remember_export(&first, &original).unwrap();
+        assert!(session.last_export(&first).is_err());
+        assert!(session.last_export(&next).is_err());
+    }
 }

@@ -8,6 +8,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
+    rollupOptions: { input: { main: "index.html", widget: "widget.html" } },
     target: "es2022",
     outDir: "dist",
     emptyOutDir: true,

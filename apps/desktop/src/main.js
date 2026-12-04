@@ -22,6 +22,10 @@ const reportNode = byId("report");
 const loadingNode = byId("loading-panel");
 const workspaceError = byId("workspace-error");
 const exportMessage = byId("export-message");
+const savedCsvName = byId("saved-csv-name");
+const savedCsvError = byId("saved-csv-error");
+const openSavedCsv = byId("open-saved-csv");
+const showSavedCsv = byId("show-saved-csv");
 const settings = byId("settings");
 const textSize = byId("text-size");
 const motionToggle = byId("motion-toggle");
@@ -142,6 +146,10 @@ function navigate(route, reset = false) {
   } else if (page.startsWith("info:")) {
     const finding = unitDetails[Number(page.slice(5))];
     if (finding) detail(finding[1], finding[2]);
+  } else if (page === "jupyter" || page === "mcp") {
+    navigate("apps");
+    if (page === "jupyter") integrations.openJupyterSettings();
+    else integrations.mcpSettings();
   } else if (integrations.isHost(page)) {
     showPage("host", page);
     integrations.renderHost(page);
@@ -802,11 +810,13 @@ async function exportCsv(chooseLocation, destination = null) {
   try {
     workspaceError.hidden = true;
     exportMessage.hidden = true;
+    savedCsvError.hidden = true;
     setEngineState("working", "Exporting CSV schedule.");
     const path = await invoke("export_csv", { suggestedName, reportId: report.id, chooseLocation, destination });
     if (path) {
       dialog.close();
-      exportMessage.textContent = `CSV schedule saved to ${path}`;
+      savedCsvName.textContent = path.split(/[\\/]/).pop();
+      savedCsvName.title = path;
       exportMessage.hidden = false;
       exportMessage.focus();
     }
@@ -820,6 +830,23 @@ async function exportCsv(chooseLocation, destination = null) {
     setBusy(false);
     controls.forEach(control => { control.disabled = false; });
     if (dialog.open) (destinationError.hidden ? trigger : destinationError).focus();
+  }
+}
+
+async function actOnExport(reveal) {
+  if (operationInProgress || !currentReport || exportMessage.hidden || openSavedCsv.disabled) return;
+  const report = currentReport;
+  const path = savedCsvName.title;
+  openSavedCsv.disabled = showSavedCsv.disabled = true;
+  savedCsvError.hidden = true;
+  try {
+    await invoke("open_exported_csv", { reportId: report.id, reveal });
+  } catch (error) {
+    if (report === currentReport && path === savedCsvName.title && !exportMessage.hidden) {
+      displayError(savedCsvError, String(error));
+    }
+  } finally {
+    openSavedCsv.disabled = showSavedCsv.disabled = false;
   }
 }
 
@@ -869,6 +896,10 @@ byId("open-dxf").addEventListener("click", chooseAndAnalyze);
 byId("change-drawing").addEventListener("click", chooseAndAnalyze);
 byId("drawing-path").addEventListener("click", openDrawingSource);
 byId("export-csv").addEventListener("click", openExport);
+if (navigator.userAgent.includes("Windows")) showSavedCsv.textContent = "Show in File Explorer";
+else if (navigator.userAgent.includes("Macintosh")) showSavedCsv.textContent = "Show in Finder";
+openSavedCsv.addEventListener("click", () => actOnExport(false));
+showSavedCsv.addEventListener("click", () => actOnExport(true));
 byId("export-default").addEventListener("click", () => exportCsv(false));
 byId("export-location").addEventListener("click", () => {
   byId("export-destination-form").hidden = false;

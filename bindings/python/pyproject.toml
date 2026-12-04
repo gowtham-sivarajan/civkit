@@ -25,4 +25,5 @@ classifiers = [
 [tool.maturin]
 module-name = "civkit._civkit"
 python-source = "python"
+python-packages = ["civkit", "civkit_idle"]
 features = ["pyo3/abi3-py311"]

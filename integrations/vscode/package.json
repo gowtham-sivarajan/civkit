@@ -1,0 +1,30 @@
+{
+  "name": "civkit-python",
+  "displayName": "CivKit Python",
+  "description": "Run offline CivKit calculations with a local Python environment.",
+  "version": "0.1.0",
+  "publisher": "civkit",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/gowtham-sivarajan/civkit.git" },
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./extension.cjs",
+  "extensionKind": ["ui"],
+  "categories": ["Other"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "commands": [
+      { "command": "civkit.workbench", "title": "CivKit: Open Workbench" },
+      { "command": "civkit.selectPython", "title": "CivKit: Select Python Interpreter" },
+      { "command": "civkit.calculateSelection", "title": "CivKit: Calculate Selected JSON" }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "civkit.calculateSelection",
+          "when": "editorHasSelection && (editorLangId == json || editorLangId == jsonc)",
+          "group": "navigation@50"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CivKit Widget</title>
+  </head>
+  <body class="widget-page">
+    <main class="widget-panel" aria-labelledby="widget-title">
+      <h1 id="widget-title">CivKit</h1>
+      <div class="host-actions">
+        <button type="button" class="button button-primary button-small" data-widget-action="open">Open CivKit</button>
+        <button type="button" class="button button-secondary button-small" data-widget-action="mcp">MCP setup</button>
+      </div>
+      <p id="widget-status" role="status"></p>
+    </main>
+    <script type="module" src="/src/widget.js"></script>
+  </body>
+</html>

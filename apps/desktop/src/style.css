@@ -743,6 +743,28 @@ tbody tr:last-child td {
   line-height: 1.5;
 }
 
+.export-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.export-receipt-summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.export-receipt-summary span { display: block; }
+.export-receipt .workspace-actions { flex-wrap: wrap; }
+.export-receipt-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #ffb6b8;
+  overflow-wrap: anywhere;
+}
+
 .workspace-error {
   margin: 12px 0;
 }
@@ -863,14 +885,99 @@ tbody tr:last-child td {
 .host-badge svg { width: 20px; height: 20px; }
 .review-badge { color: var(--amber); background: #2d2414; }
 .integration-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.integration-card { display: grid; gap: .5rem; }
+.integration-card { display: grid; align-content: start; gap: .5rem; }
 .host-line { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .integration-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #303a32; font: .875rem var(--mono); }
 .integration-row button[data-enable][aria-pressed="false"] { color: var(--muted); }
 .integration-card > button { width: 100%; margin-top: 5px; }
+.integration-card > .host-actions { margin-top: 5px; }
+.integration-card > .host-actions .button { flex: 1 1 auto; padding-inline: .55rem; font-size: .8rem; }
+.integration-card > .host-actions [data-host="matlab"] { flex-basis: 100%; }
+.host-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.host-actions .button[aria-pressed="true"] { color: var(--green); background: #1c331d; }
+.integration-dialog { width: min(39rem, calc(100vw - 2rem)); }
+.integration-form { display: grid; gap: .65rem; }
+.integration-form p, .integration-form ul { margin: 0; overflow-wrap: anywhere; }
+.integration-form ul { padding-left: 1.3rem; }
+.integration-form input,
+.integration-form select,
+.integration-form textarea {
+  min-width: 0;
+  padding: .6rem;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+}
+.integration-form .host-actions input { flex: 1 1 14rem; }
+.integration-form textarea { width: 100%; resize: vertical; font: .85rem/1.5 var(--mono); }
+.integration-status { color: var(--green); overflow-wrap: anywhere; }
+.integration-status:empty { display: none; }
+.integration-error { color: var(--error, #ff9d9d); }
+.integration-checks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem 1rem; margin: .2rem 0; }
+.integration-checks dt { font-weight: 700; }
+.integration-checks dd { margin: 0; overflow-wrap: anywhere; }
+[data-jupyter-state] { color: var(--muted); }
+[data-jupyter-state="true"] { color: var(--green); }
+.widget-page { display: grid; align-items: center; }
+.widget-panel { width: 100%; padding: 1.1rem; }
+.widget-panel h1 { font-size: 1.7rem; margin: 0 0 .85rem; }
+.widget-panel p { margin: .5rem 0 0; }
+.widget-panel p:empty { display: none; }
+.matlab-preview {
+  display: grid;
+  gap: .6rem;
+  width: min(100%, 70rem);
+  padding: .75rem;
+  border: 1px solid #b2b2b2;
+  border-radius: .35rem;
+  background: #f5f5f5;
+  color: #252525;
+  color-scheme: light;
+  font: .9rem/1.45 Arial, sans-serif;
+}
+.matlab-preview h1 { margin: 0; font: 700 1.5rem Arial, sans-serif; color: inherit; }
+.matlab-preview-header, .matlab-preview-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+.matlab-preview-header { grid-template-columns: minmax(6rem, 1fr) minmax(0, 4fr) auto; }
+.matlab-preview-tabs { display: flex; gap: .15rem; border-bottom: 1px solid #bababa; }
+.matlab-preview button, .matlab-preview select {
+  padding: .3em .65em;
+  border: 1px solid #bdbdbd;
+  border-radius: .2rem;
+  background: #fafafa;
+  color: inherit;
+  font: inherit;
+}
+.matlab-preview button:disabled, .matlab-preview select:disabled { color: #666; }
+.matlab-preview-tabs button[aria-pressed="true"] { border-bottom: 2px solid #0072bd; background: white; }
+.matlab-preview-pane { display: grid; gap: .75rem; padding: .65rem; border: 1px solid #bbb; background: #fff; }
+.matlab-preview-columns { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; min-height: 13rem; }
+.matlab-preview-columns fieldset, .matlab-preview-result { min-width: 0; margin: 0; border: 1px solid #bdbdbd; }
+.matlab-preview table { width: 100%; border-collapse: collapse; border: 1px solid #bdbdbd; }
+.matlab-preview th { color: #252525; background: #f3f3f3; border: 1px solid #bdbdbd; text-align: left; padding: .35rem; }
+.matlab-preview textarea { width: 100%; background: white; color: #252525; }
+.matlab-preview footer { color: #333; font-size: .85em; }
 .host-screen { display: grid; justify-items: center; }
 .host-caption { text-align: center; }
 .host-frame { position: relative; width: 100%; border: 1px solid #303a32; }
+.editor-preview { border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.editor-menu { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; background: #25272a; font: .9rem var(--mono); }
+.xcode-preview-body { display: grid; grid-template-columns: minmax(12rem, auto) 1fr; align-items: start; background: #1f2023; }
+.xcode-preview-body ul { list-style: none; margin: .75rem; padding: .25rem; border: 1px solid #555960; border-radius: .45rem; background: #303237; }
+.xcode-preview-body li { padding: .4rem .65rem; }
+.xcode-preview-body .editor-current { background: #1365bc; color: #fff; border-radius: .3rem; }
+.editor-buffer { min-width: 0; border-left: 1px solid #555960; }
+.editor-buffer span { display: block; padding: .6rem; background: #25272a; }
+.editor-buffer pre { margin: 0; padding: 1rem; overflow: auto; font: .88rem/1.5 var(--mono); }
+@container workspace (width < 42rem) {
+  .xcode-preview-body { grid-template-columns: 1fr; }
+  .editor-buffer { border-top: 1px solid #555960; border-left: 0; }
+}
 .host-art { width: 100%; height: 100%; display: block; }
 .host-art .mono { font-family: var(--mono); }
 .host-art .sans { font-family: var(--sans); }

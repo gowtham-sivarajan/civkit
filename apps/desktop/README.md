@@ -26,6 +26,40 @@ After the dependencies are available locally, use `CARGO_NET_OFFLINE=true` (or
 `$env:CARGO_NET_OFFLINE = 'true'` in PowerShell) for the native build. The production UI and fonts use
 local assets and system fallbacks. `npm run tauri -- dev` starts the development app.
 
+## Installer candidates
+
+The [Desktop installers workflow](../../.github/workflows/desktop-installers.yml) builds candidate packages
+and uploads their SHA-256 checksums with the artifacts.
+
+| Platform | Package |
+|---|---|
+| Windows x64 | NSIS installer with the offline WebView2 installer |
+| macOS Intel and Apple Silicon | Universal DMG |
+| Linux x64 | Debian package and AppImage built on Ubuntu 22.04 |
+
+To bundle a candidate locally, first run `python tools/package_python_editors.py` from the repository root.
+Then run `npm run tauri -- build --ci --config ../../dist/python-editors/tauri-resources.json -- --locked`
+from `apps/desktop` on the target OS. For a universal Mac bundle, install the Rust targets
+`aarch64-apple-darwin` and `x86_64-apple-darwin` and add `--target universal-apple-darwin` before
+the final `-- --locked`. Linux AppImage builds also need `patchelf`.
+
+Test packages should be installed on a clean system and checked offline. Run a worksheet, import a DXF,
+save its CSV with the native picker, and restart CivKit to reopen both history entries. Public macOS
+distribution also requires Developer ID signing and notarization.
+
+## Python editors
+
+**Apps → Python** includes IDLE setup, an environment check, and a launcher for the text-only shell extension.
+Build and install the CivKit Python wheel from `bindings/python` into a Python environment with IDLE and Tk.
+The shell exposes `civkit` whenever it starts or restarts. You can also launch it with `python -m civkit_idle`.
+
+The editor buttons show VS Code on Windows and Linux, and Xcode on macOS. From the repository root, run
+`python tools/package_python_editors.py` to create the packages in `dist/python-editors`.
+CivKit finds packages automatically when running from the checkout. To include the host's package in a Tauri bundle,
+run `npm run tauri -- build --config ../../dist/python-editors/tauri-resources.json` from `apps/desktop`.
+See the [VS Code installation guide](../../integrations/vscode/README.md) and
+the [Xcode build and signing guide](../../integrations/xcode/README.md).
+
 ## Recent work
 
 CivKit saves successful calculations submitted with Calculate and drawings opened from disk. Recent work shows

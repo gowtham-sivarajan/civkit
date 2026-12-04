@@ -25,6 +25,9 @@
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).
 >
+> **0.2 status:** CAD implementation and candidate packaging are complete. Final in-host reviews in AutoCAD 2027
+> and Civil 3D 2027 are pending. [Release notes](docs/RELEASE_NOTES_v0.2.0.md).
+>
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 
 CivKit is a free, open-source, offline-first engineering toolkit. It brings reliable civil-engineering

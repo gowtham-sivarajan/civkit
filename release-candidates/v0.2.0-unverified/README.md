@@ -2,7 +2,8 @@
 
 > **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:26 IST.
 
-> **UNVERIFIED IN AUTOCAD AND CIVIL 3D. CivKit 0.2.0 is unreleased.** These ZIPs are for testing.
+> **Implementation complete. Awaiting final reviews.** These unreleased ZIPs are for in-host testing
+> in AutoCAD 2027 and Civil 3D 2027.
 
 These ZIPs contain the Windows x64 binaries built with .NET SDK 10.0.404 from commit
 [`9b4d861`](https://github.com/gowtham-sivarajan/civkit/commit/9b4d861c464b8c50d21d0cc95c5b705837cd3018).

@@ -2,6 +2,7 @@
 
 mod drawing;
 mod history;
+mod host_tools;
 mod open_source;
 mod plan;
 mod sqlite;
@@ -173,6 +174,21 @@ async fn open_drawing_source(
 }
 
 #[tauri::command]
+async fn open_exported_csv(
+    report_id: String,
+    reveal: bool,
+    state: State<'_, Arc<DrawingSession>>,
+) -> Result<(), String> {
+    let session = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = session.last_export(&report_id)?;
+        open_source::open_csv(&path, reveal)
+    })
+    .await
+    .map_err(|error| format!("Could not open the CSV export: {error}"))?
+}
+
+#[tauri::command]
 async fn export_csv(
     window: Window,
     report_id: String,
@@ -186,6 +202,7 @@ async fn export_csv(
         if let Some(destination) = destination {
             let path = std::path::Path::new(&destination);
             session.export_at_path(path, &report_id)?;
+            session.remember_export(&report_id, path)?;
             return Ok(Some(destination));
         }
         if !choose_location {
@@ -194,9 +211,9 @@ async fn export_csv(
                 .app_local_data_dir()
                 .map_err(|error| format!("Could not locate the CivKit exports folder: {error}"))?
                 .join("exports");
-            return session
-                .export_to_folder(&folder, &suggested_name, &report_id)
-                .map(|path| Some(path.to_string_lossy().into_owned()));
+            let path = session.export_to_folder(&folder, &suggested_name, &report_id)?;
+            session.remember_export(&report_id, &path)?;
+            return Ok(Some(path.to_string_lossy().into_owned()));
         }
         let dialog = window
             .dialog()
@@ -205,6 +222,19 @@ async fn export_csv(
             .set_title("Export CSV schedule")
             .set_file_name(suggested_name)
             .add_filter("CSV schedule", &["csv"]);
+        #[cfg(windows)]
+        let dialog = {
+            // Windows can restore an unavailable Shell location when no directory is supplied.
+            let source_dir = session.source_path(&report_id).ok().and_then(|path| {
+                path.parent()
+                    .filter(|parent| parent.is_dir())
+                    .map(std::path::Path::to_path_buf)
+            });
+            match source_dir.or_else(|| std::env::current_dir().ok()) {
+                Some(directory) => dialog.set_directory(directory),
+                None => dialog,
+            }
+        };
         let Some(destination) = dialog.blocking_save_file() else {
             return Ok(None);
         };
@@ -212,6 +242,7 @@ async fn export_csv(
             .into_path()
             .map_err(|error| format!("Could not use the selected destination: {error}"))?;
         session.export_csv(&path, &report_id)?;
+        session.remember_export(&report_id, &path)?;
         Ok(Some(path.to_string_lossy().into_owned()))
     })
     .await
@@ -228,15 +259,34 @@ fn main() {
         })
         .manage(Arc::new(Registry::with_builtins()))
         .manage(Arc::new(DrawingSession::default()))
+        .manage(host_tools::JupyterProcess::default())
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                if let Some(widget) = window.app_handle().get_webview_window("civkit-widget") {
+                    let _ = widget.destroy();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             analyze_sample,
             analyze_dxf,
             export_csv,
+            open_exported_csv,
             calculations,
             calculate,
             list_history,
             open_history,
-            open_drawing_source
+            open_drawing_source,
+            host_tools::host_paths,
+            host_tools::check_jupyter,
+            host_tools::launch_jupyter,
+            host_tools::check_idle,
+            host_tools::launch_idle,
+            host_tools::python_editor_package,
+            host_tools::save_python_editor_package,
+            host_tools::save_matlab_package,
+            host_tools::set_desktop_widget,
+            host_tools::show_civkit
         ])
         .run(tauri::generate_context!())
         .expect("CivKit failed to start");
