@@ -22,6 +22,26 @@ civkit.version()
 
 On macOS or Linux, pass the full path to the matching `python3` executable to `pyenv`.
 
+## Workbench and add-on
+
+Run `CivKit` after setting up Python. **Calculations** builds its form from the registry and
+shows results, warnings, references, and the trace. Enter list values as JSON arrays such as
+`[10, 15, 25]` and review the units displayed next to the input. **DXF review** shows drawing
+units, measured layer quantities, and findings. Its CSV comes from the same file snapshot.
+
+To build the add-on from the repository root in MATLAB R2026a:
+
+```matlab
+addpath(fullfile(pwd, "integrations", "matlab"))
+packagePath = buildCivKitToolbox(fullfile(pwd, "dist"));
+```
+
+Install `CivKit.mltbx` using MATLAB's local add-on installer. Then select **CivKit** under
+**Apps** or run `CivKit`. The toolbox contains the MATLAB workbench and adapter. Configure
+your own compatible CPython environment and install the CivKit wheel as described above.
+When checking an installed copy, remove the source checkout's MATLAB integration folder
+from the MATLAB path so the installed launcher and adapter are used.
+
 ## API
 
 | Function | Result |

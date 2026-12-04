@@ -1,5 +1,5 @@
 % Provenance: First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST.
-function text = invoke(operation, request, showDisclaimer)
+function [text, disclaimer] = invoke(operation, request, showDisclaimer)
 %INVOKE Send one request through the bundled bridge.
     bridgePath = fullfile(fileparts(mfilename("fullpath")), "bridge.py");
     requestJson = jsonencode(request);
@@ -20,7 +20,8 @@ function text = invoke(operation, request, showDisclaimer)
         throwAsCaller(failure);
     end
     text = string(response.value);
+    disclaimer = string(response.disclaimer);
     if showDisclaimer
-        fprintf("%s\n", response.disclaimer);
+        fprintf("%s\n", disclaimer);
     end
 end

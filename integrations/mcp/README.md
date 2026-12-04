@@ -1,6 +1,6 @@
 # civkit-mcp
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 00:24 IST · last edited 2026-11-28 14:15 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) — first drafted 2026-11-27 00:24 IST — last edited 2026-12-04 19:23 IST by OpenAI Codex (GPT-6, runtime model ID unavailable)
 
 CivKit's calculations as [MCP](https://modelcontextprotocol.io) tools, over **stdio only** (D-13,
 [ADR 0013](../../planning/decisions/0013-mcp-sdk-and-surface.md)). The server opens no socket, reads nothing from the
@@ -50,6 +50,29 @@ Most clients take a command and arguments. For example, a JSON configuration suc
 { "mcpServers": { "civkit": { "command": "C:/path/to/civkit-mcp.exe",
                               "args": ["--tools", "both", "--drawing-root", "C:/Projects/Drawings"] } } }
 ```
+
+### Codex on Windows
+
+Add this to `%USERPROFILE%\.codex\config.toml` (create the file if needed). If the section already exists, update it
+instead of adding a duplicate. Use the path to the built executable on your computer:
+
+```toml
+[mcp_servers.civkit]
+command = 'C:\Users\Gowtham\Documents\03_Projects\CivKit\target\release\civkit-mcp.exe'
+args = []
+```
+
+Save the file and restart Codex. In a new chat, check that the CivKit tools are available; `civkit_list` should return
+the calculation catalog. The `target/release` executable is a local build artifact, so rebuild it with
+`cargo build --release -p civkit-mcp` if it is missing or stale. Add `--drawing-root` and an allowed directory path to
+`args` only when you want `drawing.analyze` to read DXF files from that directory.
+
+**Local executable check (2026-12-04):** the Windows release executable completed the 2025-11-25 `initialize`
+handshake, returned `tools/list`, and answered `civkit_list` over stdio. This verifies the binary and protocol
+response. `cargo test --offline -p civkit-mcp` passed 12 of 13 tests in this runner; the remaining path-safety test
+could not create its required directory junction (`Access is denied`) before reaching the assertion. A standalone
+junction check confirmed the same host restriction. The Codex client connection is verified only after the server
+appears in a restarted Codex session.
 
 ## Tests
 

@@ -1,0 +1,5 @@
+html, body, canvas { width: 100%; height: 100%; margin: 0; }
+    body { overflow: hidden; background: transparent; }
+    canvas { display: block; }
+    #status { position: fixed; inset: 0; display: grid; place-items: center; color: white; font: 14px system-ui; }
+  :root{color-scheme:dark;background:transparent}#status{display:none!important}

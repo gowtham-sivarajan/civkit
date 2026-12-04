@@ -1,0 +1,110 @@
+name: Desktop installers
+
+on:
+  push:
+    branches: [main, desktop-v0.3-in-progress]
+    paths:
+      - '.github/workflows/desktop-installers.yml'
+      - 'apps/desktop/**'
+      - 'crates/civkit-*/**'
+      - 'integrations/vscode/**'
+      - 'integrations/xcode/**'
+      - 'tools/package_python_editors.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            rust-targets: x86_64-pc-windows-msvc
+            suffixes: .exe
+          - name: macOS universal
+            runner: macos-15
+            target: universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            suffixes: .dmg
+          - name: Linux x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            rust-targets: x86_64-unknown-linux-gnu
+            suffixes: .deb .AppImage
+    env:
+      CIVKIT_TARGET: ${{ matrix.target }}
+      CIVKIT_RUST_TARGETS: ${{ matrix.rust-targets }}
+      CIVKIT_INSTALLER_SUFFIXES: ${{ matrix.suffixes }}
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev libsqlite3-dev patchelf
+      - name: Set up Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target "$CIVKIT_RUST_TARGETS"
+          rustup default stable
+      - name: Build the editor package
+        run: python tools/package_python_editors.py
+      - name: Build the frontend and run desktop tests
+        working-directory: apps/desktop
+        run: |
+          npm ci
+          npm run build
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
+      - name: Bundle the installer
+        working-directory: apps/desktop
+        run: |
+          npm run tauri -- build --ci --target "$CIVKIT_TARGET" \
+            --config ../../dist/python-editors/tauri-resources.json -- --locked
+      - name: Stage installers and checksums
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import shutil
+          from pathlib import Path
+
+          bundle = Path("apps/desktop/src-tauri/target") / os.environ["CIVKIT_TARGET"] / "release/bundle"
+          output = Path("dist/desktop-installers")
+          output.mkdir(parents=True, exist_ok=True)
+          checksums = []
+          for suffix in os.environ["CIVKIT_INSTALLER_SUFFIXES"].split():
+              files = sorted(bundle.glob(f"*/*{suffix}"))
+              if not files:
+                  raise SystemExit(f"Expected an installer ending in {suffix} in {bundle}")
+              for file in files:
+                  shutil.copy2(file, output)
+                  with file.open("rb") as stream:
+                      checksums.append(f"{hashlib.file_digest(stream, 'sha256').hexdigest()}  {file.name}")
+          (output / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: civkit-desktop-${{ matrix.target }}
+          path: dist/desktop-installers/
+          if-no-files-found: error
+          compression-level: 0

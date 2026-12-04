@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-orb",
+  "description": "Controls for the floating CivKit orb. Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:23 IST.",
+  "windows": ["civkit-orb"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close"
+  ]
+}

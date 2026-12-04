@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CivKit Desktop Orb</title>
+  </head>
+  <body class="orb-page">
+    <main class="orb-dock" aria-label="CivKit Desktop Orb">
+      <div class="orb-activity" id="orb-activity" hidden>
+        <span class="orb-activity-icon" aria-hidden="true"></span>
+        <span id="orb-task"></span>
+      </div>
+      <div class="orb-stage">
+        <div class="orb-controls">
+          <span class="orb-grip" data-tauri-drag-region title="Drag to move" aria-hidden="true">⠿</span>
+          <button type="button" class="orb-control" data-orb-action="mcp" aria-label="MCP setup" title="MCP setup">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 4H4v8h2m4-8h2v8h-2"/></svg>
+          </button>
+          <button type="button" class="orb-control" data-orb-action="close" aria-label="Close desktop orb" title="Close desktop orb">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="m5 5 6 6m0-6-6 6"/></svg>
+          </button>
+        </div>
+        <button type="button" class="orb-launch" data-orb-action="open" aria-label="Open CivKit" title="Open CivKit">
+          <span class="orb-mark desktop-orb-mark" id="desktop-orb-mark" data-state="idle" aria-hidden="true">
+            <img src="/orb/poster.png" alt="" draggable="false" />
+          </span>
+        </button>
+      </div>
+      <div class="orb-value-actions" id="orb-value-actions" hidden>
+        <button type="button" data-orb-action="view">View value</button>
+        <button type="button" data-orb-action="copy">Copy value</button>
+      </div>
+      <p id="orb-status" class="orb-screen-reader" role="status">CivKit is idle.</p>
+      <dialog class="orb-value-dialog" id="orb-values" aria-labelledby="orb-value-title">
+        <header>
+          <h1 id="orb-value-title"></h1>
+          <form method="dialog">
+            <button class="orb-control" type="submit" aria-label="Close value view">×</button>
+          </form>
+        </header>
+        <label for="orb-output">Output</label>
+        <select id="orb-output"></select>
+        <textarea id="orb-value-text" aria-label="Selected value and unit" rows="2" readonly></textarea>
+        <button type="button" data-orb-action="copy">Copy value</button>
+        <p id="orb-copy-note" role="status" hidden></p>
+        <p>CivKit results support, and do not replace, the judgement of a qualified engineer.</p>
+      </dialog>
+    </main>
+    <script type="module" src="/src/widget.js"></script>
+  </body>
+</html>

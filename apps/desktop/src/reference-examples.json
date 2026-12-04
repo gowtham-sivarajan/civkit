@@ -1,0 +1,1290 @@
+{
+  "examples": [
+    {
+      "key": "manning_trapezoidal:hds4-ex4-1",
+      "request": {
+        "id": "fluids.open_channel.manning_trapezoidal",
+        "version": 1,
+        "inputs": {
+          "bottom_width": {
+            "value": 2,
+            "unit": "m"
+          },
+          "side_slope": {
+            "value": 2
+          },
+          "depth": {
+            "value": 0.5,
+            "unit": "m"
+          },
+          "manning_n": {
+            "value": 0.02
+          },
+          "bed_slope": {
+            "value": 0.003
+          }
+        }
+      },
+      "title": "Trapezoidal channel, velocity at a given depth (FHWA HDS-4 Example 4.1)",
+      "source": "tests/reference/fluids.open_channel.manning_trapezoidal/hds4-ex4-1.json",
+      "refused": false
+    },
+    {
+      "key": "manning_trapezoidal:hds4-ex4-2",
+      "request": {
+        "id": "fluids.open_channel.manning_trapezoidal",
+        "version": 1,
+        "inputs": {
+          "bottom_width": {
+            "value": 1.5,
+            "unit": "m"
+          },
+          "side_slope": {
+            "value": 2
+          },
+          "depth": {
+            "value": 0.6,
+            "unit": "m"
+          },
+          "manning_n": {
+            "value": 0.013
+          },
+          "bed_slope": {
+            "value": 0.002
+          }
+        }
+      },
+      "title": "Trapezoidal channel at a trial depth of 0.60 m (FHWA HDS-4 Example 4.2)",
+      "source": "tests/reference/fluids.open_channel.manning_trapezoidal/hds4-ex4-2.json",
+      "refused": false
+    },
+    {
+      "key": "average_end_area:wikibooks-ex1",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "average_end_area"
+          },
+          "chainages": {
+            "value": [
+              0,
+              50,
+              100,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              40,
+              42,
+              19,
+              34
+            ],
+            "unit": "m^2"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": "Level-terrain road, average end area (Fundamentals of Transportation, Earthwork, Example 1; case C1)",
+      "source": "tests/reference/quantities.earthwork.average_end_area/wikibooks-ex1.json",
+      "refused": false
+    },
+    {
+      "key": "average_end_area:wikibooks-solution",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "pyramid_at_zero_end"
+          },
+          "chainages": {
+            "value": [
+              0,
+              50,
+              75,
+              100,
+              115,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              10,
+              15,
+              30
+            ],
+            "unit": "m^2"
+          },
+          "fill_areas": {
+            "value": [
+              60,
+              50,
+              25,
+              5,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": "Road with cut and fill sections, average end area and zero-end pyramids (Fundamentals of Transportation, Earthwork, Solution; case C2)",
+      "source": "tests/reference/quantities.earthwork.average_end_area/wikibooks-solution.json",
+      "refused": false
+    },
+    {
+      "key": "simply_supported:lord-ex11-1",
+      "request": {
+        "id": "structural.beam.simply_supported",
+        "version": 1,
+        "inputs": {
+          "span": {
+            "value": 10,
+            "unit": "m"
+          },
+          "udl": {
+            "value": 20,
+            "unit": "kN/m"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 350000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 5,
+            "unit": "m"
+          }
+        }
+      },
+      "title": "UDL only: midspan deflection (Lord et al. Example 11.1)",
+      "source": "tests/reference/structural.beam.simply_supported/lord-ex11-1.json",
+      "refused": false
+    },
+    {
+      "key": "simply_supported:lord-ex11-5",
+      "request": {
+        "id": "structural.beam.simply_supported",
+        "version": 1,
+        "inputs": {
+          "span": {
+            "value": 8,
+            "unit": "m"
+          },
+          "udl": {
+            "value": 20,
+            "unit": "kN/m"
+          },
+          "point_load": {
+            "value": 50,
+            "unit": "kN"
+          },
+          "point_load_position": {
+            "value": 6,
+            "unit": "m"
+          },
+          "elastic_modulus": {
+            "value": 210,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 275000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 4,
+            "unit": "m"
+          }
+        }
+      },
+      "title": "UDL plus off-centre point load by superposition: deflection at midspan (Lord et al. Example 11.5)",
+      "source": "tests/reference/structural.beam.simply_supported/lord-ex11-5.json",
+      "refused": false
+    },
+    {
+      "key": "simply_supported:udoeyo-ex7-2",
+      "request": {
+        "id": "structural.beam.simply_supported",
+        "version": 1,
+        "inputs": {
+          "span": {
+            "value": 8,
+            "unit": "ft"
+          },
+          "udl": {
+            "value": 2,
+            "unit": "kip/ft"
+          },
+          "point_load": {
+            "value": 10,
+            "unit": "kip"
+          },
+          "point_load_position": {
+            "value": 4,
+            "unit": "ft"
+          },
+          "elastic_modulus": {
+            "value": 10000,
+            "unit": "ksi"
+          },
+          "second_moment": {
+            "value": 1000,
+            "unit": "in^4"
+          },
+          "position": {
+            "value": 4,
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "reaction_a": "kip",
+          "reaction_b": "kip",
+          "deflection": "ft",
+          "end_slope_a": "rad"
+        }
+      },
+      "title": "UDL plus midspan point load: reactions, slope at A, midspan deflection (Udoeyo Example 7.2)",
+      "source": "tests/reference/structural.beam.simply_supported/udoeyo-ex7-2.json",
+      "refused": false
+    },
+    {
+      "key": "closure_adjustment:navedtra-14069-fig14-14",
+      "request": {
+        "id": "surveying.levelling.closure_adjustment",
+        "version": 1,
+        "inputs": {
+          "elevations": {
+            "value": [
+              134.851,
+              132.367,
+              131.018,
+              131.169,
+              136.457
+            ],
+            "unit": "ft"
+          },
+          "section_lengths": {
+            "value": [
+              440,
+              500,
+              620,
+              200,
+              380
+            ],
+            "unit": "ft"
+          },
+          "closing_elevation": {
+            "value": 136.442,
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "closure_error": "ft",
+          "total_length": "ft",
+          "adjusted_elevations": "ft"
+        }
+      },
+      "title": "Levelling run closed on BM 19: closure error and proportional adjustment (NAVEDTRA 14069, Fig. 14-14; case C4)",
+      "source": "tests/reference/surveying.levelling.closure_adjustment/navedtra-14069-fig14-14.json",
+      "refused": false
+    },
+    {
+      "key": "height_of_instrument:navedtra-14069-fig14-14",
+      "request": {
+        "id": "surveying.levelling.height_of_instrument",
+        "version": 1,
+        "inputs": {
+          "start_elevation": {
+            "value": 133.163,
+            "unit": "ft"
+          },
+          "backsights": {
+            "value": [
+              6.659,
+              4.968,
+              4.508,
+              1.412,
+              7.073
+            ],
+            "unit": "ft"
+          },
+          "foresights": {
+            "value": [
+              4.971,
+              7.452,
+              5.857,
+              1.261,
+              1.785
+            ],
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "heights_of_instrument": "ft",
+          "elevations": "ft",
+          "sum_backsights": "ft",
+          "sum_foresights": "ft",
+          "net_rise": "ft"
+        }
+      },
+      "title": "Five-setup levelling run, height-of-instrument reduction (NAVEDTRA 14069, Fig. 14-14; case C4)",
+      "source": "tests/reference/surveying.levelling.height_of_instrument/navedtra-14069-fig14-14.json",
+      "refused": false
+    },
+    {
+      "key": "height_of_instrument:navedtra-14069-p14-10",
+      "request": {
+        "id": "surveying.levelling.height_of_instrument",
+        "version": 1,
+        "inputs": {
+          "start_elevation": {
+            "value": 365.01,
+            "unit": "ft"
+          },
+          "backsights": {
+            "value": [
+              11.56
+            ],
+            "unit": "ft"
+          },
+          "foresights": {
+            "value": [
+              1.42
+            ],
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "heights_of_instrument": "ft",
+          "elevations": "ft"
+        }
+      },
+      "title": "Single-setup levelling, height-of-instrument reduction (NAVEDTRA 14069, p. 14-10; case C9)",
+      "source": "tests/reference/surveying.levelling.height_of_instrument/navedtra-14069-p14-10.json",
+      "refused": false
+    },
+    {
+      "key": "rise_and_fall:navedtra-14069-fig14-14",
+      "request": {
+        "id": "surveying.levelling.rise_and_fall",
+        "version": 1,
+        "inputs": {
+          "start_elevation": {
+            "value": 133.163,
+            "unit": "ft"
+          },
+          "backsights": {
+            "value": [
+              6.659,
+              4.968,
+              4.508,
+              1.412,
+              7.073
+            ],
+            "unit": "ft"
+          },
+          "foresights": {
+            "value": [
+              4.971,
+              7.452,
+              5.857,
+              1.261,
+              1.785
+            ],
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "elevations": "ft",
+          "sum_backsights": "ft",
+          "sum_foresights": "ft",
+          "net_rise": "ft"
+        }
+      },
+      "title": "Five-setup levelling run, rise-and-fall reduction: CONSISTENCY with the book's height-of-instrument elevations (NAVEDTRA 14069, Fig. 14-14; case C4)",
+      "source": "tests/reference/surveying.levelling.rise_and_fall/navedtra-14069-fig14-14.json",
+      "refused": false
+    },
+    {
+      "key": "rise_and_fall:navedtra-14069-p14-10",
+      "request": {
+        "id": "surveying.levelling.rise_and_fall",
+        "version": 1,
+        "inputs": {
+          "start_elevation": {
+            "value": 365.01,
+            "unit": "ft"
+          },
+          "backsights": {
+            "value": [
+              11.56
+            ],
+            "unit": "ft"
+          },
+          "foresights": {
+            "value": [
+              1.42
+            ],
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "elevations": "ft"
+        }
+      },
+      "title": "Single-setup levelling, rise-and-fall reduction: CONSISTENCY with the book's height-of-instrument result (NAVEDTRA 14069, p. 14-10; case C9)",
+      "source": "tests/reference/surveying.levelling.rise_and_fall/navedtra-14069-p14-10.json",
+      "refused": false
+    },
+    {
+      "key": "compass_rule:navedtra-14070-fig7-12",
+      "request": {
+        "id": "surveying.traverse.compass_rule",
+        "version": 1,
+        "inputs": {
+          "bearings": {
+            "value": [
+              "N 3d45m E",
+              "S 86d15m E",
+              "S 10d49m E",
+              "S 32d40m W",
+              "N 43d29m W",
+              "S 57d31m W"
+            ],
+            "unit": "bearing"
+          },
+          "distances": {
+            "value": [
+              584.21,
+              720.26,
+              212,
+              292.31,
+              278.53,
+              527.54
+            ],
+            "unit": "ft"
+          }
+        },
+        "output_units": {
+          "latitudes": "ft",
+          "departures": "ft",
+          "latitude_corrections": "ft",
+          "departure_corrections": "ft",
+          "adjusted_latitudes": "ft",
+          "adjusted_departures": "ft",
+          "perimeter": "ft"
+        }
+      },
+      "title": "Six-leg closed traverse: latitudes, departures and compass-rule adjustment (NAVEDTRA 14070, Figs 7-12 to 7-14; case C3)",
+      "source": "tests/reference/surveying.traverse.compass_rule/navedtra-14070-fig7-12.json",
+      "refused": false
+    },
+    {
+      "key": "c1-edited",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "average_end_area"
+          },
+          "chainages": {
+            "value": [
+              0,
+              50,
+              100,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              40,
+              42,
+              25,
+              34
+            ],
+            "unit": "m^2"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": null,
+      "source": null,
+      "refused": false
+    },
+    {
+      "key": "err-not-increasing",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "average_end_area"
+          },
+          "chainages": {
+            "value": [
+              0,
+              50,
+              50,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              40,
+              42,
+              19,
+              34
+            ],
+            "unit": "m^2"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": null,
+      "source": null,
+      "refused": true
+    },
+    {
+      "key": "err-wrong-unit",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "average_end_area"
+          },
+          "chainages": {
+            "value": [
+              0,
+              50,
+              100,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              40,
+              42,
+              19,
+              34
+            ],
+            "unit": "m"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": null,
+      "source": null,
+      "refused": true
+    },
+    {
+      "key": "err-missing-method",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "chainages": {
+            "value": [
+              0,
+              50,
+              100,
+              150
+            ],
+            "unit": "m"
+          },
+          "cut_areas": {
+            "value": [
+              40,
+              -42,
+              19,
+              34
+            ],
+            "unit": "m^2"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "m^2"
+          }
+        }
+      },
+      "title": null,
+      "source": null,
+      "refused": true
+    },
+    {
+      "key": "c1-us-units",
+      "request": {
+        "id": "quantities.earthwork.average_end_area",
+        "version": 1,
+        "inputs": {
+          "method": {
+            "value": "average_end_area"
+          },
+          "chainages": {
+            "value": [
+              0,
+              150,
+              300,
+              450
+            ],
+            "unit": "ft"
+          },
+          "cut_areas": {
+            "value": [
+              430,
+              452,
+              205,
+              366
+            ],
+            "unit": "ft^2"
+          },
+          "fill_areas": {
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "unit": "ft^2"
+          }
+        },
+        "output_units": {
+          "cut_volumes": "yd^3",
+          "fill_volumes": "yd^3",
+          "total_cut": "yd^3",
+          "total_fill": "yd^3",
+          "net_fill": "yd^3"
+        }
+      },
+      "title": null,
+      "source": null,
+      "refused": false
+    }
+  ],
+  "equations": {
+    "fluids.open_channel.manning_trapezoidal": [
+      [
+        {
+          "step": "A = (B + z·y)·y"
+        },
+        {
+          "step": "P = B + 2·y·√(1 + z²)"
+        },
+        {
+          "step": "R = A / P"
+        },
+        {
+          "step": "V = (1/n)·R^(2/3)·S^(1/2)"
+        },
+        {
+          "step": "Q = V·A"
+        }
+      ],
+      [
+        {
+          "step": "A = (B + z·y)·y"
+        },
+        {
+          "step": "P = B + 2·y·√(1 + z²)"
+        },
+        {
+          "step": "R = A / P"
+        },
+        {
+          "step": "V = (1/n)·R^(2/3)·S^(1/2)"
+        },
+        {
+          "step": "Q = V·A"
+        }
+      ]
+    ],
+    "quantities.earthwork.average_end_area": [
+      [
+        {
+          "step": "method"
+        },
+        {
+          "step": "segment 1: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 1: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "ΣV_cut"
+        },
+        {
+          "step": "ΣV_fill"
+        },
+        {
+          "step": "net fill = ΣV_fill − ΣV_cut"
+        }
+      ],
+      [
+        {
+          "step": "method"
+        },
+        {
+          "step": "segment 1: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 1: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: cut volume = A·L/3 (zero end, pyramid)"
+        },
+        {
+          "step": "segment 3: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 4: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 4: fill volume = A·L/3 (zero end, pyramid)"
+        },
+        {
+          "step": "segment 5: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 5: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "ΣV_cut"
+        },
+        {
+          "step": "ΣV_fill"
+        },
+        {
+          "step": "net fill = ΣV_fill − ΣV_cut"
+        }
+      ],
+      [
+        {
+          "step": "method"
+        },
+        {
+          "step": "segment 1: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 1: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "ΣV_cut"
+        },
+        {
+          "step": "ΣV_fill"
+        },
+        {
+          "step": "net fill = ΣV_fill − ΣV_cut"
+        }
+      ],
+      [
+        {
+          "step": "method"
+        },
+        {
+          "step": "segment 1: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 1: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 2: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: cut volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "segment 3: fill volume = (A₁ + A₂)/2·L"
+        },
+        {
+          "step": "ΣV_cut"
+        },
+        {
+          "step": "ΣV_fill"
+        },
+        {
+          "step": "net fill = ΣV_fill − ΣV_cut"
+        }
+      ]
+    ],
+    "structural.beam.simply_supported": [
+      [
+        {
+          "step": "R_A = w·L/2 + P·(L − a)/L"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a/L"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·a·(L − x)·(L² − a² − (L − x)²) / (6·L·EI), x > a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)"
+        }
+      ],
+      [
+        {
+          "step": "R_A = w·L/2 + P·(L − a)/L"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a/L"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)"
+        }
+      ],
+      [
+        {
+          "step": "R_A = w·L/2 + P·(L − a)/L"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a/L"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)"
+        }
+      ]
+    ],
+    "surveying.levelling.closure_adjustment": [
+      [
+        {
+          "step": "L = Σs"
+        },
+        {
+          "step": "e = Z_n − Z_known"
+        },
+        {
+          "step": "point 1: correction = −e·S/L"
+        },
+        {
+          "step": "point 1: adjusted elevation = Z + correction"
+        },
+        {
+          "step": "point 2: correction = −e·S/L"
+        },
+        {
+          "step": "point 2: adjusted elevation = Z + correction"
+        },
+        {
+          "step": "point 3: correction = −e·S/L"
+        },
+        {
+          "step": "point 3: adjusted elevation = Z + correction"
+        },
+        {
+          "step": "point 4: correction = −e·S/L"
+        },
+        {
+          "step": "point 4: adjusted elevation = Z + correction"
+        },
+        {
+          "step": "point 5: correction = −e·S/L"
+        },
+        {
+          "step": "point 5: adjusted elevation = Z + correction"
+        }
+      ]
+    ],
+    "surveying.levelling.height_of_instrument": [
+      [
+        {
+          "step": "setup 1: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 1: elevation = HI − FS"
+        },
+        {
+          "step": "setup 2: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 2: elevation = HI − FS"
+        },
+        {
+          "step": "setup 3: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 3: elevation = HI − FS"
+        },
+        {
+          "step": "setup 4: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 4: elevation = HI − FS"
+        },
+        {
+          "step": "setup 5: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 5: elevation = HI − FS"
+        },
+        {
+          "step": "ΣBS"
+        },
+        {
+          "step": "ΣFS"
+        },
+        {
+          "step": "net rise = ΣBS − ΣFS"
+        }
+      ],
+      [
+        {
+          "step": "setup 1: HI = previous elevation + BS"
+        },
+        {
+          "step": "setup 1: elevation = HI − FS"
+        },
+        {
+          "step": "ΣBS"
+        },
+        {
+          "step": "ΣFS"
+        },
+        {
+          "step": "net rise = ΣBS − ΣFS"
+        }
+      ]
+    ],
+    "surveying.levelling.rise_and_fall": [
+      [
+        {
+          "step": "setup 1: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 1: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 1: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "setup 2: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 2: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 2: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "setup 3: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 3: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 3: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "setup 4: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 4: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 4: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "setup 5: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 5: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 5: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "ΣBS"
+        },
+        {
+          "step": "ΣFS"
+        },
+        {
+          "step": "net rise = ΣBS − ΣFS"
+        }
+      ],
+      [
+        {
+          "step": "setup 1: rise = max(BS − FS, 0)"
+        },
+        {
+          "step": "setup 1: fall = max(FS − BS, 0)"
+        },
+        {
+          "step": "setup 1: elevation = previous elevation + rise − fall"
+        },
+        {
+          "step": "ΣBS"
+        },
+        {
+          "step": "ΣFS"
+        },
+        {
+          "step": "net rise = ΣBS − ΣFS"
+        }
+      ]
+    ],
+    "surveying.traverse.compass_rule": [
+      [
+        {
+          "step": "leg 1: bearings: bearing N 3d45m E → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 2: bearings: bearing S 86d15m E → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 3: bearings: bearing S 10d49m E → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 4: bearings: bearing S 32d40m W → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 5: bearings: bearing N 43d29m W → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 6: bearings: bearing S 57d31m W → azimuth (clockwise from north)"
+        },
+        {
+          "step": "leg 1: Lat = d·cos α"
+        },
+        {
+          "step": "leg 1: Dep = d·sin α"
+        },
+        {
+          "step": "leg 2: Lat = d·cos α"
+        },
+        {
+          "step": "leg 2: Dep = d·sin α"
+        },
+        {
+          "step": "leg 3: Lat = d·cos α"
+        },
+        {
+          "step": "leg 3: Dep = d·sin α"
+        },
+        {
+          "step": "leg 4: Lat = d·cos α"
+        },
+        {
+          "step": "leg 4: Dep = d·sin α"
+        },
+        {
+          "step": "leg 5: Lat = d·cos α"
+        },
+        {
+          "step": "leg 5: Dep = d·sin α"
+        },
+        {
+          "step": "leg 6: Lat = d·cos α"
+        },
+        {
+          "step": "leg 6: Dep = d·sin α"
+        },
+        {
+          "step": "P = Σd"
+        },
+        {
+          "step": "M_N = ΣLat"
+        },
+        {
+          "step": "M_E = ΣDep"
+        },
+        {
+          "step": "E = √(M_N² + M_E²)"
+        },
+        {
+          "step": "E/P"
+        },
+        {
+          "step": "leg 1: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 1: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 2: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 2: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 3: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 3: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 4: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 4: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 5: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 5: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 6: c_N = −M_N·d/P"
+        },
+        {
+          "step": "leg 6: c_E = −M_E·d/P"
+        },
+        {
+          "step": "leg 1: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 1: Dep′ = Dep + c_E"
+        },
+        {
+          "step": "leg 2: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 2: Dep′ = Dep + c_E"
+        },
+        {
+          "step": "leg 3: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 3: Dep′ = Dep + c_E"
+        },
+        {
+          "step": "leg 4: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 4: Dep′ = Dep + c_E"
+        },
+        {
+          "step": "leg 5: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 5: Dep′ = Dep + c_E"
+        },
+        {
+          "step": "leg 6: Lat′ = Lat + c_N"
+        },
+        {
+          "step": "leg 6: Dep′ = Dep + c_E"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<link rel="stylesheet" href="{{style}}">
+<title>CivKit Workbench</title>
+<main>
+  <header>
+    <div>
+      <h1>CivKit Workbench</h1>
+      <p id="connection">Select a Python interpreter to connect to CivKit.</p>
+    </div>
+    <button type="button" id="select-python">Select Python</button>
+  </header>
+  <div class="columns">
+    <form id="worksheet">
+      <h2>Worksheet</h2>
+      <label for="method">Calculation</label>
+      <select id="method" disabled><option>Calculations</option></select>
+      <label for="request">Request JSON</label>
+      <textarea id="request" spellcheck="false" rows="14" disabled></textarea>
+      <button type="submit" id="calculate" disabled>Calculate</button>
+    </form>
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Worked result</h2>
+      <p id="status" role="status">Run a calculation to see the result.</p>
+      <dl id="outputs"></dl>
+      <details id="record" hidden>
+        <summary>Calculation record</summary>
+        <pre id="response"></pre>
+      </details>
+    </section>
+  </div>
+  <p id="disclaimer"></p>
+</main>
+{{script}}
+</html>

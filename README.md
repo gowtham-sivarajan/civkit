@@ -2,12 +2,14 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 19:23 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
 > cases. They can be used from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
-> assistants, with identical results. [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
+> assistants, with identical results. The Windows release MCP executable also passed a local stdio smoke check on
+> 2026-12-04; Codex client setup is per-machine. [MCP setup and verification](integrations/mcp/README.md).
+> [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
 > provides Python wheels and a source archive. [Release notes](docs/RELEASE_NOTES_v0.1.0.md).
 > **Phase 4** (drawing model and DXF) delivers release 0.1:
 > - CivKit's own DXF reader is in `main` (D-27, [ADR 0015](planning/decisions/0015-dxf-reader.md)).

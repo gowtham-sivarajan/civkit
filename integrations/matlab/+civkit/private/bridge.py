@@ -28,6 +28,14 @@ def _call(api, action, request):
         return api.version()
     if action == "analyze":
         return api.drawing.analyze(request["path"], detail=request["detail"])
+    if action == "review":
+        with open(request["path"], "rb") as source:
+            # Match the drawing engine's input-size limit.
+            snapshot = source.read((256 << 20) + 1)
+        return {
+            "report": api.drawing.analyze(snapshot, detail="layer"),
+            "csv": api.drawing.schedule_csv(snapshot),
+        }
     if action == "schedule":
         return api.drawing.schedule_csv(request["path"])
     raise ValueError(f"Unknown CivKit MATLAB operation: {action}")

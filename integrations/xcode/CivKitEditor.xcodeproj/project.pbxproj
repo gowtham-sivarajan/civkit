@@ -1,0 +1,218 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* App.swift */; };
+		C10000000000000000000002 /* SourceEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* SourceEditor.swift */; };
+		C10000000000000000000003 /* import_civkit.py in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000003 /* import_civkit.py */; };
+		C10000000000000000000004 /* earthwork.py in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000004 /* earthwork.py */; };
+		C10000000000000000000005 /* drawing_review.py in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000005 /* drawing_review.py */; };
+		C10000000000000000000006 /* CivKit.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C20000000000000000000009 /* CivKit.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C30000000000000000000001 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C40000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C50000000000000000000002;
+			remoteInfo = CivKitSourceEditor;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C60000000000000000000005 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (C10000000000000000000006 /* CivKit.appex in Embed App Extensions */, );
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		C20000000000000000000001 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		C20000000000000000000002 /* SourceEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceEditor.swift; sourceTree = "<group>"; };
+		C20000000000000000000003 /* import_civkit.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = import_civkit.py; sourceTree = "<group>"; };
+		C20000000000000000000004 /* earthwork.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = earthwork.py; sourceTree = "<group>"; };
+		C20000000000000000000005 /* drawing_review.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = drawing_review.py; sourceTree = "<group>"; };
+		C20000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C20000000000000000000007 /* Sandbox.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Sandbox.entitlements; sourceTree = "<group>"; };
+		C20000000000000000000008 /* CivKitEditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = CivKitEditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C20000000000000000000009 /* CivKit.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = CivKit.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		C70000000000000000000001 = {
+			isa = PBXGroup;
+			children = (C70000000000000000000002, C70000000000000000000003, C70000000000000000000004, );
+			sourceTree = "<group>";
+		};
+		C70000000000000000000002 /* CivKitEditor */ = {
+			isa = PBXGroup;
+			children = (C20000000000000000000001, C20000000000000000000007, );
+			path = CivKitEditor;
+			sourceTree = "<group>";
+		};
+		C70000000000000000000003 /* CivKitSourceEditor */ = {
+			isa = PBXGroup;
+			children = (C20000000000000000000002, C20000000000000000000006, C20000000000000000000003, C20000000000000000000004, C20000000000000000000005, );
+			path = CivKitSourceEditor;
+			sourceTree = "<group>";
+		};
+		C70000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (C20000000000000000000008, C20000000000000000000009, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C50000000000000000000001 /* CivKitEditor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C80000000000000000000002;
+			buildPhases = (C60000000000000000000001, C60000000000000000000005, );
+			buildRules = ();
+			dependencies = (C30000000000000000000002, );
+			name = CivKitEditor;
+			productName = CivKitEditor;
+			productReference = C20000000000000000000008;
+			productType = "com.apple.product-type.application";
+		};
+		C50000000000000000000002 /* CivKitSourceEditor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C80000000000000000000003;
+			buildPhases = (C60000000000000000000002, C60000000000000000000003, );
+			buildRules = ();
+			dependencies = ();
+			name = CivKitSourceEditor;
+			productName = CivKit;
+			productReference = C20000000000000000000009;
+			productType = "com.apple.product-type.xcode-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C40000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; };
+			buildConfigurationList = C80000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = C70000000000000000000001;
+			productRefGroup = C70000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (C50000000000000000000001, C50000000000000000000002, );
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C60000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (C10000000000000000000003, C10000000000000000000004, C10000000000000000000005, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C10000000000000000000001, ); runOnlyForDeploymentPostprocessing = 0; };
+		C60000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C10000000000000000000002, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C30000000000000000000002 = {isa = PBXTargetDependency; target = C50000000000000000000002; targetProxy = C30000000000000000000001; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C90000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C90000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 0.1.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C90000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CivKitEditor/Sandbox.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civkit.xcode;
+				PRODUCT_NAME = CivKitEditor;
+			};
+			name = Debug;
+		};
+		C90000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CivKitEditor/Sandbox.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civkit.xcode;
+				PRODUCT_NAME = CivKitEditor;
+			};
+			name = Release;
+		};
+		C90000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CivKitEditor/Sandbox.entitlements;
+				INFOPLIST_FILE = CivKitSourceEditor/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civkit.xcode.editor;
+				PRODUCT_NAME = CivKit;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		C90000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CivKitEditor/Sandbox.entitlements;
+				INFOPLIST_FILE = CivKitSourceEditor/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civkit.xcode.editor;
+				PRODUCT_NAME = CivKit;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C80000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (C90000000000000000000001, C90000000000000000000002, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C80000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (C90000000000000000000003, C90000000000000000000004, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C80000000000000000000003 = {isa = XCConfigurationList; buildConfigurations = (C90000000000000000000005, C90000000000000000000006, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = C40000000000000000000001 /* Project object */;
+}
