@@ -1,9 +1,11 @@
 # Contributing to CivKit
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:52 IST.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 > **Status:** Phases 1–4 are complete (core, units, geometry, calculations, Python, MCP and DXF).
 > [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) is available on GitHub.
+> The 0.2 CAD candidates await final in-host reviews. The [0.3 desktop alpha](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
+> has installer candidates on the desktop development branch.
 > Code contributions are not open yet; feedback on the planning documents is
 > welcome through GitHub issues. CivKit is licensed under [Apache-2.0](LICENSE); by contributing you agree that
 > your contribution is licensed under the same terms (Apache-2.0, section 5).
@@ -53,13 +55,16 @@ reverse. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Rust via rustup | stable, `stable-msvc` toolchain, with `rustfmt` and `clippy` (verified with 1.100.0) | Engine |
 | Visual Studio 2026 Community | "Desktop development with C++" (Rust linker) and ".NET desktop development" (brings a .NET SDK; the AutoCAD 2027 plugin targets `net10.0`) | Engine (linker), AutoCAD/Civil 3D integration |
 | Python | 3.14, project virtual environment in `.venv` with `maturin`, `jupyterlab`, `ipykernel` | Python bindings, Jupyter |
-| Node.js | 26 LTS | Desktop app (Tauri 2), MCP Inspector (`npx @modelcontextprotocol/inspector`) |
+| Node.js | 24 in desktop installer CI | Desktop app (Tauri 2), MCP Inspector (`npx @modelcontextprotocol/inspector`) |
 | VS Code | Extensions: `rust-lang.rust-analyzer`, `tamasfe.even-better-toml`, `ms-vscode.cpptools`, `ms-python.python`, `ms-toolsai.jupyter`, `ms-dotnettools.csdevkit`, `tauri-apps.tauri-vscode` | Editing |
 | SQLite CLI | optional | Inspecting desktop-app data (Phase 6) |
 | AutoCAD 2027 / Civil 3D 2027 | proprietary, only for those integrations | Phase 5 |
 
 The build resolves project dependencies such as PyO3, `rmcp` and Tauri. The CAD plugins reference local Autodesk
 managed assemblies. See the [AutoCAD and Civil 3D build instructions](integrations/autocad/README.md).
+
+The desktop app is a separate Cargo workspace. Its [build guide](https://github.com/gowtham-sivarajan/civkit/blob/desktop-v0.3-in-progress/apps/desktop/README.md)
+covers dependencies and bundling on Windows, macOS, and Linux.
 
 Python environment (from the repository folder):
 

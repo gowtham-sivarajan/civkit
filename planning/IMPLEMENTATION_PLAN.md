@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 22:21 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -152,7 +152,13 @@ in-host reviews are pending.
 
 ## Phase 6 — Desktop app
 
-Tauri 2 app; forms generated from descriptors; SQLite history; offline and CSP checks.
+**Alpha implemented.** Tauri 2 hosts registry-generated calculation forms, SQLite history, and the DXF plan and report
+workspace. The [initial installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784) built
+the Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage from the desktop branch.
+
+The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) tracks clean installs, offline and content
+security policy checks, accessibility, editor host verification, and macOS signing.
+[Desktop alpha downloads](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
 
 ## Phase 7 - Expansion and community
 

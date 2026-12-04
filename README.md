@@ -2,7 +2,7 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 >
 > **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
 > green. The engine has seven registered calculations in five families, each tested against published reference
@@ -27,6 +27,9 @@
 >
 > **0.2 status:** CAD implementation and candidate packaging are complete. Final in-host reviews in AutoCAD 2027
 > and Civil 3D 2027 are pending. [Release notes](docs/RELEASE_NOTES_v0.2.0.md).
+>
+> **0.3 desktop alpha:** Installer candidates are available for Windows x64, macOS Intel and Apple Silicon,
+> and Linux x64. [Downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 >
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 
@@ -63,10 +66,12 @@ available in every interface with the same inputs, the same results and the same
 | | [`ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md) | What must every calculation meet to be trusted? |
 | | [`OFFLINE_POLICY.md`](docs/OFFLINE_POLICY.md) | What may and may not touch the network? |
 | | [`SECURITY.md`](docs/SECURITY.md) | Threat model, supply chain, reporting a vulnerability. |
+| | [Desktop alpha notes](docs/RELEASE_NOTES_v0.3.0-alpha.1.md) | Installer downloads, supported architectures, and test status. |
 | | [`calculations/`](docs/calculations/README.md) | One generated page per calculation: inputs, method, limits, references, worked example. |
 | `integrations/` — *interfaces* | [`mcp/`](integrations/mcp/README.md) | The MCP server: tools, protocol versions, client set-up. |
 | | [`jupyter/`](integrations/jupyter/README.md) | Example notebooks for the Python package. |
 | | [`matlab/`](integrations/matlab/README.md) | MATLAB wrapper, offline setup, and Live Editor example. |
+| | [`autocad/`](integrations/autocad/README.md) | AutoCAD and Civil 3D installation and in-host acceptance checks. |
 | `planning/` — *how we get there (changes often)* | [`MVP_SCOPE.md`](planning/MVP_SCOPE.md) | What is in and out of 0.1? |
 | | [`IMPLEMENTATION_PLAN.md`](planning/IMPLEMENTATION_PLAN.md) | Tasks per phase, dependencies, risks. |
 | | [`ACCEPTANCE_CRITERIA.md`](planning/ACCEPTANCE_CRITERIA.md) | When is a phase, release or calculation "done"? |
@@ -108,9 +113,7 @@ CivKit/
 ├── tests/           reference cases (tests/reference/), Rust/Python/MCP parity (tests/parity/),
 │                    DXF fixtures (tests/fixtures/dxf/)
 ├── tools/           repository scripts: dependency rule, calculation-page generator
-│
-│   created in later phases:
-└── apps/            desktop/
+└── apps/            desktop/ (on the desktop development branch)
 ```
 
 Details and the dependency rule: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

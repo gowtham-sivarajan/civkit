@@ -1,6 +1,6 @@
 # CivKit 0.2.0 Windows candidates
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:26 IST.
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 > **Implementation complete. Awaiting final reviews.** These unreleased ZIPs are for in-host testing
 > in AutoCAD 2027 and Civil 3D 2027.
@@ -20,3 +20,4 @@ AutoCAD 2027 and Civil 3D 2027 acceptance checks.
 
 See the [draft release notes](../../docs/RELEASE_NOTES_v0.2.0.md) and
 [acceptance checklist](../../integrations/autocad/README.md#in-host-acceptance-checklist).
+For standalone desktop packages, see the [0.3 alpha download matrix](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md).

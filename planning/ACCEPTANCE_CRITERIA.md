@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 11:26 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -68,7 +68,17 @@
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
 ### Phase 6 — Desktop app
-- [ ] A generated form for every calculation; works with networking disabled; no remote content.
+
+- [x] Registry-generated forms cover all seven calculations. SQLite history reopens saved work and retains drawing CSV schedules.
+- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784)
+  uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums.
+- [ ] On clean Windows, macOS, and Linux installs, run the seven forms offline, review a DXF, save and reopen its CSV,
+  and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
+- [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
+- [ ] Complete the live VS Code walkthrough and signed Xcode extension check for the editor integrations shipped with the alpha.
+- [ ] Sign and notarize the public macOS release package.
+
+[Desktop alpha downloads and architecture coverage](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
 
 ## 2. Release 0.1 — definition of done
 
