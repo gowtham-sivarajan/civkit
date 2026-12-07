@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -51,7 +51,7 @@
 
 ### Phase 5 — AutoCAD / Civil 3D → **Release 0.2**
 
-**Implementation complete. Awaiting final in-host reviews.**
+**Release 0.2.0 published 2026-12-07. Autodesk in-host verification is deferred to a later CAD release.**
 
 - [x] Rust FFI parity and managed smoke tests passed for F1–F5 against the x64 Windows 0.2.0 build on 2026-12-03.
   The managed test was compiled with Visual Studio's C# compiler and executed on .NET 10.
@@ -64,15 +64,21 @@
 - [x] Fresh `cargo-audit` and `cargo-deny` checks passed on 2026-12-03 for the Rust workspace and Python bindings.
   [CI audit job](https://github.com/gowtham-sivarajan/civkit/actions/runs/46951354325/job/144038156254) and
   [Python audit job](https://github.com/gowtham-sivarajan/civkit/actions/runs/46951354231/job/144038093151).
+- [x] Published [CivKit 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0) with the
+  Windows x64 packages, SHA-256 checksums, and an explicit unverified-host notice.
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
-### Phase 6 — Desktop app
+The two unchecked host items above are intentionally deferred and are not represented as passed in this release.
 
-- [x] Registry-generated forms cover all seven calculations. SQLite history reopens saved work and retains drawing CSV schedules.
-- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784)
+### Phase 6 — Desktop app → **0.3.0-alpha.1 released**
+
+- [x] Registry-generated forms cover all eleven calculations. SQLite history reopens saved work and retains drawing CSV schedules.
+- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364)
   uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums.
-- [ ] On clean Windows, macOS, and Linux installs, run the seven forms offline, review a DXF, save and reopen its CSV,
+- [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)
+  with permanent Windows, macOS, and Linux installer downloads.
+- [ ] On clean Windows, macOS, and Linux installs, run the eleven forms offline, review a DXF, save and reopen its CSV,
   and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
 - [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
 - [x] Complete the live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.

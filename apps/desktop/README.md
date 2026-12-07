@@ -1,8 +1,8 @@
 # CivKit desktop
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 18:02 IST.
+> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
-**Status: In progress (v0.3 alpha).**
+**Status: 0.3.0-alpha.1 released.**
 
 The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines.
 The checked-in source currently identifies itself as `0.3.0-alpha.1`.
@@ -28,11 +28,11 @@ After the dependencies are available locally, use `CARGO_NET_OFFLINE=true` (or
 `$env:CARGO_NET_OFFLINE = 'true'` in PowerShell) for the native build. The production UI and fonts use
 local assets and system fallbacks. `npm run tauri -- dev` starts the development app.
 
-## Installer candidates
+## Released installers
 
-The [Desktop installers workflow](../../.github/workflows/desktop-installers.yml) builds candidate packages
-and uploads their SHA-256 checksums with the artifacts.
-[Download the 0.3.0-alpha.1 installers](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
+The [0.3.0-alpha.1 release](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md) provides permanent installer downloads
+and their package checksums. The [Desktop installers workflow](../../.github/workflows/desktop-installers.yml)
+continues to build and verify packages.
 
 | Platform | Package |
 |---|---|
@@ -52,8 +52,8 @@ the final `-- --locked`. Linux AppImage builds also need `patchelf`.
 Test packages should be installed on a clean system and checked offline. Run a worksheet, import a DXF,
 save its CSV with the native picker, and restart CivKit to reopen both history entries. Public macOS
 distribution also requires Developer ID signing and notarization.
-The [first installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784) passed four desktop
-tests on each platform. The clean-machine install checks remain open.
+The current installer run passed four desktop tests on each platform. Clean-machine install, end-to-end offline,
+and accessibility acceptance remain open before a stable release.
 
 ## Python editors
 

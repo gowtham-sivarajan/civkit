@@ -1,6 +1,6 @@
 # Offline Policy
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:28 IST · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:28 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
 > **Status:** Draft. Turns the proposal's local-first principles into rules that can be checked.
 
@@ -10,9 +10,10 @@ This policy covers CivKit **at run time**: the engine, Python package, MCP serve
 MATLAB wrapper and desktop app. **Build time** is different: downloading dependencies from crates.io, PyPI,
 npm and NuGet while developing is allowed.
 
-The desktop CI workflow also downloads installer build tools. GitHub sign-in applies to downloading the alpha
-artifacts. The Windows setup bundles the WebView2 installer for offline installation. Clean-machine offline
-acceptance for 0.3 is pending. [Desktop alpha notes](RELEASE_NOTES_v0.3.0-alpha.1.md)
+The desktop CI workflow also downloads installer build tools. Public release downloads are available through GitHub.
+The Windows setup bundles the WebView2 installer for offline installation. Clean-machine, end-to-end offline
+acceptance for the 0.3 alpha remains pending before a stable release.
+[Desktop alpha notes](RELEASE_NOTES_v0.3.0-alpha.1.md)
 
 ## 2. Rules
 

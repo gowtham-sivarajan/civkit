@@ -1,6 +1,6 @@
 # Security
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
 
 ## 1. Reporting a vulnerability
 
@@ -9,11 +9,14 @@ Report vulnerabilities through GitHub's **private vulnerability reporting** on t
 
 ## 2. Supported versions
 
-[CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) is the supported release.
-Before 1.0, only the latest release receives security fixes.
+[CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0),
+[0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0), and
+[0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1) are published.
+Before 1.0, only the latest release receives security fixes. Release downloads include SHA-256 checksums.
 
-The 0.2 CAD candidates and [0.3 desktop installer candidates](RELEASE_NOTES_v0.3.0-alpha.1.md) are test builds.
-Their downloads include SHA-256 checksums. macOS release signing and notarization are pending.
+The 0.2.0 Autodesk plugins are explicitly unverified in AutoCAD and Civil 3D; host verification is deferred to a later
+CAD release. The 0.3 desktop version is an alpha. macOS Developer ID signing and notarization remain pending before
+stable distribution.
 
 ## 3. Threat model
 

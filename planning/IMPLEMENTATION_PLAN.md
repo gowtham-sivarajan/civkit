@@ -142,19 +142,19 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 
 ## Phase 5 — AutoCAD / Civil 3D → 0.2
 
-**Implementation and candidate packaging complete.** The final AutoCAD 2027 and Civil 3D 2027
-in-host reviews are pending.
+**Release 0.2.0 published.** AutoCAD 2027 and Civil 3D 2027 in-host verification is explicitly deferred to a later CAD
+release. The release notes and integration guide keep the host checks marked unverified.
 
 1. `civkit-ffi` C ABI.
 2. AutoCAD 2027 plugin (.NET 10): entity → neutral model translation, read-only commands, results display.
 3. Civil 3D project referencing the AutoCAD shared project.
-4. Manual in-host test checklist.
+4. Manual in-host test checklist — deferred to a later CAD release; all host acceptance items remain open.
 
 ## Phase 6 — Desktop app
 
-**Alpha implemented.** Tauri 2 hosts registry-generated calculation forms, SQLite history, and the DXF plan and report
-workspace. The [initial installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47312049784) built
-the Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage from the desktop branch.
+**0.3.0-alpha.1 released.** Tauri 2 hosts registry-generated calculation forms, SQLite history, and the DXF plan and report
+workspace. The [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the Windows
+x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage.
 
 The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) tracks clean installs, offline and content
 security policy checks, accessibility, editor host verification, and macOS signing.

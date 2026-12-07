@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -14,8 +14,8 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 | **2** | Units, geometry, calculations, validation *(done — tag `phase-2-done`)* | civkit-units, civkit-geometry, the 0.1 calculation set with reference tests | — |
 | **3** | Python bindings + local MCP server *(done — tag `phase-3-done`)* | `bindings/python`, `integrations/mcp`, cross-interface parity tests | — |
 | **4** | Drawing model + DXF analysis *(released 2026-12-02)* | `civkit-drawing`: quantities, unit checks, schedules from DXF | [**0.1.0**](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) |
-| **5** | AutoCAD / Civil 3D integration *(implementation complete, awaiting final in-host reviews)* | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | **0.2** · [Review candidates](release-candidates/v0.2.0-unverified/) |
-| **6** | Standalone desktop app *(alpha installers built)* | Tauri 2 app with registry-generated forms, SQLite history, and DXF review | [0.3 desktop alpha](docs/RELEASE_NOTES_v0.3.0-alpha.1.md) |
+| **5** | AutoCAD / Civil 3D integration *(0.2.0 released; host verification deferred)* | `civkit-ffi`, AutoCAD 2027 plugin (read-only), Civil 3D extension | [**0.2.0**](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0) |
+| **6** | Standalone desktop app *(0.3 alpha released)* | Tauri 2 app with registry-generated forms, SQLite history, and DXF review | [**0.3.0-alpha.1**](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1) |
 | **7** | Expansion and community | Design codes, [MATLAB wrapper](integrations/matlab/README.md), more domains, external contributors | 0.4+ |
 
 ## Path to 0.1
@@ -44,19 +44,19 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 
 1. **Done.** Built the native C ABI and both Windows x64 plugins. The Rust fixture parity tests and Windows managed
    interop smoke test passed.
-2. **Done.** Staged the [review candidate ZIPs and SHA-256 checksums](release-candidates/v0.2.0-unverified/). See the
-   [CAD integration guide](integrations/autocad/README.md) and [draft release notes](docs/RELEASE_NOTES_v0.2.0.md).
-3. **Awaiting final review.** Complete the [in-host checklist](integrations/autocad/README.md#in-host-acceptance-checklist) in AutoCAD 2027
-   and Civil 3D 2027 before tagging and publishing the release.
+2. **Done.** Published the two Windows x64 ZIPs with their SHA-256 checksums in [release 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0).
+3. **Deferred to a later CAD release.** AutoCAD 2027 and Civil 3D 2027 in-host verification remains unperformed.
+   The [manual checklist](integrations/autocad/README.md#in-host-acceptance-checklist) stays open; the published packages
+   are clearly marked unverified.
 
 ## Path to 0.3
 
-1. **Alpha implemented.** The desktop branch has registry-generated forms, SQLite history, DXF review, CSV export,
+1. **Implemented.** The desktop app has registry-generated forms, SQLite history, DXF review, CSV export,
    and local integration setup.
-2. **Installer candidates built.** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
+2. **Released as 0.3.0-alpha.1.** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
    [Installer downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-3. **Release checks pending.** Verify clean installs and the offline workflow, finish accessibility and in-host
-   integration checks, then sign and notarize the macOS release package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
+3. **Stable-release checks remain open.** Verify clean installs and the offline workflow, finish accessibility and
+   editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
 
 ## Changes from the original proposal
 

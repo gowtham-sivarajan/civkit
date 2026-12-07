@@ -1,13 +1,16 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
 AutoCAD 2027 and Civil 3D 2027.
 
-The 0.2 implementation and candidate packaging are complete. Final in-host acceptance checks are pending.
-[Windows x64 review candidates](../../release-candidates/v0.2.0-unverified/README.md)
+CivKit 0.2.0 is released. The Windows x64 plugin ZIPs are explicitly unverified in Autodesk hosts: AutoCAD 2027 and
+Civil 3D 2027 in-host verification is deferred to a later CAD release. The packages passed Rust FFI parity, managed
+interop smoke, build, and package-integrity checks only. See the
+[release notes and downloads](../../docs/RELEASE_NOTES_v0.2.0.md) and the
+[still-open host checklist](#in-host-acceptance-checklist).
 
 ## Load a Windows release build
 
@@ -67,7 +70,10 @@ The Rust tests compare the FFI's reports and schedules with the engine's exact o
 smoke test calls the same C# interop code used by both plugins and checks the ABI handshake, disclaimer, error response,
 and selected JSON and CSV results on those fixtures.
 
-## In-host acceptance checklist
+## In-host acceptance checklist — deferred to a later CAD release
+
+None of the AutoCAD or Civil 3D host checks below have been performed. Keep each item unchecked until a later CAD
+release completes and records the host verification.
 
 Record the host version, plugin commit, date, fixture, pass/fail and any DXF serialization differences.
 

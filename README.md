@@ -2,11 +2,11 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 21:57 IST.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 >
-> **Status:** Phase 3 (Python and MCP) is complete: tag `phase-3-done` on `a94bf3f`, with CI and the Python workflow
-> green. The engine has seven registered calculations in five families, each tested against published reference
-> cases. They can be used from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
+> **Status:** Release 0.1 shipped the original seven calculations. CivKit now has eleven registered calculations,
+> each tested against published reference cases. They can be used from Rust, from the `civkit` Python package and from
+> the `civkit-mcp` server for AI
 > assistants, with identical results. The Windows release MCP executable also passed a local stdio smoke check on
 > 2026-12-04; Codex client setup is per-machine. [MCP setup and verification](integrations/mcp/README.md).
 > [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
@@ -27,12 +27,13 @@
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).
 >
-> **0.2 status:** CAD implementation and candidate packaging are complete. Final in-host reviews in AutoCAD 2027
-> and Civil 3D 2027 are pending. [Release notes](docs/RELEASE_NOTES_v0.2.0.md).
+> **0.2.0 released:** Windows x64 AutoCAD 2027 and Civil 3D 2027 plugin packages are published. Their Autodesk
+> in-host verification is explicitly deferred to a later CAD release; these packages have only passed the documented
+> native and managed smoke checks. [Release notes and downloads](docs/RELEASE_NOTES_v0.2.0.md).
 >
-> **0.3 desktop alpha:** Installer candidates are available for Windows x64, macOS Intel and Apple Silicon,
-> and Linux x64. The Windows VS Code walkthrough passed. The signed Xcode test and macOS package signing and
-> notarization remain open. [Downloads, architecture coverage and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
+> **0.3.0-alpha.1 released:** Desktop installers are available for Windows x64, macOS Intel and Apple Silicon,
+> and Linux x64. Clean-machine and offline acceptance, full accessibility checks, the signed Xcode test, and macOS
+> package signing and notarization remain open for a later stable release. [Downloads and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 >
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 
@@ -116,7 +117,7 @@ CivKit/
 ├── tests/           reference cases (tests/reference/), Rust/Python/MCP parity (tests/parity/),
 │                    DXF fixtures (tests/fixtures/dxf/)
 ├── tools/           repository scripts: dependency rule, calculation-page generator
-└── apps/            desktop/ (on the desktop development branch)
+└── apps/            desktop/ (released as 0.3.0-alpha.1)
 ```
 
 Details and the dependency rule: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -143,7 +143,7 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 | Calculation | Cases | Result |
 |---|---|---|
 | Earthwork volume — average end area | C1, C2 | ✅ In 0.1 |
-| Earthwork volume — prismoidal (general Aₘ) | C2 (pyramid special case only) | ❎ Deferred to a later release (maintainer, 2026-11-25) — no open general example after two searches. The zero-end pyramid (V = AL/3) stays in 0.1 with the average-end-area module. |
+| Earthwork volume — prismoidal (general Aₘ) | C2 (pyramid special case only); later USDA lagoon worked example | Deferred from 0.1; implemented in 0.3.0-alpha.1. The zero-end pyramid (V = AL/3) remains in 0.1 with the average-end-area module. |
 | Manning's equation | C5 (two examples) | ✅ In 0.1 |
 | Simply supported beam | C6–C8, C10 | ✅ Reactions, deflection, end slope, maximum absolute shear and maximum positive bending moment |
 | Levelling reduction | C4, C9 | ✅ In 0.1 |

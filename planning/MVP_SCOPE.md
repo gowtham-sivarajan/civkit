@@ -1,6 +1,6 @@
 # MVP Scope — CivKit 0.1
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited 2026-11-25 15:31 IST
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
 > **Status:** Accepted (D-3, D-7). Calculation set fixed 2026-11-25 after task 0.8: five calculations in, two deferred.
 
@@ -27,9 +27,9 @@ in 0.1 instead. The plugin then reuses that analysis (ADR 0002).
 | Domain | Calculation | Open sources | Status |
 |---|---|---|---|
 | Quantities | Earthwork volume — average end area (incl. zero-end pyramid) | C1, C2 | ✅ In 0.1 |
-| Quantities | Earthwork volume — prismoidal (general mid-area) | C2 covers only the pyramid case | ❎ Deferred (later release) |
-| Fluids | Manning's equation for uniform open-channel flow | C5 | ✅ In 0.1 |
-| Structural | Simply supported beam: reactions, max shear/moment, deflection (UDL and point loads) | C6, C7, C8 | ✅ In 0.1 |
+| Quantities | Earthwork volume — prismoidal (general mid-area) | C2 covers only the pyramid case | Outside 0.1; implemented in 0.3.0-alpha.1 from a separate worked example |
+| Fluids | Manning's equation for uniform open-channel flow | C5 | Known-depth calculation in 0.1; normal-depth inverse added in 0.3.0-alpha.1 |
+| Structural | Simply supported beam: reactions, max shear/moment, deflection (UDL and point loads) | C6, C7, C8 | Base outputs in 0.1; maximum shear and moment added in 0.3.0-alpha.1 |
 | Surveying | Levelling reduction (height of instrument; rise & fall), closure and adjustment | C4, C9 | ✅ In 0.1 |
 | Surveying | Traverse closure and compass-rule (Bowditch) adjustment | C3 | ✅ In 0.1 |
 | Geotechnical | Soil phase relationships | — | ❎ Deferred (later release) — no openly licensed worked example |
@@ -50,15 +50,15 @@ Case IDs (C1 …) refer to [REFERENCE_CASES.md](REFERENCE_CASES.md); sources to 
 ## 4. Out of scope for 0.1
 
 AutoCAD / Civil 3D plugin (0.2) · MATLAB · desktop app · SQLite · design-code checks · any drawing writes ·
-temperature units · network features of any kind · general prismoidal formula and soil phase relationships
-(deferred until an openly licensed worked example exists — D-18).
+temperature units · network features of any kind. General prismoidal earthwork was deferred from 0.1 and added in
+0.3.0-alpha.1 after an openly licensed worked example was found. Soil phase relationships remain deferred (D-18).
 
-## 5. Later releases (indicative)
+## 5. Release scope and status
 
-| Release | Adds |
-|---|---|
-| 0.2 | `civkit-ffi`; AutoCAD 2027 plugin (read-only), reusing drawing analysis; Civil 3D extension |
-| 0.3 | Tauri desktop app; SQLite history |
-| 0.4+ | First design-code module (D-8); MATLAB wrapper; more domains |
+| Release | Adds | Status |
+|---|---|---|
+| 0.2.0 | `civkit-ffi`; AutoCAD 2027 plugin (read-only), reusing drawing analysis; Civil 3D extension | Released. Autodesk in-host verification deferred to a later CAD release; see [release notes](../docs/RELEASE_NOTES_v0.2.0.md). |
+| 0.3.0-alpha.1 | Tauri desktop app; SQLite history; eleven registered calculations | Alpha released. Stable-release checks remain open; see [release notes](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md). |
+| 0.4+ | First design-code module (D-8); more domains and integrations |
 
 Definition of done for 0.1: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).

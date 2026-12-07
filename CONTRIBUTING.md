@@ -1,11 +1,12 @@
 # Contributing to CivKit
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 16:53 IST.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
-> **Status:** Phases 1–4 are complete (core, units, geometry, calculations, Python, MCP and DXF).
-> [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0) is available on GitHub.
-> The 0.2 CAD candidates await final in-host reviews. The [0.3 desktop alpha](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-> has installer candidates on the desktop development branch.
+> **Status:** [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0),
+> [0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0), and
+> [0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1) are published.
+> AutoCAD and Civil 3D in-host verification is deferred to a later CAD release; the desktop alpha's remaining
+> stable-release checks are listed in its [release notes](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 > Code contributions are not open yet; feedback on the planning documents is
 > welcome through GitHub issues. CivKit is licensed under [Apache-2.0](LICENSE); by contributing you agree that
 > your contribution is licensed under the same terms (Apache-2.0, section 5).
