@@ -344,6 +344,7 @@ dependencies = [
  "civkit-core",
  "civkit-drawing",
  "civkit-geometry",
+ "dunce",
  "serde",
  "serde_json",
  "tauri",

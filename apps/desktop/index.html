@@ -27,6 +27,7 @@
           <button class="section-link" id="nav-apps">Apps</button>
         </nav>
         <div class="topbar-right">
+          <button class="button button-secondary button-small" id="exit-workspace" type="button" hidden>Exit workspace</button>
           <div class="engine-state" role="status" aria-live="polite">
             <span id="status-text">Ready · offline</span>
           </div>
@@ -51,12 +52,11 @@
         <section class="screen home-screen" id="home-screen">
           <div class="launch-panel">
             <div>
-              <p class="eyebrow">WORKSPACE</p>
+              <p class="eyebrow" id="home-scope">LOCAL WORK</p>
               <h1 id="home-title" tabindex="-1">Open local work</h1>
-              <p class="lede">Open a DXF drawing or start a calculation worksheet.</p>
+              <p class="lede" id="workspace-path" hidden></p>
             </div>
             <div class="home-actions">
-              <button class="button button-primary" id="open-dxf"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 5 H8 L11 8 H21 V18 Q21 20 19 20 H4 Q2 20 2 18 Z"/></svg>Open file</button>
               <button class="button button-secondary" id="new-worksheet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M11 4 V18 M4 11 H18"/></svg>New worksheet</button>
             </div>
           </div>
@@ -65,15 +65,22 @@
               <div class="panel-heading"><h2 id="recent-work">Recent work</h2></div>
               <p id="history-status" class="file-path" role="status"></p>
               <div id="history-list"></div>
-              <button id="history-more" type="button" class="text-button history-more" hidden>Show older work</button>
+              <button id="history-more" type="button" class="button button-secondary button-small history-more" aria-haspopup="dialog" hidden>See more</button>
+              <div id="home-samples">
               <h3 class="eyebrow sample-heading">Sample files</h3>
               <button class="work-row" id="open-site"><span class="host-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 5 H8 L11 8 H21 V18 Q21 20 19 20 H4 Q2 20 2 18 Z"/></svg></span><span><strong>Site plan</strong><small>f1_site_plan_m.dxf</small></span><span class="row-kind">DXF</span><span aria-hidden="true">›</span></button>
               <button class="work-row" id="recent-earthwork"><span class="host-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M5 2 H15 L20 7 V21 H5 Z M15 2 V8 H20 M8 12 H17 M8 16 H15"/></svg></span><span><strong>Earthwork volume</strong><small>Average end area · C1</small></span><span class="row-kind">Worksheet</span><span aria-hidden="true">›</span></button>
               <button class="work-row" id="open-sample"><span class="host-badge review-badge" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21 V3 M4 4 Q8 1 12 4 Q15 7 20 4 V13 Q16 16 12 13 Q8 10 4 13"/></svg></span><span><strong>Drawing-unit review</strong><small>f3_units_mismatch.dxf</small></span><span class="row-kind">DXF</span><span aria-hidden="true">›</span></button>
+              </div>
             </section>
             <section class="panel home-card" aria-labelledby="pinned-apps">
               <div class="panel-heading"><h2 id="pinned-apps">Apps</h2><button class="text-button" id="manage-apps">Manage apps</button></div>
               <div id="home-pins"></div>
+              <div class="home-actions home-file-actions">
+                <button class="button button-primary" id="open-dxf" type="button">Open new file</button>
+                <button class="button button-secondary" id="choose-workspace" type="button">Create or open workspace</button>
+              </div>
+              <p class="error-banner" id="workspace-action-error" role="alert" tabindex="-1" hidden></p>
             </section>
           </div>
         </section>
@@ -238,6 +245,31 @@
       </main>
     </div>
     <div class="app-notice" id="app-notice" role="status"></div>
+    <dialog class="settings-dialog work-pane" id="recent-dialog" aria-labelledby="recent-title">
+      <div class="panel-heading">
+        <h2 id="recent-title">Recent work</h2>
+        <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
+      </div>
+      <div class="pane-scroll">
+        <p class="work-pane-status" id="recent-status" role="status"></p>
+        <div id="recent-list"></div>
+        <button id="recent-more" type="button" class="button button-secondary button-small history-more" hidden>Show older work</button>
+      </div>
+    </dialog>
+    <dialog class="settings-dialog work-pane" id="workspace-files" aria-labelledby="workspace-files-title">
+      <div class="panel-heading">
+        <h2 id="workspace-files-title">Workspace files</h2>
+        <form method="dialog"><button class="button button-secondary button-small">Close</button></form>
+      </div>
+      <div class="workspace-folder-heading">
+        <button id="workspace-files-up" type="button" class="button button-secondary button-small" hidden>Up one folder</button>
+        <p id="workspace-files-path" tabindex="-1"></p>
+      </div>
+      <div class="pane-scroll">
+        <p class="work-pane-status" id="workspace-files-status" role="status"></p>
+        <div id="workspace-files-list"></div>
+      </div>
+    </dialog>
     <dialog class="settings-dialog" id="export-dialog" aria-labelledby="export-title">
       <div class="panel-heading">
         <h2 id="export-title">Export CSV schedule</h2>

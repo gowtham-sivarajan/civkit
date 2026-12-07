@@ -22,6 +22,7 @@ pub(crate) struct OrbStatus {
     phase: OrbPhase,
     message: String,
     motion: bool,
+    workspace_active: bool,
     value: Option<CalculationValue>,
 }
 
@@ -47,6 +48,7 @@ impl Default for DesktopOrb {
             phase: OrbPhase::Idle,
             message: "Ready offline".into(),
             motion: false,
+            workspace_active: false,
             value: None,
         }))
     }

@@ -91,6 +91,7 @@ html:has(.orb-page),
   scale: 1.02;
 }
 .desktop-orb-mark:is([data-state="waiting"], [data-state="error"]) { filter: none; }
+.desktop-orb-mark[data-workspace] { --orb-fallback-duration: 5s; scale: 1.08; }
 
 [data-motion="on"] .desktop-orb-mark { transition: scale .55s ease; }
 [data-motion="on"] .desktop-orb-mark img { transition: filter .55s ease; }

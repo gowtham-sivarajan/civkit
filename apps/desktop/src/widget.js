@@ -50,7 +50,7 @@ function renderValue(value) {
 
 function render(update = current) {
   current = update;
-  const { phase, message, motion, value } = current;
+  const { phase, message, motion, workspace_active, value } = current;
   const animate = motion && !reducedMotion.matches;
   document.documentElement.dataset.motion = animate ? "on" : "off";
   dock.dataset.phase = phase;
@@ -58,7 +58,7 @@ function render(update = current) {
   task.textContent = phase === "idle" ? "" : message;
   task.title = task.textContent;
   status.textContent = phase === "idle" ? "CivKit is idle." : message;
-  drawOrb(phase, animate);
+  drawOrb(phase, animate, workspace_active);
   renderValue(value);
 }
 

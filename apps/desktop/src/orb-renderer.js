@@ -5,7 +5,13 @@ export function orbRenderer(mark, { followActivity = false } = {}) {
   let loaded = false;
   let motion = false;
   let failed = false;
-  const preset = () => followActivity && mark.dataset.state !== "working" ? mark.dataset.state : "thinking";
+  const preset = () => {
+    const phase = mark.dataset.state;
+    if (mark.hasAttribute("data-workspace")) {
+      return phase === "waiting" || phase === "error" ? `thinking-${phase}` : "thinking";
+    }
+    return followActivity && phase !== "working" ? phase : "thinking";
+  };
 
   function sendPreset() {
     if (!loaded) return;
@@ -49,8 +55,9 @@ export function orbRenderer(mark, { followActivity = false } = {}) {
   });
   document.addEventListener("visibilitychange", render);
 
-  return (phase, motionEnabled) => {
+  return (phase, motionEnabled, workspaceActive = false) => {
     mark.dataset.state = phase;
+    mark.toggleAttribute("data-workspace", workspaceActive);
     motion = motionEnabled;
     render();
   };

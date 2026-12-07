@@ -19,11 +19,22 @@ export function loadCalculations() {
   return catalogue;
 }
 
+export function clearWorksheets() {
+  for (const id of Object.keys(calcState)) delete calcState[id];
+  delete main.dataset.calculation;
+  main.replaceChildren();
+  worksheetRequest++;
+}
+
+let worksheetRequest = 0;
+
 export async function openWorksheet(id = EARTHWORK, { reset = false, beginWork, holdValue, saved = null } = {}) {
+  const request = ++worksheetRequest;
   reportActivity = beginWork ?? reportActivity;
   reportValue = holdValue ?? reportValue;
   try {
     CAT = await loadCalculations();
+    if (request !== worksheetRequest) return;
     byId = Object.fromEntries(CAT.map(descriptor => [descriptor.id, descriptor]));
     if (reset) {
       delete calcState[id];
@@ -48,7 +59,7 @@ export async function openWorksheet(id = EARTHWORK, { reset = false, beginWork, 
     renderCalc(byId[id] ? id : EARTHWORK);
     if (!main.hidden) main.querySelector("h1")?.focus();
   } catch (error) {
-    main.textContent = `Could not load calculations. ${String(error)}`;
+    if (request === worksheetRequest) main.textContent = `Could not load calculations. ${String(error)}`;
   }
 }
 

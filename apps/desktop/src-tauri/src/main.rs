@@ -8,7 +8,9 @@ mod host_tools;
 mod open_source;
 mod plan;
 mod sqlite;
+mod workspace;
 
+use std::path::Path;
 use std::sync::Arc;
 
 use civkit_core::{Descriptor, Registry};
@@ -18,6 +20,18 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{Emitter, Manager, State, Window};
 use tauri_plugin_dialog::DialogExt;
+use workspace::{Workspace, Workspaces};
+
+fn with_history<T>(
+    workspace: Option<&Workspace>,
+    local_history: &History,
+    action: impl FnOnce(&History) -> Result<T, String>,
+) -> Result<T, String> {
+    match workspace {
+        Some(workspace) => action(&workspace.history()?),
+        None => action(local_history),
+    }
+}
 
 #[derive(Serialize)]
 struct CalculationRun {
@@ -43,23 +57,29 @@ async fn calculate(
     save_to_history: Option<bool>,
     registry: State<'_, Arc<Registry>>,
     history: State<'_, Arc<History>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<CalculationRun, String> {
     let registry = Arc::clone(registry.inner());
     let history = Arc::clone(history.inner());
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
         let response = registry.call_json(&request);
         let history_warning = if save_to_history.unwrap_or(false) {
-            record_calculation(&history, &registry, &request, &response).err()
+            with_history(active.as_ref(), &history, |history| {
+                record_calculation(history, &registry, &request, &response)
+            })
+            .err()
         } else {
             None
         };
-        CalculationRun {
+        Ok(CalculationRun {
             response,
             history_warning,
-        }
+        })
     })
     .await
-    .map_err(|error| format!("The calculation task failed: {error}"))
+    .map_err(|error| format!("The calculation task failed: {error}"))?
 }
 
 fn record_calculation(
@@ -90,10 +110,16 @@ fn record_calculation(
 async fn analyze_sample(
     site_plan: Option<bool>,
     state: State<'_, Arc<DrawingSession>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<DrawingReport, String> {
     let session = Arc::clone(state.inner());
-    let revision = session.begin_analysis()?;
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
+        if active.is_some() {
+            return Err("Choose a drawing inside the workspace.".into());
+        }
+        let revision = session.begin_analysis()?;
         session.analyze_sample(revision, site_plan.unwrap_or(false))
     })
     .await
@@ -105,23 +131,38 @@ async fn analyze_dxf(
     path: String,
     state: State<'_, Arc<DrawingSession>>,
     history: State<'_, Arc<History>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<DrawingReport, String> {
     let session = Arc::clone(state.inner());
     let history = Arc::clone(history.inner());
-    let revision = session.begin_analysis()?;
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
+        let path = match active.as_ref() {
+            Some(workspace) => workspace
+                .file(Path::new(&path), "dxf")?
+                .into_os_string()
+                .into_string()
+                .map_err(|_| "This drawing path cannot be read as text.")?,
+            None => path,
+        };
+        let revision = session.begin_analysis()?;
         let mut report = session.analyze_file(revision, path)?;
         report.history_warning = session
             .schedule_csv(&report.id)
             .and_then(|csv| {
-                history.record(
-                    &report.source_name,
-                    &report.source_path,
-                    SavedWork::Drawing {
-                        report: report.clone(),
-                        csv,
-                    },
-                )
+                let mut saved = report.clone();
+                if let Some(workspace) = active.as_ref() {
+                    saved.source_path = workspace.stored_path(Path::new(&saved.source_path))?;
+                }
+                with_history(active.as_ref(), &history, |history| {
+                    let detail = saved.source_path.clone();
+                    history.record(
+                        &report.source_name,
+                        &detail,
+                        SavedWork::Drawing { report: saved, csv },
+                    )
+                })
             })
             .err();
         Ok(report)
@@ -135,10 +176,15 @@ async fn list_history(
     before: Option<String>,
     drawings_only: Option<bool>,
     history: State<'_, Arc<History>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<HistoryPage, String> {
     let history = Arc::clone(history.inner());
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
-        history.list(before.as_deref(), drawings_only.unwrap_or(false))
+        let active = workspaces.current()?;
+        with_history(active.as_ref(), &history, |history| {
+            history.list(before.as_deref(), drawings_only.unwrap_or(false))
+        })
     })
     .await
     .map_err(|error| format!("Could not list recent work: {error}"))?
@@ -149,16 +195,30 @@ async fn open_history(
     entry_id: String,
     history: State<'_, Arc<History>>,
     drawing: State<'_, Arc<DrawingSession>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<OpenHistory, String> {
     let history = Arc::clone(history.inner());
     let drawing = Arc::clone(drawing.inner());
-    tauri::async_runtime::spawn_blocking(move || match history.get(&entry_id)? {
-        SavedWork::Calculation { request, response } => {
-            Ok(OpenHistory::Calculation { request, response })
+    let workspaces = Arc::clone(workspaces.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
+        match with_history(active.as_ref(), &history, |history| history.get(&entry_id))? {
+            SavedWork::Calculation { request, response } => {
+                Ok(OpenHistory::Calculation { request, response })
+            }
+            SavedWork::Drawing { mut report, csv } => {
+                if let Some(workspace) = active.as_ref() {
+                    report.source_path = workspace
+                        .source_path(Path::new(&report.source_path))?
+                        .into_os_string()
+                        .into_string()
+                        .map_err(|_| "This drawing path cannot be read as text.")?;
+                }
+                Ok(OpenHistory::Drawing {
+                    report: drawing.restore(report, csv)?,
+                })
+            }
         }
-        SavedWork::Drawing { report, csv } => Ok(OpenHistory::Drawing {
-            report: drawing.restore(report, csv)?,
-        }),
     })
     .await
     .map_err(|error| format!("Could not reopen saved work: {error}"))?
@@ -168,10 +228,17 @@ async fn open_history(
 async fn open_drawing_source(
     report_id: String,
     state: State<'_, Arc<DrawingSession>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<(), String> {
     let session = Arc::clone(state.inner());
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
         let path = session.source_path(&report_id)?;
+        let path = match active.as_ref() {
+            Some(workspace) => workspace.file(&path, "dxf")?,
+            None => path,
+        };
         open_source::open_dxf(&path)
     })
     .await
@@ -183,14 +250,36 @@ async fn open_exported_csv(
     report_id: String,
     reveal: bool,
     state: State<'_, Arc<DrawingSession>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<(), String> {
     let session = Arc::clone(state.inner());
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
         let path = session.last_export(&report_id)?;
+        let path = match active.as_ref() {
+            Some(workspace) => workspace.file(&path, "csv")?,
+            None => path,
+        };
         open_source::open_csv(&path, reveal)
     })
     .await
     .map_err(|error| format!("Could not open the CSV export: {error}"))?
+}
+
+#[tauri::command]
+async fn open_csv_file(path: String, workspaces: State<'_, Arc<Workspaces>>) -> Result<(), String> {
+    let workspaces = Arc::clone(workspaces.inner());
+    tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
+        let path = match active.as_ref() {
+            Some(workspace) => workspace.file(Path::new(&path), "csv")?,
+            None => Path::new(&path).to_path_buf(),
+        };
+        open_source::open_csv(&path, false)
+    })
+    .await
+    .map_err(|error| format!("Could not open the CSV file: {error}"))?
 }
 
 #[tauri::command]
@@ -202,9 +291,21 @@ async fn export_csv(
     destination: Option<String>,
     progress_id: Option<String>,
     state: State<'_, Arc<DrawingSession>>,
+    workspaces: State<'_, Arc<Workspaces>>,
 ) -> Result<Option<String>, String> {
     let session = Arc::clone(state.inner());
+    let workspaces = Arc::clone(workspaces.inner());
     tauri::async_runtime::spawn_blocking(move || {
+        let active = workspaces.current()?;
+        if let Some(workspace) = active.as_ref() {
+            if destination.is_some() || choose_location {
+                return Err("Save the CSV in the workspace exports folder.".into());
+            }
+            let path =
+                session.export_to_folder(&workspace.exports()?, &suggested_name, &report_id)?;
+            session.remember_export(&report_id, &path)?;
+            return Ok(Some(path.to_string_lossy().into_owned()));
+        }
         if let Some(destination) = destination {
             let path = std::path::Path::new(&destination);
             session.export_at_path(path, &report_id)?;
@@ -272,6 +373,7 @@ fn main() {
         })
         .manage(Arc::new(Registry::with_builtins()))
         .manage(Arc::new(DrawingSession::default()))
+        .manage(Arc::new(Workspaces::default()))
         .manage(desktop_orb::DesktopOrb::default())
         .manage(host_tools::JupyterProcess::default())
         .on_window_event(|window, event| {
@@ -289,11 +391,16 @@ fn main() {
             analyze_dxf,
             export_csv,
             open_exported_csv,
+            open_csv_file,
             calculations,
             calculate,
             list_history,
             open_history,
             open_drawing_source,
+            workspace::choose_workspace,
+            workspace::exit_workspace,
+            workspace::workspace_status,
+            workspace::list_workspace_files,
             host_tools::host_paths,
             host_tools::check_jupyter,
             host_tools::launch_jupyter,

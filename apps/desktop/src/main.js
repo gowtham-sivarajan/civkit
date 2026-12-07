@@ -4,13 +4,14 @@ import { listen } from "@tauri-apps/api/event";
 import "./window-chrome";
 import { open } from "@tauri-apps/plugin-dialog";
 import "./style.css";
-import { EARTHWORK, loadCalculations, openWorksheet, worksheetTitle } from "./worksheet";
+import { EARTHWORK, clearWorksheets, loadCalculations, openWorksheet, worksheetTitle } from "./worksheet";
 import { integrationViews } from "./integrations";
 import { historyView } from "./history";
 import { planSvg } from "./site-plan";
 import { drawingLabel } from "./drawing-label";
 import { desktopOrb } from "./desktop-orb";
 import { orbRenderer } from "./orb-renderer";
+import { workspaceFiles } from "./workspace-files";
 
 const byId = (id) => document.getElementById(id);
 const homeScreen = byId("home-screen");
@@ -38,6 +39,7 @@ const renderHeaderOrb = orbRenderer(byId("status-orb"));
 const displayNumber = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 15 });
 
 let currentReport = null;
+let activeWorkspace = null;
 let operationInProgress = false;
 let selectedSiteLayer = null;
 const activeWork = new Map();
@@ -74,8 +76,12 @@ function detail(title, message, choices = []) {
 
 const publishOrbStatus = desktopOrb(byId("desktop-orb-toggle"), () => navigate("mcp"), detail);
 const integrations = integrationViews(navigate, detail, () => document.documentElement.dataset.motion === "on", beginWork);
-const recentWork = historyView(openSavedWork);
+const recentWork = historyView(openSavedWork, { previewSize: 3 });
+const recentPane = historyView(openSavedWork, { prefix: "recent" });
 const savedDrawings = historyView(openSavedWork, { prefix: "apps-drawings", drawingsOnly: true });
+const browseWorkspaceFiles = workspaceFiles(entry => entry.kind === "drawing"
+  ? runAnalysis("file", entry.path)
+  : openCsvFile(entry.path));
 const appsCalculations = byId("apps-calculations");
 const navigation = document.querySelector(".sections");
 const navigationPill = navigation.querySelector(".nav-selection");
@@ -124,14 +130,19 @@ function showPage(page, route = page) {
 function updateActivity() {
   const tasks = [...activeWork.values()];
   const current = tasks.findLast(task => task.phase === "working") || tasks.at(-1);
-  const phase = activityError ? "error" : current?.phase ?? (heldValue ? "working" : "idle");
-  const message = activityError || current?.label || (heldValue ? `Result ready · ${heldValue.value.title}` : "Ready · offline");
+  const workspaceActive = Boolean(activeWorkspace);
+  const phase = activityError ? "error" : current?.phase ?? (heldValue || workspaceActive ? "working" : "idle");
+  const ready = workspaceActive ? `Workspace · ${activeWorkspace.name}` : "Ready · offline";
+  const message = activityError || current?.label || (heldValue ? `Result ready · ${heldValue.value.title}` : ready);
   const motion = document.documentElement.dataset.motion === "on";
   const status = byId("status-text");
   status.textContent = message;
   status.title = message;
-  renderHeaderOrb(phase, motion);
-  publishOrbStatus({ phase, message, motion, value: heldValue?.value ?? null });
+  renderHeaderOrb(phase, motion, workspaceActive);
+  publishOrbStatus({ phase, message, motion, workspace_active: workspaceActive, value: heldValue?.value ?? null });
+  for (const id of ["choose-workspace", "exit-workspace"]) {
+    byId(id).disabled = operationInProgress || activeWork.size > 0;
+  }
 }
 
 function beginWork(label, phase = "working") {
@@ -203,14 +214,14 @@ function navigate(route, reset = false) {
     showPage("calc", route);
     openWorksheet(calculation || EARTHWORK, { reset, beginWork, holdValue });
   } else if (page === "drawing") {
-    if (!currentReport) return runAnalysis("site");
+    if (!currentReport) return activeWorkspace ? browseWorkspaceFiles(activeWorkspace.name, true) : runAnalysis("site");
     showPage("drawing");
     closeUnitReview(false);
     byId("drawing-name").focus();
   } else if (page === "site") {
-    return runAnalysis("site");
+    return activeWorkspace ? browseWorkspaceFiles(activeWorkspace.name, true) : runAnalysis("site");
   } else if (page === "units") {
-    return runAnalysis("unit-sample");
+    return activeWorkspace ? browseWorkspaceFiles(activeWorkspace.name, true) : runAnalysis("unit-sample");
   } else if (page === "motion") {
     motionToggle.checked = !motionToggle.checked;
     saveMotion();
@@ -250,6 +261,9 @@ function setBusy(isBusy) {
   ].forEach((id) => {
     byId(id).disabled = isBusy || (id === "export-csv" && !currentReport);
   });
+  for (const id of ["choose-workspace", "exit-workspace"]) {
+    byId(id).disabled = isBusy || activeWork.size > 0;
+  }
 }
 
 function showHome(event) {
@@ -270,13 +284,64 @@ function showWorkspace() {
   closeUnitReview(false);
 }
 
+function renderWorkspaceMode(workspace) {
+  activeWorkspace = workspace;
+  recentWork.clear();
+  recentPane.clear();
+  savedDrawings.clear();
+  clearWorksheets();
+  clearReport();
+  heldValue = undefined;
+  selectedSiteLayer = null;
+  exportMessage.hidden = true;
+  byId("apps-current-drawing").hidden = true;
+  for (const id of ["home-samples", "apps-site-plan", "apps-unit-review", "choose-workspace"]) {
+    byId(id).hidden = Boolean(workspace);
+  }
+  byId("exit-workspace").hidden = !workspace;
+  byId("home-scope").textContent = workspace ? "WORKSPACE" : "LOCAL WORK";
+  byId("home-title").textContent = workspace?.name ?? "Open local work";
+  const path = byId("workspace-path");
+  path.textContent = workspace?.path ?? "";
+  path.hidden = !workspace;
+}
+
+async function changeWorkspace(entering) {
+  if (operationInProgress || activeWork.size) return;
+  const notice = byId("workspace-action-error");
+  notice.hidden = true;
+  setBusy(true);
+  const { finish } = beginWork(entering ? "Choose a workspace folder" : "Exiting workspace", entering ? "waiting" : "working");
+  let failure;
+  let changed = false;
+  try {
+    const workspace = await invoke(entering ? "choose_workspace" : "exit_workspace");
+    if (entering && !workspace) return;
+    renderWorkspaceMode(workspace ?? null);
+    changed = true;
+  } catch (error) {
+    failure = entering ? "Could not open workspace" : "Could not exit workspace";
+    showPage("home");
+    recentWork.refresh();
+    displayError(notice, `${failure}. ${String(error)}`);
+    notice.focus();
+  } finally {
+    setBusy(false);
+    finish(failure);
+    if (changed) showHome(true);
+    else if (!failure) byId("choose-workspace").focus();
+  }
+}
+
 async function openSavedWork(entryId) {
-  if (operationInProgress) return;
+  if (operationInProgress) throw new Error("Wait for the current task to finish.");
   setBusy(true);
   const { finish } = beginWork("Opening saved work");
   let failure;
   try {
     const saved = await invoke("open_history", { entryId });
+    const dialog = byId("recent-dialog");
+    if (dialog.open) dialog.close();
     if (saved.kind === "drawing") {
       showWorkspace();
       renderReport(saved.report);
@@ -820,29 +885,62 @@ async function runAnalysis(mode, path, job) {
 async function chooseAndAnalyze(event) {
   if (operationInProgress) return;
   const trigger = event.currentTarget;
+  const drawingsOnly = trigger.id !== "open-dxf";
+  if (activeWorkspace) {
+    browseWorkspaceFiles(activeWorkspace.name, drawingsOnly);
+    return;
+  }
+  const notice = byId("workspace-action-error");
+  notice.hidden = true;
   setBusy(true);
-  const job = beginWork("Choose a DXF drawing", "waiting");
+  const job = beginWork(drawingsOnly ? "Choose a DXF drawing" : "Choose a file", "waiting");
   let path;
   try {
     path = await open({
-      title: "Open DXF drawing",
+      title: drawingsOnly ? "Open DXF drawing" : "Open new file",
       multiple: false,
-      filters: [{ name: "DXF drawing", extensions: ["dxf"] }],
+      filters: drawingsOnly ? [{ name: "DXF drawing", extensions: ["dxf"] }]
+        : [{ name: "DXF drawings and CSV files", extensions: ["dxf", "csv"] }],
     });
   } catch (error) {
-    showWorkspace();
-    loadingNode.hidden = true;
-    displayError(workspaceError, `The file picker could not be opened. ${String(error)}`);
+    if (drawingsOnly) {
+      showWorkspace();
+      loadingNode.hidden = true;
+      displayError(workspaceError, `The file picker could not be opened. ${String(error)}`);
+      workspaceError.focus();
+    } else {
+      displayError(notice, `The file picker could not be opened. ${String(error)}`);
+      notice.focus();
+    }
     job.finish("File picker failed");
-    workspaceError.focus();
     return;
   } finally {
     setBusy(false);
   }
-  if (typeof path === "string" && path.length > 0) await runAnalysis("file", path, job);
-  else {
+  if (typeof path !== "string" || !path) {
     job.finish();
     trigger.focus();
+  } else if (!drawingsOnly && /\.csv$/i.test(path)) {
+    try {
+      await openCsvFile(path, job);
+      trigger.focus();
+    } catch (error) {
+      displayError(notice, String(error));
+      notice.focus();
+    }
+  } else {
+    await runAnalysis("file", path, job);
+  }
+}
+
+async function openCsvFile(path, job = beginWork("Opening CSV file")) {
+  job.update("Opening CSV file");
+  try {
+    await invoke("open_csv_file", { path });
+    job.finish();
+  } catch (error) {
+    job.finish("CSV file could not open");
+    throw error;
   }
 }
 
@@ -854,6 +952,8 @@ function openExport() {
   const dialog = byId("export-dialog");
   if (operationInProgress || !currentReport || dialog.open) return;
   byId("export-name").textContent = csvName(currentReport);
+  byId("export-default").textContent = activeWorkspace ? "Save to workspace exports" : "Save to CivKit exports";
+  byId("export-browse").hidden = byId("export-location").hidden = Boolean(activeWorkspace);
   byId("export-destination-form").hidden = true;
   byId("export-destination-error").hidden = true;
   const source = currentReport.source_path || "";
@@ -983,6 +1083,15 @@ screens.calc.addEventListener("click", event => {
   }
 });
 byId("open-dxf").addEventListener("click", chooseAndAnalyze);
+byId("choose-workspace").addEventListener("click", () => changeWorkspace(true));
+byId("exit-workspace").addEventListener("click", () => changeWorkspace(false));
+byId("history-more").addEventListener("click", () => {
+  if (operationInProgress) return;
+  const dialog = byId("recent-dialog");
+  dialog.showModal();
+  recentPane.refresh();
+  dialog.querySelector(".pane-scroll").scrollTop = 0;
+});
 byId("apps-open-dxf").addEventListener("click", chooseAndAnalyze);
 byId("apps-current-drawing").addEventListener("click", () => navigate("drawing"));
 byId("apps-site-plan").addEventListener("click", () => navigate("site"));
@@ -1056,5 +1165,13 @@ byId("open-unit-review").addEventListener("click", openUnitReview);
 byId("close-unit-review").addEventListener("click", () => closeUnitReview());
 
 const initialPage = location.hash.slice(1);
-if (/^(home|apps|calc(?:\/[^/]+)?|drawing|units|cad|civil|jupyter|matlab|python|mcp)$/.test(initialPage)) navigate(initialPage);
+setBusy(true);
+try {
+  const workspace = await invoke("workspace_status");
+  if (workspace) renderWorkspaceMode(workspace);
+} catch (error) {
+  displayError(byId("workspace-action-error"), String(error));
+}
+setBusy(false);
+if (!activeWorkspace && /^(home|apps|calc(?:\/[^/]+)?|drawing|units|cad|civil|jupyter|matlab|python|mcp)$/.test(initialPage)) navigate(initialPage);
 else showHome();

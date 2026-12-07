@@ -17,6 +17,7 @@ tauri-build = { version = "2", features = [] }
 civkit-core = { path = "../../../crates/civkit-core" }
 civkit-drawing = { path = "../../../crates/civkit-drawing" }
 civkit-geometry = { path = "../../../crates/civkit-geometry" }
+dunce = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 tauri = { version = "2", features = [] }

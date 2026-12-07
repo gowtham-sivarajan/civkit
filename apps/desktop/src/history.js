@@ -2,7 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { drawingLabel } from "./drawing-label";
 
-export function historyView(openEntry, { prefix = "history", drawingsOnly = false } = {}) {
+export function historyView(openEntry, { prefix = "history", drawingsOnly = false, previewSize = 0 } = {}) {
   const list = document.getElementById(`${prefix}-list`);
   const status = document.getElementById(`${prefix}-status`);
   const older = document.getElementById(`${prefix}-more`);
@@ -25,6 +25,10 @@ export function historyView(openEntry, { prefix = "history", drawingsOnly = fals
     name.textContent = entry.kind === "drawing" ? drawingLabel(entry.title) : entry.title;
     const detail = document.createElement("small");
     detail.textContent = entry.detail;
+    if (previewSize) {
+      name.title = name.textContent;
+      detail.title = entry.detail;
+    }
     info.append(name, detail);
     const date = document.createElement("time");
     date.className = "row-kind";
@@ -54,22 +58,27 @@ export function historyView(openEntry, { prefix = "history", drawingsOnly = fals
     return button;
   }
 
+  function clear() {
+    generation++;
+    cursor = null;
+    list.replaceChildren();
+    older.hidden = true;
+    status.textContent = "";
+  }
+
   async function load(append = false) {
+    if (!append) clear();
     const request = ++generation;
     const before = append ? cursor : null;
-    if (!append) {
-      cursor = null;
-      list.replaceChildren();
-      older.hidden = true;
-    }
     older.disabled = true;
     status.textContent = "";
     try {
       const result = await invoke("list_history", { before, drawingsOnly });
       if (request !== generation) return;
-      const buttons = result.entries.map(row);
+      const entries = previewSize ? result.entries.slice(0, previewSize) : result.entries;
+      const buttons = entries.map(row);
       list.append(...buttons);
-      cursor = result.next;
+      cursor = result.next || (result.entries.length > entries.length ? entries.at(-1).id : null);
       if (append) buttons[0]?.focus();
       status.textContent = list.childElementCount ? "" : drawingsOnly
         ? "Opened DXFs appear here."
@@ -85,6 +94,6 @@ export function historyView(openEntry, { prefix = "history", drawingsOnly = fals
     }
   }
 
-  older.addEventListener("click", () => load(true));
-  return { refresh: () => load() };
+  if (!previewSize) older.addEventListener("click", () => load(true));
+  return { clear, refresh: () => load() };
 }
