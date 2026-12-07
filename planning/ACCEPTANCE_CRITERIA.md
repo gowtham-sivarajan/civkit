@@ -74,7 +74,7 @@ The two unchecked host items above are intentionally deferred and are not repres
 ### Phase 6 — Desktop app → **0.3.0-alpha.1 released**
 
 - [x] Registry-generated forms cover all eleven calculations. SQLite history reopens saved work and retains drawing CSV schedules.
-- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364)
+- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767)
   uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums.
 - [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)
   with permanent Windows, macOS, and Linux installer downloads.

@@ -2,11 +2,16 @@
 
 > **Provenance:** OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`) — first drafted 2026-12-04 16:50 IST — last edited 2026-12-07.
 
-Released 2026-12-07. The installers were built by [Desktop installers run 47790699364](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364)
-from [`7b8b35f`](https://github.com/gowtham-sivarajan/civkit/commit/7b8b35f8e1a86e9cd3d8c1d99b5a2f8c6135215f),
-with the expanded calculations and Clippy/Python corrections. The final CI, Python, CodeQL, fuzz, and security checks
-passed on `eb5bf94`. The [tagged source](https://github.com/gowtham-sivarajan/civkit/tree/v0.3.0-alpha.1)
-includes the release documentation.
+Released 2026-12-07. The installers were built from
+[`793523e`](https://github.com/gowtham-sivarajan/civkit/commit/793523e5e9363a70a1fd5e8a5661e18369a4df4e)
+by [Desktop installers run 47809002767](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767).
+During release preparation, the desktop Tauri lockfile was found to use `serde_json 1.0.154`; it was updated to
+the fixed `1.0.157` release. Locked Cargo metadata and the rebuilt desktop installers passed.
+CI [run 47809002737](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002737),
+Python [run 47809002671](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002671),
+CodeQL [run 47809002667](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002667), and
+fuzz [run 47809002622](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002622) all passed on that commit.
+The [tagged source](https://github.com/gowtham-sivarajan/civkit/tree/v0.3.0-alpha.1) includes the release documentation.
 
 ## Download and architecture coverage
 
@@ -36,8 +41,8 @@ extracted packages against that file. The original, expiring CI artifacts remain
 
 ## Verification and remaining checks
 
-The installer workflow passed all four desktop tests on each of Windows, macOS, and Linux. The Rust CI,
-Python wheel matrix, CodeQL, fuzz, and security-audit workflows also passed after the calculation and lockfile fixes.
+The installer workflow passed all four desktop tests on each of Windows, macOS, and Linux. The Rust CI, Python wheel
+matrix, CodeQL, and fuzz workflows also passed after the calculation and lockfile fixes.
 Local Windows checks covered native CSV Save As, the Python setup controls, and IDLE shell startup and restart. A
 separate live Windows test passed with the VSIX built from the integration source and the CivKit 0.2.0 wheel.
 [VS Code verification](../integrations/vscode/README.md)
