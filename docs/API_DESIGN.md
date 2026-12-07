@@ -123,7 +123,7 @@ A list output is an array with one unit, `"volumes": { "value": [3570, 2510.5, 2
 ## 4. IDs and versioning
 
 - IDs are lowercase, dot-separated, `domain.topic.method`. Domains: `geotech`, `structural`, `surveying`,
-  `fluids`, `quantities`, `math`, `units`, `geometry`, `drawing`.
+  `fluids`, `quantities`, `transportation`, `math`, `units`, `geometry`, `drawing`.
 - **Any change to a result for the same input bumps the version.** Old versions stay callable.
 - Pure additions (new optional input with a default that preserves old results, new output) do not bump the version.
 - Removing a version requires a decision record and a deprecation period of at least one release.

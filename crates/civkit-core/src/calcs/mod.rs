@@ -15,17 +15,22 @@ pub mod levelling;
 pub mod quantities;
 pub mod structural;
 pub mod surveying;
+pub mod transportation;
 
 /// Every built-in calculation. The 0.1 set (D-20) is added in Phase 2C, one at a time.
 pub fn builtins() -> Vec<Box<dyn Calculation>> {
     // `demo` is deliberately not listed: it is a template and test vehicle, not an engineering calculation.
     vec![
         Box::new(fluids::ManningTrapezoidal),
+        Box::new(fluids::ManningNormalDepth),
+        Box::new(fluids::DarcyWeisbachSinglePipe),
         Box::new(structural::SimplySupportedBeam),
         Box::new(surveying::TraverseCompassRule),
         Box::new(levelling::HeightOfInstrument),
         Box::new(levelling::RiseAndFall),
         Box::new(levelling::ClosureAdjustment),
         Box::new(quantities::AverageEndArea),
+        Box::new(quantities::PrismoidalVolume),
+        Box::new(transportation::ParabolicVerticalCurve),
     ]
 }

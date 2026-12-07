@@ -1,0 +1,32 @@
+{
+  "provenance": "OpenAI Codex, GPT-6 Luna (gpt-6-luna), 2026-12-07",
+  "case": "usda-lagoon-example-1",
+  "title": "Lagoon volume by the prismoidal formula (USDA Agricultural Waste Management Field Handbook, Example 1)",
+  "source": {
+    "kind": "published",
+    "register_id": "S15",
+    "citation": "USDA, Agricultural Waste Management Field Handbook, Appendix 10A (IA210-VI-AWMFH, Amendment IA-1, March 2008), lagoon Example 1",
+    "location": "pp. IA10-26(3–4)",
+    "licence": "Public domain (US government work)",
+    "url": "https://efotg.sc.egov.usda.gov/references/Agency/IA/Archived_AWMFH_Amendment_IA-1_March-2008_130812.pdf"
+  },
+  "request": {
+    "id": "quantities.earthwork.prismoidal",
+    "version": 1,
+    "inputs": {
+      "lengths": { "value": [8], "unit": "ft" },
+      "start_areas": { "value": [2600], "unit": "ft^2" },
+      "midpoint_areas": { "value": [5696], "unit": "ft^2" },
+      "end_areas": { "value": [9944], "unit": "ft^2" }
+    },
+    "output_units": { "segment_volumes": "ft^3", "total_volume": "ft^3" }
+  },
+  "expected": {
+    "outputs": {
+      "segment_volumes": { "value": [47104], "unit": "ft^3", "tolerance": { "absolute": 0.5 } },
+      "total_volume": { "value": 47104, "unit": "ft^3", "tolerance": { "absolute": 0.5 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived the published areas independently: 8 × (2,600 + 4 × 5,696 + 9,944) / 6 = 47,104 ft^3, matching the handbook's worked example."
+}

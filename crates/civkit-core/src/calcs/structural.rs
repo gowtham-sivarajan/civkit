@@ -1,11 +1,10 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:28 IST.
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
 
 //! Structural calculations for 0.1 (D-20, ADR 0009).
 //!
 //! `structural.beam.simply_supported` — a prismatic, simply supported beam carrying a full-span uniformly
-//! distributed load and one point load. D-20 scope: support reactions, deflection at a requested point and the
-//! end slope θ_A (verified by C6–C8). Maximum shear and maximum moment are **not** in this version: they wait for
-//! an openly licensed worked example that verifies them numerically (D-20, condition 1).
+//! distributed load and one point load. Returns support reactions, deflection at a requested point, end slope θ_A,
+//! maximum absolute shear, and maximum positive (sagging) bending moment with their stations.
 
 use crate::{
     CalcError, Calculation, Context, Descriptor, ErrorCode, InputSpec, Inputs, OutputSpec, Outputs,
@@ -17,6 +16,7 @@ use std::sync::LazyLock;
 const LENGTH: Dimension = Dimension::LENGTH;
 const FORCE: Dimension = Dimension::new(1, 1, -2, 0);
 const FORCE_PER_LENGTH: Dimension = Dimension::new(0, 1, -2, 0);
+const MOMENT: Dimension = Dimension::new(2, 1, -2, 0);
 const PRESSURE: Dimension = Dimension::new(-1, 1, -2, 0);
 const SECOND_MOMENT: Dimension = Dimension::new(4, 0, 0, 0);
 
@@ -71,13 +71,14 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
     Descriptor {
     id: "structural.beam.simply_supported".into(),
     version: 1,
-    title: "Simply supported beam: reactions, deflection and end slope".into(),
+    title: "Simply supported beam: reactions, shear, moment and deflection".into(),
     summary: "A prismatic beam on a pin and a roller, span L, carrying a uniformly distributed load w over the \
               full span and a point load P at distance a from the left support A. Returns both support reactions, \
               the deflection at a requested distance x from A, and the slope at A. Loads act downward; deflection \
               and slope are measured upward and counter-clockwise, so a downward load gives negative values, as in \
-              the cited sources. Maximum shear and moment are not part of this version: they are \
-              deferred from 0.1 while an openly licensed worked example is sought (D-20, D-25)."
+              the cited sources. Maximum shear is reported as an absolute magnitude at one of its controlling \
+              support-side stations; a tie is reported at A. Maximum bending moment is the positive sagging maximum, \
+              and its leftmost station is reported if multiple stations tie."
         .into(),
     inputs: vec![
         input(In {
@@ -168,10 +169,42 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
             "rad",
             "rad",
         ),
+        output(
+            "maximum_shear",
+            "Maximum absolute internal shear force over the span",
+            FORCE,
+            "N",
+            "kN",
+        ),
+        output(
+            "maximum_shear_position",
+            "Station of one support-side maximum absolute shear; A is reported for a tie",
+            LENGTH,
+            "m",
+            "m",
+        ),
+        output(
+            "maximum_bending_moment",
+            "Maximum positive (sagging) internal bending moment over the span",
+            MOMENT,
+            "N*m",
+            "kN*m",
+        ),
+        output(
+            "maximum_bending_moment_position",
+            "Station of the maximum positive bending moment; the leftmost station is reported for a tie",
+            LENGTH,
+            "m",
+            "m",
+        ),
     ],
     references: vec![
         "F. Udoeyo, Structural Analysis (Temple University, 2020), §1.7, Example 7.2: reactions, slope at A and \
          midspan deflection of a beam under a UDL and a midspan point load. CC BY-NC-ND 4.0."
+            .into(),
+        "B. Dupen, Applied Strength of Materials for Engineering Technology (v.7, revised 2015), Chapter 11, \
+         Example 3, Step 5: combined point load and full-span beam weight, reactions, shear values, and maximum \
+         bending moment. CC BY-SA 4.0."
             .into(),
         "J. Lord et al., Strength of Materials (Virginia Tech), Examples 11.1 and 11.5: deflection under a UDL and, \
          by superposition, an off-centre point load. CC BY-NC-SA 4.0."
@@ -189,6 +222,7 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
     ],
     validity: Vec::new(),
     examples: vec![
+        "tests/reference/structural.beam.simply_supported/dupen-ch11-ex3-combined.json".into(),
         "tests/reference/structural.beam.simply_supported/udoeyo-ex7-2.json".into(),
         "tests/reference/structural.beam.simply_supported/lord-ex11-1.json".into(),
         "tests/reference/structural.beam.simply_supported/lord-ex11-5.json".into(),
@@ -205,6 +239,54 @@ fn divide_by_rigidity(numerator: f64, scale: f64, ei: f64) -> f64 {
     } else {
         (numerator / scale) / ei
     }
+}
+
+/// Positive sagging moment at x for a full-span UDL and one downward point load.
+fn moment_at(x: f64, l: f64, w: f64, p: f64, a: f64) -> f64 {
+    let udl = 0.5 * w * x * (l - x);
+    let point = if p == 0.0 {
+        0.0
+    } else if x <= a {
+        p * ((l - a) / l) * x
+    } else {
+        p * (a / l) * (l - x)
+    };
+    udl + point
+}
+
+/// Check all ends, the point-load station and any zero-shear station in each smooth span segment.
+fn maximum_bending_moment(l: f64, w: f64, p: f64, a: f64, reaction_a: f64) -> (f64, f64) {
+    let mut candidates = vec![0.0, l];
+    if p > 0.0 && a > 0.0 && a < l {
+        candidates.push(a);
+    }
+    if w > 0.0 {
+        if a > 0.0 {
+            let left_root = reaction_a / w;
+            if left_root.is_finite() && left_root >= 0.0 && left_root <= a {
+                candidates.push(left_root);
+            }
+        }
+        if a < l {
+            let right_root = (reaction_a - p) / w;
+            if right_root.is_finite() && right_root >= a && right_root <= l {
+                candidates.push(right_root);
+            }
+        }
+    }
+    candidates.sort_by(f64::total_cmp);
+    candidates.dedup_by(|left, right| *left == *right);
+
+    let mut best_x = candidates[0];
+    let mut best_m = moment_at(best_x, l, w, p, a);
+    for x in candidates.into_iter().skip(1) {
+        let m = moment_at(x, l, w, p, a);
+        if m > best_m {
+            best_x = x;
+            best_m = m;
+        }
+    }
+    (best_m, best_x)
 }
 
 impl Calculation for SimplySupportedBeam {
@@ -316,13 +398,32 @@ impl Calculation for SimplySupportedBeam {
             divide_by_rigidity(-p * (b / l) * (l * l - b * b), 6.0, ei)
         };
         let slope = slope_w + slope_p;
-        if [reaction_a, reaction_b, deflection, slope]
-            .into_iter()
-            .any(|value| !value.is_finite())
+        let shear_a = reaction_a - if a == 0.0 { p } else { 0.0 };
+        let shear_b = -reaction_b + if a == l { p } else { 0.0 };
+        let (maximum_shear, maximum_shear_position) = if shear_a.abs() >= shear_b.abs() {
+            (shear_a.abs(), 0.0)
+        } else {
+            (shear_b.abs(), l)
+        };
+        let (maximum_bending_moment, maximum_bending_moment_position) =
+            maximum_bending_moment(l, w, p, a, reaction_a);
+
+        if [
+            reaction_a,
+            reaction_b,
+            deflection,
+            slope,
+            shear_a,
+            shear_b,
+            maximum_shear,
+            maximum_bending_moment,
+        ]
+        .into_iter()
+        .any(|value| !value.is_finite())
         {
             return Err(CalcError::new(
                 ErrorCode::OutOfDomain,
-                "the beam reactions or deformation are outside the numeric range of the calculation",
+                "the beam reactions, deformations, maximum shear, or maximum moment are outside the numeric range of the calculation",
             ));
         }
         ctx.step(
@@ -330,12 +431,40 @@ impl Calculation for SimplySupportedBeam {
             slope,
             Some("rad"),
         );
+        ctx.step(
+            "V_A+ = R_A − P when a = 0, otherwise R_A",
+            shear_a,
+            Some("N"),
+        );
+        ctx.step(
+            "V_B− = −R_B + P when a = L, otherwise −R_B",
+            shear_b,
+            Some("N"),
+        );
+        ctx.step("|V|_max = max(|V_A+|, |V_B−|)", maximum_shear, Some("N"));
+        ctx.step(
+            "M_max = max M(x), with M(x) = w·x·(L−x)/2 + P·b·x/L (x ≤ a), or w·x·(L−x)/2 + P·a·(L−x)/L (x > a)",
+            maximum_bending_moment,
+            Some("N*m"),
+        );
+        ctx.step(
+            "x_M = leftmost station of maximum positive bending moment",
+            maximum_bending_moment_position,
+            Some("m"),
+        );
 
         Ok(Outputs::new()
             .with("reaction_a", reaction_a)
             .with("reaction_b", reaction_b)
             .with("deflection", deflection)
-            .with("end_slope_a", slope))
+            .with("end_slope_a", slope)
+            .with("maximum_shear", maximum_shear)
+            .with("maximum_shear_position", maximum_shear_position)
+            .with("maximum_bending_moment", maximum_bending_moment)
+            .with(
+                "maximum_bending_moment_position",
+                maximum_bending_moment_position,
+            ))
     }
 }
 
@@ -366,6 +495,10 @@ mod tests {
                 ("reaction_b", "N"),
                 ("deflection", "m"),
                 ("end_slope_a", "rad"),
+                ("maximum_shear", "N"),
+                ("maximum_shear_position", "m"),
+                ("maximum_bending_moment", "N*m"),
+                ("maximum_bending_moment_position", "m"),
             ]
             .into_iter()
             .map(|(k, v)| (k.to_owned(), v.to_owned()))
@@ -401,6 +534,10 @@ mod tests {
         close(value(&r, "reaction_b"), w * l / 2.0);
         close(value(&r, "deflection"), -5.0 * w * l.powi(4) / (384.0 * ei));
         close(value(&r, "end_slope_a"), -w * l.powi(3) / (24.0 * ei));
+        close(value(&r, "maximum_shear"), w * l / 2.0);
+        close(value(&r, "maximum_shear_position"), 0.0);
+        close(value(&r, "maximum_bending_moment"), w * l.powi(2) / 8.0);
+        close(value(&r, "maximum_bending_moment_position"), l / 2.0);
     }
 
     #[test]
@@ -415,6 +552,24 @@ mod tests {
         .expect("point load");
         close(value(&r, "deflection"), -p * l.powi(3) / (48.0 * ei));
         close(value(&r, "end_slope_a"), -p * l * l / (16.0 * ei));
+        close(value(&r, "maximum_shear"), p / 2.0);
+        close(value(&r, "maximum_shear_position"), 0.0);
+        close(value(&r, "maximum_bending_moment"), p * l / 4.0);
+        close(value(&r, "maximum_bending_moment_position"), l / 2.0);
+    }
+
+    #[test]
+    fn combined_load_can_peak_before_the_point_load() {
+        let r = call(&beam(&[
+            ("udl", 1000.0, "N/m"),
+            ("point_load", 100.0, "N"),
+            ("point_load_position", 3.0, "m"),
+            ("position", 2.0, "m"),
+        ]))
+        .expect("combined load");
+        // The left-segment shear root is x = R_A/w = 2.025 m, before the point load.
+        close(value(&r, "maximum_bending_moment_position"), 2.025);
+        close(value(&r, "maximum_bending_moment"), 2050.3125);
     }
 
     #[test]
@@ -538,6 +693,18 @@ mod tests {
         .expect("right");
         close(value(&left, "reaction_a"), value(&right, "reaction_b"));
         close(value(&left, "deflection"), value(&right, "deflection"));
+        close(
+            value(&left, "maximum_shear"),
+            value(&right, "maximum_shear"),
+        );
+        close(
+            value(&left, "maximum_bending_moment"),
+            value(&right, "maximum_bending_moment"),
+        );
+        close(
+            value(&left, "maximum_bending_moment_position"),
+            4.0 - value(&right, "maximum_bending_moment_position"),
+        );
     }
 
     #[test]
@@ -551,6 +718,19 @@ mod tests {
         close(value(&r, "reaction_a"), 1000.0);
         assert!(value(&r, "reaction_b").abs() <= 1e-12);
         assert!(value(&r, "deflection").abs() <= 1e-18);
+        close(value(&r, "maximum_shear"), 0.0);
+        close(value(&r, "maximum_bending_moment"), 0.0);
+
+        let r = call(&beam(&[
+            ("point_load", 1000.0, "N"),
+            ("point_load_position", 4.0, "m"),
+            ("position", 2.0, "m"),
+        ]))
+        .expect("at support B");
+        assert!(value(&r, "reaction_a").abs() <= 1e-12);
+        close(value(&r, "reaction_b"), 1000.0);
+        close(value(&r, "maximum_shear"), 0.0);
+        close(value(&r, "maximum_bending_moment"), 0.0);
     }
 
     #[test]
@@ -593,8 +773,8 @@ mod tests {
     #[test]
     fn trace_is_in_internal_units() {
         let r = call(&beam(&[("udl", 1.0, "kN/m"), ("position", 2.0, "m")])).expect("ok");
-        assert_eq!(r.trace.len(), 7);
-        // R_A, R_B, EI, y_w, y_P, y, θ_A: each in its own internal unit (the registry accepts any valid one).
+        assert_eq!(r.trace.len(), 12);
+        // R_A, R_B, EI, y_w, y_P, y, θ_A, two support-side shears, max |V|, max M and its station.
         let units: Vec<_> = r.trace.iter().map(|s| s.unit.as_deref()).collect();
         assert_eq!(
             units,
@@ -605,7 +785,12 @@ mod tests {
                 Some("m"),
                 Some("m"),
                 Some("m"),
-                Some("rad")
+                Some("rad"),
+                Some("N"),
+                Some("N"),
+                Some("N"),
+                Some("N*m"),
+                Some("m")
             ]
         );
         // The steps that are outputs carry the same numbers (this call asks for SI output units).
@@ -614,5 +799,8 @@ mod tests {
         close(step(1), value(&r, "reaction_b"));
         close(step(5), value(&r, "deflection"));
         close(step(6), value(&r, "end_slope_a"));
+        close(step(9), value(&r, "maximum_shear"));
+        close(step(10), value(&r, "maximum_bending_moment"));
+        close(step(11), value(&r, "maximum_bending_moment_position"));
     }
 }

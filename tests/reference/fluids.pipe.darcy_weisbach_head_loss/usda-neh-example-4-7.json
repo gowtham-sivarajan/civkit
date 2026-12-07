@@ -1,0 +1,40 @@
+{
+  "provenance": "OpenAI Codex, GPT-6 Luna (gpt-6-luna), 2026-12-07",
+  "case": "usda-neh-example-4-7",
+  "title": "Darcy–Weisbach pipe friction loss (USDA NRCS National Engineering Handbook, Example 4-7)",
+  "source": {
+    "kind": "published",
+    "register_id": "S17",
+    "citation": "USDA NRCS, National Engineering Handbook, Part 634, Chapter 4: Pipe Flow (210-634-4, 1st ed., Feb. 2022), Example 4-7",
+    "location": "p. 634-4.9",
+    "licence": "Public domain (US government work)",
+    "url": "https://directives.nrcs.usda.gov/sites/default/files2/1720463089/Chapter%204%20-%20Pipe%20Flow.pdf"
+  },
+  "request": {
+    "id": "fluids.pipe.darcy_weisbach_head_loss",
+    "version": 1,
+    "inputs": {
+      "flow_rate": { "value": 0.2, "unit": "ft^3/s" },
+      "inside_diameter": { "value": 0.3, "unit": "ft" },
+      "pipe_length": { "value": 1000, "unit": "ft" },
+      "absolute_roughness": { "value": 0.002, "unit": "in" },
+      "kinematic_viscosity": { "value": 1.13e-5, "unit": "ft^2/s" },
+      "minor_loss_coefficient": { "value": 0 }
+    },
+    "output_units": {
+      "velocity": "ft/s",
+      "velocity_head": "ft",
+      "friction_head_loss": "ft",
+      "minor_head_loss": "ft",
+      "total_head_loss": "ft"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "friction_head_loss": { "value": 8.86, "unit": "ft", "tolerance": { "absolute": 0.04 } },
+      "total_head_loss": { "value": 8.86, "unit": "ft", "tolerance": { "absolute": 0.04 } }
+    },
+    "warnings": []
+  },
+  "verification": "Independently re-derived the handbook's fully turbulent case using V = Q/(πD²/4), Re = VD/ν, f = 0.25/[log10(ε/(3.7D) + 5.74/Re^0.9)]², and h_f = f(L/D)V²/(2g). K = 0, so total head loss equals friction loss. The 0.04 ft tolerance covers the handbook's two-decimal result and its g = 32.2 ft/s² rounding versus the engine's standard gravity."
+}

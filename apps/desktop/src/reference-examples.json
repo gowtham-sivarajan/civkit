@@ -59,6 +59,23 @@
       "refused": false
     },
     {
+      "key": "manning_normal_depth:hds4-ex4-2-inverse",
+      "request": {
+        "id": "fluids.open_channel.manning_normal_depth",
+        "version": 1,
+        "inputs": {
+          "bottom_width": { "value": 1.5, "unit": "m" },
+          "side_slope": { "value": 2 },
+          "target_discharge": { "value": 2.96, "unit": "m^3/s" },
+          "manning_n": { "value": 0.013 },
+          "bed_slope": { "value": 0.002 }
+        }
+      },
+      "title": "Normal depth from the rounded discharge in FHWA HDS-4 Example 4.2",
+      "source": "tests/reference/fluids.open_channel.manning_normal_depth/hds4-ex4-2-inverse.json",
+      "refused": false
+    },
+    {
       "key": "average_end_area:wikibooks-ex1",
       "request": {
         "id": "quantities.earthwork.average_end_area",
@@ -146,6 +163,61 @@
       },
       "title": "Road with cut and fill sections, average end area and zero-end pyramids (Fundamentals of Transportation, Earthwork, Solution; case C2)",
       "source": "tests/reference/quantities.earthwork.average_end_area/wikibooks-solution.json",
+      "refused": false
+    },
+    {
+      "key": "prismoidal:usda-lagoon-example-1",
+      "request": {
+        "id": "quantities.earthwork.prismoidal",
+        "version": 1,
+        "inputs": {
+          "lengths": { "value": [8], "unit": "ft" },
+          "start_areas": { "value": [2600], "unit": "ft^2" },
+          "midpoint_areas": { "value": [5696], "unit": "ft^2" },
+          "end_areas": { "value": [9944], "unit": "ft^2" }
+        },
+        "output_units": { "segment_volumes": "ft^3", "total_volume": "ft^3" }
+      },
+      "title": "Lagoon volume by the prismoidal formula (USDA Agricultural Waste Management Field Handbook, Example 1)",
+      "source": "tests/reference/quantities.earthwork.prismoidal/usda-lagoon-example-1.json",
+      "refused": false
+    },
+    {
+      "key": "vertical_curve:fhwa-hif-22034-ex3-3",
+      "request": {
+        "id": "transportation.roadway.parabolic_vertical_curve",
+        "version": 1,
+        "inputs": {
+          "vpc_station": { "value": 11200, "unit": "ft" },
+          "vpc_elevation": { "value": 121, "unit": "ft" },
+          "curve_length": { "value": 1600, "unit": "ft" },
+          "grade_in": { "value": 0.0175 },
+          "grade_out": { "value": -0.01 },
+          "stations": { "value": [11200, 11360, 11520, 11680, 11840, 12000, 12160, 12320, 12480, 12640, 12800], "unit": "ft" }
+        },
+        "output_units": { "vpt_station": "ft", "vpt_elevation": "ft", "high_point_station": "ft", "high_point_elevation": "ft", "low_point_station": "ft", "low_point_elevation": "ft", "elevations": "ft" }
+      },
+      "title": "Tenth-point profile and high point (FHWA Bridge Geometry Manual, Examples 3.3–3.4)",
+      "source": "tests/reference/transportation.roadway.parabolic_vertical_curve/fhwa-hif-22034-ex3-3.json",
+      "refused": false
+    },
+    {
+      "key": "pipe_head_loss:usda-neh-example-4-7",
+      "request": {
+        "id": "fluids.pipe.darcy_weisbach_head_loss",
+        "version": 1,
+        "inputs": {
+          "flow_rate": { "value": 0.2, "unit": "ft^3/s" },
+          "inside_diameter": { "value": 0.3, "unit": "ft" },
+          "pipe_length": { "value": 1000, "unit": "ft" },
+          "absolute_roughness": { "value": 0.002, "unit": "in" },
+          "kinematic_viscosity": { "value": 1.13e-5, "unit": "ft^2/s" },
+          "minor_loss_coefficient": { "value": 0 }
+        },
+        "output_units": { "velocity": "ft/s", "velocity_head": "ft", "friction_head_loss": "ft", "minor_head_loss": "ft", "total_head_loss": "ft" }
+      },
+      "title": "Straight-pipe head loss, no fittings (USDA NRCS National Engineering Handbook, Example 4-7)",
+      "source": "tests/reference/fluids.pipe.darcy_weisbach_head_loss/usda-neh-example-4-7.json",
       "refused": false
     },
     {
@@ -264,6 +336,35 @@
       },
       "title": "UDL plus midspan point load: reactions, slope at A, midspan deflection (Udoeyo Example 7.2)",
       "source": "tests/reference/structural.beam.simply_supported/udoeyo-ex7-2.json",
+      "refused": false
+    },
+    {
+      "key": "simply_supported:dupen-ch11-ex3-combined",
+      "request": {
+        "id": "structural.beam.simply_supported",
+        "version": 1,
+        "inputs": {
+          "span": { "value": 12, "unit": "ft" },
+          "udl": { "value": 0.01, "unit": "kip/ft" },
+          "point_load": { "value": 6, "unit": "kip" },
+          "point_load_position": { "value": 4, "unit": "ft" },
+          "elastic_modulus": { "value": 29000, "unit": "ksi" },
+          "second_moment": { "value": 100, "unit": "in^4" },
+          "position": { "value": 4, "unit": "ft" }
+        },
+        "output_units": {
+          "reaction_a": "kip",
+          "reaction_b": "kip",
+          "deflection": "in",
+          "end_slope_a": "rad",
+          "maximum_shear": "kip",
+          "maximum_shear_position": "ft",
+          "maximum_bending_moment": "kip*ft",
+          "maximum_bending_moment_position": "ft"
+        }
+      },
+      "title": "Off-centre point load plus beam weight: maximum shear and moment (Dupen Example 3)",
+      "source": "tests/reference/structural.beam.simply_supported/dupen-ch11-ex3-combined.json",
       "refused": false
     },
     {
@@ -750,6 +851,16 @@
         }
       ]
     ],
+    "fluids.open_channel.manning_normal_depth": [
+      [
+        { "step": "solve Manning's equation for y such that Q(y) = Q_target" },
+        { "step": "A = (B + z·y)·y" },
+        { "step": "P = B + 2·y·√(1 + z²)" },
+        { "step": "R = A / P" },
+        { "step": "V = (1/n)·R^(2/3)·S^(1/2)" },
+        { "step": "Q = V·A" }
+      ]
+    ],
     "quantities.earthwork.average_end_area": [
       [
         {
@@ -892,6 +1003,20 @@
         }
       ]
     ],
+    "quantities.earthwork.prismoidal": [
+      [
+        { "step": "segment 1: V = L·(A₁ + 4Aₘ + A₂)/6" },
+        { "step": "ΣV" }
+      ]
+    ],
+    "transportation.roadway.parabolic_vertical_curve": [
+      [
+        { "step": "station 1: E(s) = E_VPC + g₁·s + (g₂ − g₁)·s²/(2L)" },
+        { "step": "station 1: g(s) = g₁ + (g₂ − g₁)·s/L" },
+        { "step": "station VPT = station VPC + L" },
+        { "step": "elevation VPT = elevation VPC + L·(g₁ + g₂)/2" }
+      ]
+    ],
     "structural.beam.simply_supported": [
       [
         {
@@ -960,6 +1085,44 @@
         },
         {
           "step": "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)"
+        }
+      ],
+      [
+        {
+          "step": "R_A = w·L/2 + P·(L − a)/L"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a/L"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x·(L³ − 2L·x² + x³) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·b·x·(L² − b² − x²) / (6·L·EI), x ≤ a, b = L − a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)"
+        },
+        {
+          "step": "V_A+ = R_A − P when a = 0, otherwise R_A"
+        },
+        {
+          "step": "V_B− = −R_B + P when a = L, otherwise −R_B"
+        },
+        {
+          "step": "|V|_max = max(|V_A+|, |V_B−|)"
+        },
+        {
+          "step": "M_max = max M(x), with M(x) = w·x·(L−x)/2 + P·b·x/L (x ≤ a), or w·x·(L−x)/2 + P·a·(L−x)/L (x > a)"
+        },
+        {
+          "step": "x_M = leftmost station of maximum positive bending moment"
         }
       ]
     ],

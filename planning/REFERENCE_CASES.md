@@ -1,6 +1,6 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-11-29 19:43 IST by GPT-6 Luna (`gpt-6-luna`), under supervision of Sivaram Kandasamy.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07. Human engineering review covers C1–C9 only.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
 > each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**
@@ -127,6 +127,15 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 - **Source discrepancy:** the text states the backsight as **11.65 ft** but computes with **11.56** (365.01 + 11.56 = 376.57).
   The case is usable with BS = 11.56 (consistent with HI and result); the erratum is recorded.
 
+## C10 — Simply supported beam: maximum shear and moment under combined loading ✅
+
+> **Implemented 2026-12-07** as `tests/reference/structural.beam.simply_supported/dupen-ch11-ex3-combined.json`.
+
+- **Source:** S19 — B. Dupen, *Applied Strength of Materials for Engineering Technology* (CC BY-SA 4.0), Chapter 11, Example 3, Steps 2–5.
+- **Input:** L = 12 ft; P = 6 kip at a = 4 ft; full-span w = 0.010 kip/ft.
+- **Expected:** R_A = 4.06 kip, R_B = 2.06 kip, maximum absolute shear = 4.06 kip at A, maximum positive moment = 16.16 kip·ft at x = 4 ft.
+- **Re-derived:** endpoint-side shears are +4.06 kip at A and −2.06 kip at B; M(4 ft) = 4.06(4) − 0.010(4²)/2 = 16.16 kip·ft. The source's shear jump at x = 4 ft changes from +4.02 to −1.98 kip, locating the maximum moment there. Tolerances are half a unit in the final printed decimal place.
+
 ---
 
 ## Coverage of the 0.1 candidate list (D-7 entry rule)
@@ -136,7 +145,7 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 | Earthwork volume — average end area | C1, C2 | ✅ In 0.1 |
 | Earthwork volume — prismoidal (general Aₘ) | C2 (pyramid special case only) | ❎ Deferred to a later release (maintainer, 2026-11-25) — no open general example after two searches. The zero-end pyramid (V = AL/3) stays in 0.1 with the average-end-area module. |
 | Manning's equation | C5 (two examples) | ✅ In 0.1 |
-| Simply supported beam | C6, C7, C8 (two independent sources) | ✅ In 0.1: reactions, deflection, end slope. Maximum shear and moment **deferred from 0.1** (D-25); the search for an open example continues |
+| Simply supported beam | C6–C8, C10 | ✅ Reactions, deflection, end slope, maximum absolute shear and maximum positive bending moment |
 | Levelling reduction | C4, C9 | ✅ In 0.1 |
 | Traverse closure + compass (Bowditch) rule | C3 | ✅ In 0.1 (with documented source erratum) |
 | Soil phase relationships | none | ❎ Deferred to a later release (maintainer, 2026-11-25) — no openly licensed worked example after two searches |

@@ -1,9 +1,8 @@
-# ADR 0012 — Validity ranges need a reliable basis; beam maximum shear and moment deferred from 0.1
+# ADR 0012 — Validity ranges need a reliable basis; beam maximum shear and moment initially deferred
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 20:58 IST · last edited 2026-11-26 20:58 IST
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 20:58 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
 
-- **Status:** Accepted (maintainer, 2026-11-26 20:56 IST: the answers to D3 and D4 of
-  [PHASE_2D_REVIEW.md](../PHASE_2D_REVIEW.md))
+- **Status:** D-24 accepted; D-25 superseded on 2026-12-07 after a qualifying worked example was found
 - **Date:** 2026-11-26
 - **Decision IDs:** D-24 (validity ranges), D-25 (beam maximum shear and moment)
 - **Relation to earlier decisions:**
@@ -21,7 +20,7 @@ The Phase 2D review found that none of the seven registered calculations has a v
 proposals already record why: no source in the register states a limit. For Manning and the beam it was never written down.
 
 The beam's maximum shear and moment have waited since Phase 0 for one more openly licensed worked example (D-20
-condition 1). None has been found.
+condition 1). None had been found when the 2026-11-26 decision was recorded.
 
 ## Decision
 
@@ -37,19 +36,21 @@ condition 1). None has been found.
 5. Adding a validity rule later changes the response for some inputs (a new warning or error), so it **bumps the
    calculation's version** (API_DESIGN §4).
 
-### D-25 — Beam maximum shear and moment deferred from 0.1
+### D-25 — Beam maximum shear and moment deferred from 0.1 (superseded 2026-12-07)
 
-1. `structural.beam.simply_supported` ships in 0.1 with reactions, deflection at a point and end slope (verified by
-   C6–C8), and **without** maximum shear and maximum moment.
-2. The search for a qualifying openly licensed worked example **continues** (D-18; D-20 condition 1: verified numerically,
-   a diagram alone does not count).
-3. When one is found, checked and accepted, maximum shear and moment come back as **new outputs**, a pure addition under
-   API_DESIGN §4, in a later release.
+1. The 2026-11-26 decision deferred maximum shear and moment because no qualifying openly licensed worked example had
+   been found. This was the scope at the time, and the 0.1 release shipped without those outputs.
+2. On 2026-12-07, S19 (Dupen, CC BY-SA 4.0), Chapter 11, Example 3, supplied a numerical case for a full-span UDL
+   combined with one off-centre point load: reactions, support-side shear values, and the maximum moment are printed.
+   Case C10 records the independent re-derivation and tolerances.
+3. D-25 is superseded: the existing v1 calculation now returns maximum absolute shear and maximum positive bending
+   moment, each with a station, as additive outputs. The input model and existing outputs remain the same.
 
 ## Consequences
 
 - ENGINEERING_STANDARDS §1 and §2 item 4, and ACCEPTANCE_CRITERIA §3, say "a stated range with its basis, or an explicit
   statement that none is established".
 - All seven calculations carry the D-24 statement in their assumptions; no result changes, so no version changes.
-- The beam's summary cites D-25. IMPLEMENTATION_PLAN and REFERENCE_CASES record the deferral and the open search.
+- The beam's summary documents the maximum conventions and tie handling. IMPLEMENTATION_PLAN and REFERENCE_CASES record
+  that S19 closed the search and that the outputs are implemented.
 - PHASE_2D_REVIEW D3 and D4 are closed; Phase 2 can be tagged (D1).

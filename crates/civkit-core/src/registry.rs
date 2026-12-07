@@ -19,6 +19,7 @@ pub const DOMAINS: &[&str] = &[
     "surveying",
     "fluids",
     "quantities",
+    "transportation",
     "math",
     "units",
     "geometry",

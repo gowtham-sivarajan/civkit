@@ -1,0 +1,40 @@
+{
+  "provenance": "OpenAI Codex, GPT-6 Luna (gpt-6-luna), 2026-12-07",
+  "case": "fhwa-hif-22034-ex3-3",
+  "title": "Tenth-point profile and high point (FHWA Bridge Geometry Manual, Examples 3.3–3.4)",
+  "source": {
+    "kind": "published",
+    "register_id": "S16",
+    "citation": "FHWA, Bridge Geometry Manual, HIF-22034 (2022), §3.3, Examples 3.3–3.4",
+    "location": "pp. 33–35, Table 3.2 and Example 3.4",
+    "licence": "Public domain (US federal government work)",
+    "url": "https://www.fhwa.dot.gov/bridge/pubs/hif22034.pdf"
+  },
+  "request": {
+    "id": "transportation.roadway.parabolic_vertical_curve",
+    "version": 1,
+    "inputs": {
+      "vpc_station": { "value": 11200, "unit": "ft" },
+      "vpc_elevation": { "value": 121, "unit": "ft" },
+      "curve_length": { "value": 1600, "unit": "ft" },
+      "grade_in": { "value": 0.0175 },
+      "grade_out": { "value": -0.01 },
+      "stations": { "value": [11200, 11360, 11520, 11680, 11840, 12000, 12160, 12320, 12480, 12640, 12800], "unit": "ft" }
+    },
+    "output_units": { "vpt_station": "ft", "vpt_elevation": "ft", "high_point_station": "ft", "high_point_elevation": "ft", "low_point_station": "ft", "low_point_elevation": "ft", "elevations": "ft" }
+  },
+  "expected": {
+    "outputs": {
+      "vpt_station": { "value": 12800, "unit": "ft", "tolerance": { "absolute": 0.5 } },
+      "vpt_elevation": { "value": 127, "unit": "ft", "tolerance": { "absolute": 0.005 } },
+      "high_point_station": { "value": 12218.1818, "unit": "ft", "tolerance": { "absolute": 0.00005 } },
+      "high_point_elevation": { "value": 129.9091, "unit": "ft", "tolerance": { "absolute": 0.00005 } },
+      "low_point_station": { "value": 11200, "unit": "ft", "tolerance": { "absolute": 0.5 } },
+      "low_point_elevation": { "value": 121, "unit": "ft", "tolerance": { "absolute": 0.005 } },
+      "elevations": { "value": [121.00, 123.58, 125.72, 127.42, 128.68, 129.50, 129.88, 129.82, 129.32, 128.38, 127.00], "unit": "ft", "tolerance": { "absolute": 0.005 } },
+      "grades": { "value": [0.01750, 0.01475, 0.01200, 0.00925, 0.00650, 0.00375, 0.00100, -0.00175, -0.00450, -0.00725, -0.01000], "tolerance": { "absolute": 0.000005 } }
+    },
+    "warnings": []
+  },
+  "verification": "The FHWA Examples 3.3–3.4 supply the curve inputs, all eleven tenth-point elevations and grades in Table 3.2, and the high point 1,018.1818 ft from the VPC at elevation 129.9091 ft. Independently evaluated E(s) = 121 + 0.0175s + (-0.01 - 0.0175)s²/(2 × 1600) and g(s) = 0.0175 + (-0.01 - 0.0175)s/1600 at s = 0, 160, …, 1600 ft, plus S₀ = -g₁L/(g₂-g₁). The absolute tolerances match the values printed in the source."
+}

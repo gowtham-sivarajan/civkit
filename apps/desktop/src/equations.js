@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited 2026-11-28 08:08 IST
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
 // Equations as typeset maths. A small LaTeX subset is turned into MathML, which every Tauri webview draws natively
 // (no library, no network: the offline policy holds).
 //
@@ -11,10 +11,11 @@
 // ---------- LaTeX subset -> MathML ----------
 const TEX_SYMBOLS = {
   "\\alpha": ["mi", "α"], "\\theta": ["mi", "θ"], "\\Sigma": ["mi", "Σ"], "\\Delta": ["mi", "Δ"],
+  "\\pi": ["mi", "π"], "\\nu": ["mi", "ν"], "\\varepsilon": ["mi", "ε"],
   "\\sum": ["mo", "∑"], "\\cdot": ["mo", "·"], "\\times": ["mo", "×"], "\\le": ["mo", "≤"], "\\ge": ["mo", "≥"],
   "\\to": ["mo", "→"], "\\prime": ["mo", "′"], "\\circ": ["mo", "∘"], "\\pm": ["mo", "±"],
 };
-const TEX_FUNCS = { "\\max": "max", "\\min": "min", "\\cos": "cos", "\\sin": "sin", "\\tan": "tan" };
+const TEX_FUNCS = { "\\max": "max", "\\min": "min", "\\cos": "cos", "\\sin": "sin", "\\tan": "tan", "\\log": "log", "\\ln": "ln" };
 const TEX_SPACES = { "\\,": "0.17em", "\\ ": "0.25em", "\\;": "0.28em", "\\quad": "1em" };
 const xmlEsc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -104,6 +105,17 @@ const TRACE_TEX = {
   "R = A / P": "R = \\frac{A}{P}",
   "V = (1/n)·R^(2/3)·S^(1/2)": "V = \\frac{1}{n}\\,R^{2/3}\\,S^{1/2}",
   "Q = V·A": "Q = V\\,A",
+  "solve Manning's equation for y such that Q(y) = Q_target": "\\text{solve Manning's equation for } y \\text{ such that } Q(y) = Q_{\\mathrm{target}}",
+  // fluids.pipe.darcy_weisbach_head_loss
+  "V = Q / (πD²/4)": "V = \\frac{Q}{\\pi D^{2}/4}",
+  "Re = VD / ν": "Re = \\frac{VD}{\\nu}",
+  "f = 64 / Re (laminar)": "f = \\frac{64}{Re} \\quad \\text{(laminar)}",
+  "f = cubic Moody interpolation (transitional)": "f = \\text{cubic Moody interpolation (transitional)}",
+  "f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)": "f = \\frac{0.25}{\\log_{10}(\\frac{\\varepsilon}{3.7D} + \\frac{5.74}{Re^{0.9}})^{2}} \\quad \\text{(Swamee-Jain)}",
+  "V² / (2g)": "\\frac{V^{2}}{2g}",
+  "h_f = f·(L/D)·V²/(2g)": "h_{f} = f\\,\\frac{L}{D}\\,\\frac{V^{2}}{2g}",
+  "h_m = K·V²/(2g)": "h_{m} = K\\,\\frac{V^{2}}{2g}",
+  "h_L = h_f + h_m": "h_{L} = h_{f} + h_{m}",
   // quantities.earthwork.average_end_area
   "cut volume = (A₁ + A₂)/2·L": "V_{\\mathrm{cut}} = \\frac{A_{1} + A_{2}}{2}\\,L",
   "fill volume = (A₁ + A₂)/2·L": "V_{\\mathrm{fill}} = \\frac{A_{1} + A_{2}}{2}\\,L",
@@ -112,6 +124,14 @@ const TRACE_TEX = {
   "ΣV_cut": "\\sum V_{\\mathrm{cut}}",
   "ΣV_fill": "\\sum V_{\\mathrm{fill}}",
   "net fill = ΣV_fill − ΣV_cut": "\\text{net fill} = \\sum V_{\\mathrm{fill}} - \\sum V_{\\mathrm{cut}}",
+  // quantities.earthwork.prismoidal
+  "V = L·(A₁ + 4Aₘ + A₂)/6": "V = \\frac{L\\,(A_{1} + 4A_{m} + A_{2})}{6}",
+  "ΣV": "\\sum V",
+  // transportation.roadway.parabolic_vertical_curve
+  "E(s) = E_VPC + g₁·s + (g₂ − g₁)·s²/(2L)": "E(s) = E_{\\mathrm{VPC}} + g_{1}\\,s + \\frac{(g_{2} - g_{1})\\,s^{2}}{2L}",
+  "g(s) = g₁ + (g₂ − g₁)·s/L": "g(s) = g_{1} + \\frac{(g_{2} - g_{1})\\,s}{L}",
+  "station VPT = station VPC + L": "S_{\\mathrm{VPT}} = S_{\\mathrm{VPC}} + L",
+  "elevation VPT = elevation VPC + L·(g₁ + g₂)/2": "E_{\\mathrm{VPT}} = E_{\\mathrm{VPC}} + \\frac{L\\,(g_{1} + g_{2})}{2}",
   // structural.beam.simply_supported
   "R_A = w·L/2 + P·(L − a)/L": "R_{A} = \\frac{w\\,L}{2} + \\frac{P\\,(L - a)}{L}",
   "R_B = w·L/2 + P·a/L": "R_{B} = \\frac{w\\,L}{2} + \\frac{P\\,a}{L}",
@@ -123,6 +143,11 @@ const TRACE_TEX = {
     "y_{P} = -\\frac{P\\,b\\,x\\,(L^{2} - b^{2} - x^{2})}{6\\,L\\,EI}, \\quad x \\le a, \\; b = L - a",
   "y = y_w + y_P": "y = y_{w} + y_{P}",
   "θ_A = −w·L³/(24·EI) − P·b·(L² − b²)/(6·L·EI)": "\\theta_{A} = -\\frac{w\\,L^{3}}{24\\,EI} - \\frac{P\\,b\\,(L^{2} - b^{2})}{6\\,L\\,EI}",
+  "V_A+ = R_A − P when a = 0, otherwise R_A": "V_{A+} = R_A - P\\ (a=0), \\quad R_A\\ (a>0)",
+  "V_B− = −R_B + P when a = L, otherwise −R_B": "V_{B-} = -R_B + P\\ (a=L), \\quad -R_B\\ (a<L)",
+  "|V|_max = max(|V_A+|, |V_B−|)": "|V|_{\\max} = \\max(|V_{A+}|, |V_{B-}|)",
+  "M_max = max M(x), with M(x) = w·x·(L−x)/2 + P·b·x/L (x ≤ a), or w·x·(L−x)/2 + P·a·(L−x)/L (x > a)": "M_{\\max} = \\max M(x), \\quad M(x)=\\frac{w\\,x(L-x)}{2}+\\frac{P\\,b\\,x}{L}\\ (x\\le a)\\text{, or }\\frac{w\\,x(L-x)}{2}+\\frac{P\\,a(L-x)}{L}\\ (x>a)",
+  "x_M = leftmost station of maximum positive bending moment": "x_{M} = \\text{leftmost station attaining }M_{\\max}",
   // surveying.levelling.* (rise and fall, height of instrument, closure)
   "rise = max(BS − FS, 0)": "\\text{rise} = \\max(\\mathrm{BS} - \\mathrm{FS},\\ 0)",
   "fall = max(FS − BS, 0)": "\\text{fall} = \\max(\\mathrm{FS} - \\mathrm{BS},\\ 0)",

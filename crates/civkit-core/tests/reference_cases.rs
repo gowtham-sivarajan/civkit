@@ -537,12 +537,12 @@ fn every_reference_case_records_how_it_was_verified() {
                 ));
             }
         }
-        // Cases written by an AI model must say so in the provenance line (ADR 0003).
-        if !value["provenance"]
+        // Cases written by an AI model must identify the model in the provenance line (ADR 0003).
+        let provenance = value["provenance"]
             .as_str()
             .unwrap_or_default()
-            .contains("claude")
-        {
+            .to_lowercase();
+        if !provenance.contains("claude") && !provenance.contains("gpt-") {
             problems.push(format!("{}: provenance names no model", file.display()));
         }
     }

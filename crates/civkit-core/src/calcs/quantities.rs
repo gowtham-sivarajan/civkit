@@ -19,6 +19,7 @@ use std::sync::LazyLock;
 const STATIONS: &str = "stations";
 const STATION: &str = "station";
 const SEGMENT: &str = "segment";
+const PRISMOIDAL_SEGMENTS: &str = "segments";
 const AVERAGE_END_AREA: &str = "average_end_area";
 const PYRAMID_AT_ZERO_END: &str = "pyramid_at_zero_end";
 
@@ -331,6 +332,142 @@ impl Calculation for AverageEndArea {
             .with("total_cut", e.total_cut)
             .with("total_fill", e.total_fill)
             .with("net_fill", e.net_fill))
+    }
+}
+
+/// Prismoidal volumes for successive sections with supplied midpoint areas.
+#[derive(Debug, Default)]
+pub struct PrismoidalVolume;
+
+static PRISMOIDAL: LazyLock<Descriptor> = LazyLock::new(|| {
+    Descriptor {
+    id: "quantities.earthwork.prismoidal".into(),
+    version: 1,
+    title: "Prismoidal earthwork volume".into(),
+    summary: "Computes each segment with the prismoidal formula V = L·(A₁ + 4Aₘ + A₂)/6 from its length, end areas and measured midpoint area, then sums the segment volumes.".into(),
+    inputs: vec![
+        InputSpec {
+            name: "lengths".into(),
+            description: "Distance between the two end sections for each segment".into(),
+            dimension: Dimension::LENGTH,
+            si_unit: Some("m".into()),
+            display_unit: Some("m".into()),
+            required: true,
+            domain: Range::greater_than(0.0),
+            kind: InputKind::List,
+            group: Some(PRISMOIDAL_SEGMENTS.into()),
+            ..Default::default()
+        },
+        prismoidal_area_input("start_areas", "Cross-sectional area at the start of each segment"),
+        prismoidal_area_input("midpoint_areas", "Measured cross-sectional area halfway along each segment"),
+        prismoidal_area_input("end_areas", "Cross-sectional area at the end of each segment"),
+    ],
+    groups: vec![Group {
+        name: PRISMOIDAL_SEGMENTS.into(),
+        item: SEGMENT.into(),
+        min_len: 1,
+        description: "One row per interval between successive cross-sections. Each row uses the start, measured midpoint and end areas for that interval.".into(),
+    }],
+    outputs: vec![
+        OutputSpec {
+            name: "segment_volumes".into(),
+            description: "Prismoidal volume for each interval".into(),
+            dimension: Dimension::VOLUME,
+            si_unit: Some("m^3".into()),
+            display_unit: Some("m^3".into()),
+            kind: OutputKind::List,
+            length: Some(ListLength {
+                group: PRISMOIDAL_SEGMENTS.into(),
+                offset: 0,
+                item: SEGMENT.into(),
+            }),
+        },
+        OutputSpec {
+            name: "total_volume".into(),
+            description: "Sum of all segment volumes".into(),
+            dimension: Dimension::VOLUME,
+            si_unit: Some("m^3".into()),
+            display_unit: Some("m^3".into()),
+            ..Default::default()
+        },
+    ],
+    references: vec![
+        "USDA, Agricultural Waste Management Field Handbook, Appendix 10A, IA210-VI-AWMFH, Amendment IA-1 (2008), pp. IA10-26(3–4), lagoon Example 1: prismoidal volume from bottom, midpoint and top areas. Public domain (US government work).".into(),
+    ],
+    assumptions: vec![
+        "Each midpoint area is measured halfway along the corresponding segment and the section variation is represented by the prismoidal formula.".into(),
+        "The calculation returns geometric volume; shrink, swell and material classification are not applied.".into(),
+        super::NO_VALIDITY_RANGE.into(),
+    ],
+    examples: vec!["tests/reference/quantities.earthwork.prismoidal/usda-lagoon-example-1.json".into()],
+    ..Default::default()
+}
+});
+
+fn prismoidal_area_input(name: &str, description: &str) -> InputSpec {
+    InputSpec {
+        name: name.into(),
+        description: description.into(),
+        dimension: Dimension::AREA,
+        si_unit: Some("m^2".into()),
+        display_unit: Some("m^2".into()),
+        required: true,
+        domain: Range::at_least(0.0),
+        kind: InputKind::List,
+        group: Some(PRISMOIDAL_SEGMENTS.into()),
+        ..Default::default()
+    }
+}
+
+impl Calculation for PrismoidalVolume {
+    fn descriptor(&self) -> &Descriptor {
+        &PRISMOIDAL
+    }
+
+    fn compute(&self, inputs: &Inputs, ctx: &mut Context) -> Result<Outputs, CalcError> {
+        let lengths = inputs.list("lengths")?;
+        let starts = inputs.list("start_areas")?;
+        let midpoints = inputs.list("midpoint_areas")?;
+        let ends = inputs.list("end_areas")?;
+        if lengths.len() != starts.len()
+            || lengths.len() != midpoints.len()
+            || lengths.len() != ends.len()
+        {
+            return Err(CalcError::internal(
+                "prismoidal segment lists differ in length",
+            ));
+        }
+
+        let mut volumes = Vec::with_capacity(lengths.len());
+        let mut total = 0.0;
+        for k in 0..lengths.len() {
+            let section_term = starts[k] / 6.0 + (2.0 / 3.0) * midpoints[k] + ends[k] / 6.0;
+            let volume = section_term * lengths[k];
+            if !volume.is_finite() {
+                let mut error = CalcError::for_input(
+                    ErrorCode::OutOfDomain,
+                    "lengths",
+                    format!("segment {} volume is too large to compute", k + 1),
+                );
+                error.index = Some(k);
+                return Err(error);
+            }
+            total += volume;
+            if !total.is_finite() {
+                return Err(CalcError::for_input(
+                    ErrorCode::OutOfDomain,
+                    "lengths",
+                    "the total volume is too large to compute",
+                ));
+            }
+            ctx.step_item(SEGMENT, k, "V = L·(A₁ + 4Aₘ + A₂)/6", volume, Some("m^3"));
+            volumes.push(volume);
+        }
+        ctx.step("ΣV", total, Some("m^3"));
+
+        Ok(Outputs::new()
+            .with_list("segment_volumes", volumes)
+            .with("total_volume", total))
     }
 }
 

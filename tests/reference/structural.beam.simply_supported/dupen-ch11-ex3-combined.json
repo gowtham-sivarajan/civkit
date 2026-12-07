@@ -1,0 +1,48 @@
+{
+  "provenance": "OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol) · 2026-12-07",
+  "case": "dupen-ch11-ex3-combined",
+  "title": "Off-centre point load plus full-span beam weight: maximum shear and moment (Dupen Example 3)",
+  "source": {
+    "kind": "published",
+    "register_id": "S19",
+    "citation": "B. Dupen, Applied Strength of Materials for Engineering Technology (v.7, revised 2015)",
+    "location": "Chapter 11, Example 3, Steps 2–5 (printed pp. 99–100)",
+    "licence": "CC BY-SA 4.0",
+    "url": "https://mdon.library.pfw.edu/digital/api/collection/p16776coll2/id/4392/download"
+  },
+  "request": {
+    "id": "structural.beam.simply_supported",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 12, "unit": "ft" },
+      "udl": { "value": 0.010, "unit": "kip/ft" },
+      "point_load": { "value": 6, "unit": "kip" },
+      "point_load_position": { "value": 4, "unit": "ft" },
+      "elastic_modulus": { "value": 29000, "unit": "ksi" },
+      "second_moment": { "value": 100, "unit": "in^4" },
+      "position": { "value": 4, "unit": "ft" }
+    },
+    "output_units": {
+      "reaction_a": "kip",
+      "reaction_b": "kip",
+      "deflection": "in",
+      "end_slope_a": "rad",
+      "maximum_shear": "kip",
+      "maximum_shear_position": "ft",
+      "maximum_bending_moment": "kip*ft",
+      "maximum_bending_moment_position": "ft"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 4.06, "unit": "kip", "tolerance": { "absolute": 0.005 } },
+      "reaction_b": { "value": 2.06, "unit": "kip", "tolerance": { "absolute": 0.005 } },
+      "maximum_shear": { "value": 4.06, "unit": "kip", "tolerance": { "absolute": 0.005 } },
+      "maximum_shear_position": { "value": 0, "unit": "ft", "tolerance": { "absolute": 0.005 } },
+      "maximum_bending_moment": { "value": 16.16, "unit": "kip*ft", "tolerance": { "absolute": 0.005 } },
+      "maximum_bending_moment_position": { "value": 4, "unit": "ft", "tolerance": { "absolute": 0.005 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived in kip and ft from the printed load case: R_A = 6(12 − 4)/12 + 0.010(12)/2 = 4.06 kip; R_B = 6(4)/12 + 0.010(12)/2 = 2.06 kip. The support-side shear magnitudes are 4.06 kip at A and 2.06 kip at B, so |V|_max = 4.06 kip at A. M(x) = R_A x − 0.010x²/2 before the point load; its value at x = 4 ft is 4.06(4) − 0.010(4²)/2 = 16.16 kip·ft. The shear changes from +4.02 kip to −1.98 kip at x = 4 ft, so this is the maximum moment. The source prints these results to 0.01 kip and 0.01 kip·ft; the tolerance is half a unit in the last printed digit."
+}
