@@ -75,6 +75,13 @@ Use **Apps → Jupyter → Setup & settings** to save the example notebooks and 
 See the [VS Code installation guide](../../integrations/vscode/README.md) and
 the [Xcode build and signing guide](../../integrations/xcode/README.md).
 
+## CAD and MCP setup on Windows
+
+In **Apps**, open **Setup & install** on the AutoCAD or Civil 3D card to save that host's CivKit 0.2.0 ZIP.
+The ZIPs target the 2027 Windows x64 hosts and remain candidates pending Autodesk host verification.
+**Apps → AI assistant → MCP integration** finds the bundled `civkit-mcp.exe` and generates the chosen client's
+local stdio configuration.
+
 ## Recent work
 
 CivKit saves successful calculations submitted with Calculate and drawings opened from disk. Recent work shows
