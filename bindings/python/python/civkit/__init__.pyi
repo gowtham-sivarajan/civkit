@@ -73,19 +73,40 @@ drawing: _drawing
 
 class _fluids_open_channel:
     @staticmethod
+    def manning_normal_depth(*, bottom_width: Input, side_slope: Input, target_discharge: Input, manning_n: Input, bed_slope: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Manning normal depth, trapezoidal channel (fluids.open_channel.manning_normal_depth, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        """
+    @staticmethod
     def manning_trapezoidal(*, bottom_width: Input, side_slope: Input, depth: Input, manning_n: Input, bed_slope: Input, output_units: Mapping[str, str] | None = None) -> Result:
         """Manning's equation, trapezoidal channel with known depth (fluids.open_channel.manning_trapezoidal, version 1).
 
         CivKit results support, and do not replace, the judgement of a qualified engineer.
         """
 
+class _fluids_pipe:
+    @staticmethod
+    def darcy_weisbach_head_loss(*, flow_rate: Input, inside_diameter: Input, pipe_length: Input, absolute_roughness: Input, kinematic_viscosity: Input, minor_loss_coefficient: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Single-pipe head loss, Darcy–Weisbach (fluids.pipe.darcy_weisbach_head_loss, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        """
+
 class _fluids:
     open_channel: _fluids_open_channel
+    pipe: _fluids_pipe
 
 class _quantities_earthwork:
     @staticmethod
     def average_end_area(*, method: Literal['average_end_area', 'pyramid_at_zero_end'], chainages: Input, cut_areas: Input, fill_areas: Input, output_units: Mapping[str, str] | None = None) -> Result:
         """Earthwork volumes: average end area, with the zero-end pyramid on request (quantities.earthwork.average_end_area, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        """
+    @staticmethod
+    def prismoidal(*, lengths: Input, start_areas: Input, midpoint_areas: Input, end_areas: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Prismoidal earthwork volume (quantities.earthwork.prismoidal, version 1).
 
         CivKit results support, and do not replace, the judgement of a qualified engineer.
         """
@@ -96,7 +117,7 @@ class _quantities:
 class _structural_beam:
     @staticmethod
     def simply_supported(*, span: Input, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
-        """Simply supported beam: reactions, deflection and end slope (structural.beam.simply_supported, version 1).
+        """Simply supported beam: reactions, shear, moment and deflection (structural.beam.simply_supported, version 1).
 
         CivKit results support, and do not replace, the judgement of a qualified engineer.
         
@@ -140,7 +161,19 @@ class _surveying:
     levelling: _surveying_levelling
     traverse: _surveying_traverse
 
+class _transportation_roadway:
+    @staticmethod
+    def parabolic_vertical_curve(*, vpc_station: Input, vpc_elevation: Input, curve_length: Input, grade_in: Input, grade_out: Input, stations: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Parabolic roadway vertical curve (transportation.roadway.parabolic_vertical_curve, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        """
+
+class _transportation:
+    roadway: _transportation_roadway
+
 fluids: _fluids
 quantities: _quantities
 structural: _structural
 surveying: _surveying
+transportation: _transportation

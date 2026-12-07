@@ -275,7 +275,7 @@ fn maximum_bending_moment(l: f64, w: f64, p: f64, a: f64, reaction_a: f64) -> (f
         }
     }
     candidates.sort_by(f64::total_cmp);
-    candidates.dedup_by(|left, right| *left == *right);
+    candidates.dedup_by(|left, right| left.total_cmp(right).is_eq());
 
     let mut best_x = candidates[0];
     let mut best_m = moment_at(best_x, l, w, p, a);
@@ -399,7 +399,7 @@ impl Calculation for SimplySupportedBeam {
         };
         let slope = slope_w + slope_p;
         let shear_a = reaction_a - if a == 0.0 { p } else { 0.0 };
-        let shear_b = -reaction_b + if a == l { p } else { 0.0 };
+        let shear_b = -reaction_b + if a >= l { p } else { 0.0 };
         let (maximum_shear, maximum_shear_position) = if shear_a.abs() >= shear_b.abs() {
             (shear_a.abs(), 0.0)
         } else {

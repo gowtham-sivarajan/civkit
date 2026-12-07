@@ -300,7 +300,7 @@ impl Calculation for ManningNormalDepth {
         let mut depth = high;
         for _ in 0..1100 {
             let middle = low + (high - low) / 2.0;
-            if middle == low || middle == high {
+            if middle <= low || middle >= high {
                 depth = middle;
                 break;
             }

@@ -40,18 +40,22 @@ class TheRustLayerIsThin(unittest.TestCase):
 
 
 class Discovery(unittest.TestCase):
-    def test_list_has_the_seven_calculations(self):
+    def test_list_has_the_eleven_calculations(self):
         ids = sorted({d["id"] for d in civkit.list()})
         self.assertEqual(
             ids,
             sorted([
                 MANNING,
+                "fluids.open_channel.manning_normal_depth",
+                "fluids.pipe.darcy_weisbach_head_loss",
                 "structural.beam.simply_supported",
                 TRAVERSE,
                 "surveying.levelling.height_of_instrument",
                 "surveying.levelling.rise_and_fall",
                 "surveying.levelling.closure_adjustment",
                 EARTHWORK,
+                "quantities.earthwork.prismoidal",
+                "transportation.roadway.parabolic_vertical_curve",
             ]),
         )
 
