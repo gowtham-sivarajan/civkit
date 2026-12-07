@@ -1,3 +1,4 @@
+// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-08 IST.
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { pythonEditor } from "./python-editor-preview";
@@ -35,6 +36,34 @@ function task(button, status, work) {
   });
 }
 
+function packageAction({ field, status }, id, packageName, unavailable = "") {
+  const button = field(`#${id}`);
+  const payload = { package: packageName };
+  task(button, status, async () => {
+    status.textContent = `Saved to ${await invoke("save_integration_package", payload)}`;
+  });
+  invoke("integration_package", payload).then(path => {
+    button.hidden = !path;
+    if (!path && unavailable) status.textContent = unavailable;
+  }).catch(error => { status.textContent = String(error); });
+}
+
+export function cadSetup(civil) {
+  const name = civil ? "Civil 3D" : "AutoCAD";
+  const dll = civil ? "CivKit.Civil3D.dll" : "CivKit.AutoCAD.dll";
+  const setup = panel(`${name} setup & install`, `
+    <div class="integration-form">
+      <p>This CivKit 0.2.0 candidate targets ${name} 2027 on Windows x64. Verification in Autodesk is pending.</p>
+      <div class="host-actions">${action("cad-save", "Save plugin ZIP", "hidden")}</div>
+      <ol>
+        <li>Extract the ZIP to a folder already trusted by ${name}. Keep <code>civkit_ffi.dll</code> beside <code>${dll}</code>.</li>
+        <li>In ${name}, run <code>NETLOAD</code> and select <code>${dll}</code>. Load one CivKit plugin per CAD session.</li>
+        <li>Run <code>CIVKITANALYZE</code> to review the active drawing.</li>
+      </ol>
+    </div>`);
+  packageAction(setup, "cad-save", civil ? "civil3d" : "auto_cad", "This plugin ZIP is available in the Windows x64 desktop installer.");
+}
+
 export function idleSettings(getPython, setPython, enabled) {
   const { field, status } = panel("CivKit for IDLE", `
     <div class="integration-form">
@@ -46,10 +75,12 @@ export function idleSettings(getPython, setPython, enabled) {
       </div>
       <p>At the IDLE shell prompt, run <code>civkit.version()</code> or <code>civkit.list()</code>.</p>
       <div class="host-actions">
+        ${action("idle-wheel", "Save CivKit Python wheel", "hidden")}
         ${action("idle-check", "Check environment")}
         ${action("idle-start", "Launch IDLE", enabled ? "" : "disabled")}
       </div>
     </div>`);
+  packageAction({ field, status }, "idle-wheel", "python_wheel");
   const python = field("#idle-python");
   python.value = getPython();
   const savePython = () => setPython(python.value.trim());
@@ -97,9 +128,11 @@ export function pythonEditorSetup() {
       <div class="host-actions">
         ${action("editor-save", "Save package copy", "disabled")}
         ${action("editor-copy", "Copy path", "disabled")}
+        ${action("editor-wheel", "Save CivKit Python wheel", "hidden")}
       </div>
       ${instructions}
     </div>`);
+  packageAction({ field, status }, "editor-wheel", "python_wheel");
   const path = field("#editor-package");
   const saveButton = field("#editor-save");
   const copyButton = field("#editor-copy");
@@ -182,21 +215,28 @@ export function mcpSettings() {
 }
 
 export function jupyterSettings(enabled, setEnabled, getPython, setPython) {
-  const { field, status } = panel("Jupyter settings", `
+  const { field, status } = panel("Jupyter setup & settings", `
     <label class="settings-row" for="jupyter-enabled">
       <span>Jupyter integration</span>
       <input id="jupyter-enabled" type="checkbox" ${enabled ? "checked" : ""} />
     </label>
     <div class="integration-form">
+      <p>Use a Python environment with JupyterLab or Jupyter Notebook installed. Install the CivKit wheel there and use the same environment for the notebook kernel.</p>
       <label for="jupyter-python">Python executable</label>
       <div class="host-actions">
         <input id="jupyter-python" type="text" spellcheck="false" autocomplete="off" placeholder="Detect automatically" />
         ${action("jupyter-browse", "Browse")}
       </div>
-      <div class="host-actions">${action("jupyter-check", "Troubleshoot")}</div>
+      <div class="host-actions">
+        ${action("jupyter-wheel", "Save CivKit Python wheel", "hidden")}
+        ${action("jupyter-notebooks", "Save example notebooks", "hidden")}
+        ${action("jupyter-check", "Troubleshoot")}
+      </div>
       <dl id="jupyter-results" class="integration-checks" hidden></dl>
       <p id="jupyter-guidance" hidden></p>
     </div>`);
+  packageAction({ field, status }, "jupyter-wheel", "python_wheel");
+  packageAction({ field, status }, "jupyter-notebooks", "jupyter_notebooks");
   const python = field("#jupyter-python");
   const checkbox = field("#jupyter-enabled");
   const results = field("#jupyter-results");
@@ -259,11 +299,13 @@ export function matlabSetup() {
       <div class="host-actions">
         ${action("matlab-save", "Save toolbox copy", "hidden")}
         ${action("matlab-save-bundle", "Save offline bundle", "hidden")}
+        ${action("matlab-save-source", "Save MATLAB source ZIP", "hidden")}
       </div>
-      <p>Run the command in MATLAB. Configure the Python environment with the CivKit wheel, then run <code>CivKit</code> or open it from Apps.</p>
+      <p>Install the toolbox using the command below. To use the source ZIP, extract it and add its <code>matlab</code> folder to the MATLAB path. Configure MATLAB to use a compatible Python environment with the CivKit wheel, then run <code>CivKit</code>.</p>
       <textarea id="matlab-install" rows="3" readonly aria-label="MATLAB install command"></textarea>
       <div class="host-actions">${action("matlab-copy", "Copy install command", "disabled")}</div>
     </div>`);
+  packageAction({ field, status }, "matlab-save-source", "matlab_source");
   const toolbox = field("#matlab-toolbox");
   const command = field("#matlab-install");
   const copyButton = field("#matlab-copy");
@@ -290,7 +332,7 @@ export function matlabSetup() {
     if (!toolbox.value) refresh(paths.toolbox || "");
     field("#matlab-save").hidden = !paths.toolbox;
     field("#matlab-save-bundle").hidden = !paths.bundle;
-    if (!paths.toolbox && !toolbox.value) status.textContent = "Browse for the CivKit toolbox from your distribution.";
+    if (!paths.toolbox && !toolbox.value) status.textContent = "Use the source ZIP or browse for a CivKit toolbox package.";
   }).catch(error => { status.textContent = String(error); });
 }
 

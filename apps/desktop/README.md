@@ -1,6 +1,6 @@
 # CivKit desktop
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08.
 
 **Status: 0.3.0-alpha.1 released.**
 
@@ -43,8 +43,12 @@ continues to build and verify packages.
 This matrix covers 64-bit architectures, with native ARM64 on macOS. Windows and Linux candidates currently target x64.
 The Windows setup under x64 emulation on Windows 11 Arm still needs verification.
 
-To bundle a candidate locally, first run `python tools/package_python_editors.py` from the repository root.
-Then run `npm run tauri -- build --ci --config ../../dist/python-editors/tauri-resources.json -- --locked`
+To bundle a candidate locally, first run `python tools/package_desktop_integrations.py` from the repository root.
+For Windows x64, build the CPython 3.11+ ABI3 wheel with maturin and the stdio server with
+`cargo build --locked --release -p civkit-mcp`. Pass the files to the staging script with
+`--windows-wheel` and `--windows-mcp`. When a `CivKit.mltbx` built with `buildCivKitToolbox` is available,
+pass it with `--matlab-toolbox` to include the installable add-on. The build always includes the MATLAB source ZIP.
+Then run `npm run tauri -- build --ci --config ../../dist/desktop-integrations/tauri-resources.json -- --locked`
 from `apps/desktop` on the target OS. For a universal Mac bundle, install the Rust targets
 `aarch64-apple-darwin` and `x86_64-apple-darwin` and add `--target universal-apple-darwin` before
 the final `-- --locked`. Linux AppImage builds also need `patchelf`.
@@ -64,7 +68,10 @@ The shell exposes `civkit` whenever it starts or restarts. You can also launch i
 The editor buttons show VS Code on Windows and Linux, and Xcode on macOS. From the repository root, run
 `python tools/package_python_editors.py` to create the packages in `dist/python-editors`.
 CivKit finds packages automatically when running from the checkout. To include the host's package in a Tauri bundle,
-run `npm run tauri -- build --config ../../dist/python-editors/tauri-resources.json` from `apps/desktop`.
+use the installer staging command above. The Windows x64 installer also supplies the CivKit wheel used by IDLE,
+VS Code, Jupyter and MATLAB. For offline setup, run `python -m pip install --no-index --no-deps` with the saved wheel
+path using the Python executable selected in the host. JupyterLab or Jupyter Notebook comes from your Python environment.
+Use **Apps → Jupyter → Setup & settings** to save the example notebooks and their DXF fixture.
 See the [VS Code installation guide](../../integrations/vscode/README.md) and
 the [Xcode build and signing guide](../../integrations/xcode/README.md).
 

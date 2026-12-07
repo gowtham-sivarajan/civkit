@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:23 IST.
+// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-08 IST.
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
@@ -12,6 +12,18 @@ use tauri::{AppHandle, Manager, State};
 
 const TOOLBOX: &str = "CivKit.mltbx";
 const OFFLINE_BUNDLE: &str = "CivKit-MATLAB-Windows-x64-offline.zip";
+const AUTO_CAD: &str = "civkit-0.2.0-autocad-windows-x64-unverified.zip";
+const CIVIL_3D: &str = "civkit-0.2.0-civil3d-windows-x64-unverified.zip";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum IntegrationPackage {
+    AutoCad,
+    Civil3d,
+    JupyterNotebooks,
+    MatlabSource,
+    PythonWheel,
+}
 
 #[derive(Default)]
 pub(crate) struct JupyterProcess(Mutex<Option<Child>>);
@@ -51,18 +63,79 @@ pub(crate) struct HostPaths {
 }
 
 fn matlab_artifact(app: &AppHandle, name: &str) -> Option<PathBuf> {
-    let resources = app.path().resource_dir().ok().map(|dir| dir.join("matlab"));
-    [resources, checkout().map(|dir| dir.join("dist/matlab"))]
-        .into_iter()
-        .flatten()
+    package_folders(app, "matlab")
+        .chain(checkout().map(|dir| dir.join("dist/matlab")))
+        .map(|dir| dir.join(name))
+        .find(|path| path.is_file())
+}
+
+fn package_folders(app: &AppHandle, folder: &str) -> impl Iterator<Item = PathBuf> {
+    [
+        app.path().resource_dir().ok().map(|dir| dir.join(folder)),
+        checkout().map(|dir| dir.join("dist/desktop-integrations").join(folder)),
+    ]
+    .into_iter()
+    .flatten()
+}
+
+#[tauri::command]
+pub(crate) fn integration_package(app: AppHandle, package: IntegrationPackage) -> Option<PathBuf> {
+    let (folder, name) = match package {
+        IntegrationPackage::AutoCad if cfg!(windows) => ("cad", AUTO_CAD),
+        IntegrationPackage::Civil3d if cfg!(windows) => ("cad", CIVIL_3D),
+        IntegrationPackage::AutoCad | IntegrationPackage::Civil3d => return None,
+        IntegrationPackage::JupyterNotebooks => ("jupyter", "CivKit-Jupyter-notebooks.zip"),
+        IntegrationPackage::MatlabSource => ("matlab", "CivKit-MATLAB-source.zip"),
+        IntegrationPackage::PythonWheel => {
+            return package_folders(&app, "python").find_map(|folder| {
+                let manifest = fs::read_to_string(folder.join("wheel-name.txt")).ok()?;
+                let name = manifest.trim();
+                let file = Path::new(name);
+                if file.file_name() != Some(file.as_os_str())
+                    || !name.starts_with("civkit-")
+                    || !name.ends_with("-cp311-abi3-win_amd64.whl")
+                {
+                    return None;
+                }
+                let path = folder.join(file);
+                path.is_file().then_some(path)
+            });
+        }
+    };
+    package_folders(&app, folder)
+        .chain(
+            checkout()
+                .filter(|_| folder == "cad")
+                .map(|dir| dir.join("release-candidates/v0.2.0-unverified")),
+        )
         .map(|dir| dir.join(name))
         .find(|path| path.is_file())
 }
 
 #[tauri::command]
+pub(crate) async fn save_integration_package(
+    app: AppHandle,
+    package: IntegrationPackage,
+) -> Result<PathBuf, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = integration_package(app.clone(), package)
+            .ok_or("The integration package is unavailable in this build.")?;
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or("Invalid package filename.")?;
+        save_package(&app, &path, name)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 pub(crate) fn host_paths(app: AppHandle) -> HostPaths {
     let mcp_name = executable("civkit-mcp");
-    let mut candidates = Vec::new();
+    let mut candidates = package_folders(&app, "mcp")
+        .map(|dir| dir.join(&mcp_name))
+        .collect::<Vec<_>>();
     if let Some(dir) = env::current_exe()
         .ok()
         .and_then(|path| path.parent().map(Path::to_path_buf))
@@ -111,6 +184,12 @@ fn save_package(app: &AppHandle, source: &Path, name: &str) -> Result<PathBuf, S
     for index in 0..1000 {
         let destination = if index == 0 {
             folder.join(name)
+        } else if extension == "whl" {
+            // pip requires the wheel's original filename, even when saving another copy.
+            let copy_folder = folder.join(format!("CivKit Python wheel ({index})"));
+            fs::create_dir_all(&copy_folder)
+                .map_err(|error| format!("Could not save {name}: {error}"))?;
+            copy_folder.join(name)
         } else {
             folder.join(format!("{stem} ({index}).{extension}"))
         };

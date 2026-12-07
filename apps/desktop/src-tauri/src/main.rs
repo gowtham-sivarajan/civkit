@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST.
+// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-08 IST.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod desktop_orb;
@@ -402,6 +402,8 @@ fn main() {
             workspace::workspace_status,
             workspace::list_workspace_files,
             host_tools::host_paths,
+            host_tools::integration_package,
+            host_tools::save_integration_package,
             host_tools::check_jupyter,
             host_tools::launch_jupyter,
             host_tools::check_idle,

@@ -1,7 +1,7 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST.
+// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-08 IST.
 import { invoke } from "@tauri-apps/api/core";
 import previews from "./host-previews.json";
-import { idleSettings, jupyterSettings, matlabSetup, matlabTroubleshoot, mcpSettings, pythonEditorSetup, renderMatlabPreview } from "./integration-tools";
+import { cadSetup, idleSettings, jupyterSettings, matlabSetup, matlabTroubleshoot, mcpSettings, pythonEditorSetup, renderMatlabPreview } from "./integration-tools";
 import { pythonEditor, renderPythonPreview } from "./python-editor-preview";
 
 const hosts = [
@@ -52,7 +52,7 @@ export function integrationViews(navigate, detail, motion, beginWork) {
     `<button class="button button-secondary" data-tool="${id}" ${attrs}>${label}</button>`;
 
   function hostActions(id, enabled) {
-    if (id === "jupyter") return `<div class="host-actions">${tool("jupyter-settings", "Settings")}${tool("jupyter-launch", "Launch Jupyter", !enabled || jupyterBusy ? "disabled" : "")}</div>`;
+    if (id === "jupyter") return `<div class="host-actions">${tool("jupyter-settings", "Setup &amp; settings")}${tool("jupyter-launch", "Launch Jupyter", !enabled || jupyterBusy ? "disabled" : "")}</div>`;
     if (id === "matlab") return `<div class="host-actions">
       <button class="button button-secondary" data-host="matlab">Preview interface ↗</button>
       ${tool("matlab-setup", "Setup &amp; install")}
@@ -64,7 +64,10 @@ export function integrationViews(navigate, detail, motion, beginWork) {
       <button class="button button-secondary" data-host="python">Preview ${pythonEditor}</button>
     </div>`;
     if (id === "mcp") return `<div class="host-actions">${tool("mcp-settings", "MCP integration")}</div>`;
-    return `<button class="button button-secondary" data-host="${id}">Preview interface <span aria-hidden="true">↗</span></button>`;
+    return `<div class="host-actions">
+      ${tool(`${id}-setup`, "Setup &amp; install")}
+      <button class="button button-secondary" data-host="${id}">Preview interface <span aria-hidden="true">↗</span></button>
+    </div>`;
   }
 
   function renderPins() {
@@ -170,6 +173,8 @@ export function integrationViews(navigate, detail, motion, beginWork) {
   }
 
   const tools = {
+    "cad-setup": () => cadSetup(false),
+    "civil-setup": () => cadSetup(true),
     "jupyter-settings": openJupyterSettings,
     "jupyter-launch": launchJupyter,
     "matlab-setup": matlabSetup,
