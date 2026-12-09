@@ -1,6 +1,6 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
 > each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**
@@ -156,6 +156,86 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 
 ---
 
+## C13 — Overhanging beam: UDL, interior point load, and tip load (Udoeyo Example 4.4) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.overhanging/udoeyo-ex4-4.json`.
+
+- **Source:** S5 — F. Udoeyo, *Structural Analysis*, §1.4, Example 4.4. CC BY-NC-ND 4.0 (numbers only are used).
+- **Input:** `main_span = 6 ft`; `overhang_right = 2 ft`; `udl = 8 kip/ft`; `point_load = 14 kip` at `3 ft`; `overhang_right_point_load = 10 kip`; `E = 29,000 ksi`, `I = 800 in⁴`, `x = 6 ft`.
+- **Printed/verified values:** `R_A = 25 kip`, `R_B = 63 kip`, `deflection = 0 in` at `B`, `maximum_shear = 37 kip` at `x = 6 ft`, `maximum_positive_bending_moment = 39 kip·ft` (`x = 3 ft`), `maximum_negative_bending_moment = −36 kip·ft` (`x = 6 ft`), `maximum_bending_moment = 39 kip·ft`.
+
+---
+
+## C14 — Overhanging beam: tip deflection and left support uplift (StrengthBook Appendix B) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.overhanging/overhang-tip-deflection.json`.
+
+- **Source:** S4 — J. Lord et al., *Strength of Materials*, Appendix B.1–B.2 (superposition of overhanging cantilever and main-span end rotation). CC BY-NC-SA 4.0.
+- **Input:** `main_span = 6 m`; `overhang_right = 2 m`; `overhang_right_point_load = 30 kN`; `E = 200 GPa`, `I = 1.5×10⁸ mm⁴`, `x = 8 m`.
+- **Re-derived:** `R_A = −10 kN` (uplift), `R_B = 40 kN`, `deflection = −10.666667 mm`, `maximum_shear = 30 kN`, `maximum_positive_bending_moment = 0 kN·m`, `maximum_negative_bending_moment = −60 kN·m` at `x = 6 m`.
+
+---
+
+## C15 — Fixed-ended beam: full-span UDL FEM, reactions, and midspan deflection (Udoeyo Ex 11.1 + MIT 2.080J) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.fixed_ended/udoeyo-ex11-1-udl.json`.
+
+- **Source:** S5 — Udoeyo *Structural Analysis*, §1.11 Example 11.1 (span AB FEM step), cross-checked against S20 MIT OCW `2.080J / 1.573J` Lecture 5 eq. `(5.46a)`.
+- **Input:** `span = 4 m`, `udl = 65 kN/m`, `E = 200 GPa`, `I = 1×10⁸ mm⁴`, `x = 2 m`.
+- **Re-derived:** `R_A = R_B = 130 kN`, `reaction_moment_a = reaction_moment_b = 86.67 kN·m`, `deflection = −2.166667 mm`, `maximum_positive_bending_moment = 43.333333 kN·m`, `maximum_bending_moment = −86.67 kN·m` at `x = 0 m`.
+
+---
+
+## C16 — Fixed-ended beam: eccentric point load asymmetric FEMs and deflection (Udoeyo Ex 11.3) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.fixed_ended/udoeyo-ex11-3-offcenter.json`.
+
+- **Source:** S5 — Udoeyo *Structural Analysis*, §1.11 Example 11.3 (span AB: `P = 250 kN`, `a = 2 m`, `b = 4 m`, `L = 6 m`).
+- **Input:** `span = 6 m`, `point_load = 250 kN` at `a = 2 m`, `E = 200 GPa`, `I = 2×10⁸ mm⁴`, `x = 2 m`.
+- **Printed/re-derived:** `R_A = 185.185185 kN`, `R_B = 64.814815 kN`, `reaction_moment_a = 222.22 kN·m`, `reaction_moment_b = 111.1 kN·m` (printed `111.1` vs exact `111.1111`), `deflection = −4.938272 mm`, `maximum_positive_bending_moment = 148.148148 kN·m`, `maximum_bending_moment = −222.22 kN·m` at `x = 0 m`.
+
+---
+
+## C17 — Fixed-ended beam: combined UDL and central point load (MIT OCW 2.080J + Udoeyo Ex 11.3) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.fixed_ended/mit-ocw-combined.json`.
+
+- **Source:** S20 — MIT OCW `2.080J / 1.573J`, Lecture 5 eqs. `(5.46a–b)–(5.47)` & Problem Set 7 Problem 8-2 (combined with S5 Ex 11.3 span BC `P = 120 kN`, `L = 6 m`). CC BY-NC-SA 4.0.
+- **Input:** `span = 6 m`, `udl = 20 kN/m`, `point_load = 120 kN` at `3 m`, `E = 200 GPa`, `I = 2×10⁸ mm⁴`, `x = 3 m`.
+- **Re-derived:** `R_A = R_B = 120 kN`, `reaction_moment_a = reaction_moment_b = 150 kN·m`, `deflection = −5.0625 mm`, `maximum_positive_bending_moment = 120 kN·m`, `maximum_bending_moment = −150 kN·m` at `x = 0 m`.
+
+---
+
+## C18 — Continuous beam: two-span pinned-outer uniform load (Udoeyo Example 10.4) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.continuous/udoeyo-ex10-4.json`.
+
+- **Source:** S5 — Udoeyo *Structural Analysis*, §1.10 Example 10.4. CC BY-NC-ND 4.0 (numbers only).
+- **Input:** `left_support = "pinned"`, `right_support = "pinned"`, `lengths = [5, 5] m`, `I = [100e6, 100e6] mm⁴`, `udls = [20, 20] kN/m`, `point_loads = [0, 0] kN`.
+- **Printed/re-derived:** `support_reactions = [37.5, 125.0, 37.5] kN`, `support_moments = [0, −62.5, 0] kN·m`, `span_maximum_shears = [62.5, 62.5] kN`, `span_maximum_positive_moments = [35.15625, 35.15625] kN·m`, `maximum_shear = 62.5 kN`, `maximum_bending_moment = −62.5 kN·m`.
+
+---
+
+## C19 — Continuous beam: two-span fixed-outer unequal UDLs (Udoeyo Example 11.1) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.continuous/udoeyo-ex11-1.json`.
+
+- **Source:** S5 — Udoeyo *Structural Analysis*, §1.11 Example 11.1. CC BY-NC-ND 4.0 (numbers only).
+- **Input:** `left_support = "fixed"`, `right_support = "fixed"`, `lengths = [4, 4] m`, `I = [100e6, 100e6] mm⁴`, `udls = [65, 35] kN/m`, `point_loads = [0, 0] kN`.
+- **Printed/re-derived:** `support_reactions = [137.5, 200.0, 62.5] kN`, `support_moments = [−96.67, −66.67, −36.67] kN·m`, `span_maximum_shears = [137.5, 77.5] kN`, `maximum_shear = 137.5 kN`, `maximum_bending_moment = −96.67 kN·m`.
+
+---
+
+## C20 — Continuous beam: non-prismatic two-span UDL and point load (Udoeyo Example 12.2) ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.continuous/udoeyo-ex12-2.json`.
+
+- **Source:** S5 — Udoeyo *Structural Analysis*, §1.12 Example 12.2. CC BY-NC-ND 4.0 (numbers only).
+- **Input:** `left_support = "pinned"`, `right_support = "pinned"`, `lengths = [3, 3] m`, `I = [150e6, 100e6] mm⁴`, `udls = [20, 0] kN/m`, `point_loads = [0, 20] kN`, `point_load_positions = [0, 1.5] m`.
+- **Printed/re-derived:** `support_reactions = [24.75, 50.5, 4.75] kN`, `support_moments = [0, −15.75, 0] kN·m`, `span_maximum_shears = [35.25, 15.25] kN`, `span_maximum_positive_moments = [15.3140625, 7.13] kN·m` (printed `7.13` in Fig. 12.7d vs exact `7.125`), `maximum_shear = 35.25 kN`, `maximum_bending_moment = −15.75 kN·m`.
+
+---
+
 ## Coverage of the 0.1 candidate list (D-7 entry rule)
 
 | Calculation | Cases | Result |
@@ -165,6 +245,9 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 | Manning's equation | C5 (two examples) | ✅ In 0.1 |
 | Simply supported beam | C6–C8, C10 | ✅ Reactions, deflection, end slope, maximum absolute shear and maximum positive bending moment |
 | Cantilever beam | C11–C12 | ✅ Stage 1 beam expansion (D-29, ADR 0017): fixed reactions, shear, hogging moment, free-end slope, and deflection |
+| Overhanging beam | C13–C14 | ✅ Stage 2 beam expansion (D-30, ADR 0018): uplift-capable reactions, singularity deflection, hogging/sagging and signed maxima |
+| Fixed-ended beam | C15–C17 | ✅ Stage 3 beam expansion (D-31, ADR 0019): fixed-end moments, reactions, closed-form deflection, shear and positive/signed moments |
+| Continuous beam | C18–C20 | ✅ Stage 4 beam expansion (D-32, ADR 0020): outer boundary choices, O(N) exact tridiagonal slope-deflection, per-support/per-span lists |
 | Levelling reduction | C4, C9 | ✅ In 0.1 |
 | Traverse closure + compass (Bowditch) rule | C3 | ✅ In 0.1 (with documented source erratum) |
 | Soil phase relationships | none | ❎ Deferred to a later release (maintainer, 2026-11-25) — no openly licensed worked example after two searches |
@@ -174,7 +257,7 @@ Second search (2026-11-25 09:56 IST) checked FHWA NHI-06-088 ch. 2 (formulas onl
 (has examples, no licence). None qualifies under D-18. See REFERENCE_SOURCES.md §3.
 
 **Human engineering review of C1–C9:** completed by Sivaram Kandasamy (2026-11-29).
-**Pending human engineering review:** 2026-12-07 calculation expansion (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, C10 beam maxima) and 2026-12-09 Stage 1 cantilever beam (`C11–C12`).
+**Pending human engineering review:** 2026-12-07 calculation expansion (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, C10 beam maxima) and 2026-12-09 Stages 1–4 beam expansion (`C11–C20`).
 
 **Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 
@@ -188,3 +271,4 @@ Second search (2026-11-25 09:56 IST) checked FHWA NHI-06-088 ch. 2 (formulas onl
 | Wikibooks Earthwork Problem page | Station range 2+50 vs 1+50 on Solution page |
 | Kouretzis, Appendix A | ρw "≈ 10 Mg/m³" — should be ≈ 1 Mg/m³ |
 | Lord et al. (S4) Example 7.2 | Maximum moment printed as 50.4 kip·ft at C (x = 6 ft); zero shear is at x = 5.1 ft, where M = 52.02 kip·ft |
+| Udoeyo (S5) Ex 11.3, Ex 12.1, Ex 12.2 | Ex 11.3 prints FEM_BA = 111.1 for 111.1111; Ex 12.2 Fig. 12.7d prints 7.13 for 7.125; Ex 12.1 hand 1-cycle rounded DF (`0.06/36.12/-36.12/53.94`) differs slightly from exact (`0/36/-36/54`) |

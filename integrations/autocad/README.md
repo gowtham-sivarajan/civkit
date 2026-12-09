@@ -1,6 +1,6 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07 — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07 — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,

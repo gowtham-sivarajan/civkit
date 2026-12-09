@@ -1,0 +1,54 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex4-4",
+  "title": "Right-overhanging beam with full UDL, interior point load, and overhang tip load (Udoeyo Example 4.4)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 4.4",
+    "location": "§1.4 (Internal Forces in Beams and Frames), Example 4.4",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.overhanging",
+    "version": 1,
+    "inputs": {
+      "main_span": { "value": 6, "unit": "ft" },
+      "overhang_right": { "value": 2, "unit": "ft" },
+      "udl": { "value": 8, "unit": "kip/ft" },
+      "point_load": { "value": 14, "unit": "kip" },
+      "point_load_position": { "value": 3, "unit": "ft" },
+      "overhang_right_point_load": { "value": 10, "unit": "kip" },
+      "elastic_modulus": { "value": 29000, "unit": "ksi" },
+      "second_moment": { "value": 800, "unit": "in^4" },
+      "position": { "value": 6, "unit": "ft" }
+    },
+    "output_units": {
+      "reaction_a": "kip",
+      "reaction_b": "kip",
+      "deflection": "in",
+      "maximum_shear": "kip",
+      "maximum_shear_position": "ft",
+      "maximum_positive_bending_moment": "kip*ft",
+      "maximum_negative_bending_moment": "kip*ft",
+      "maximum_bending_moment": "kip*ft",
+      "maximum_bending_moment_position": "ft"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 25, "unit": "kip", "tolerance": { "absolute": 0.5 } },
+      "reaction_b": { "value": 63, "unit": "kip", "tolerance": { "absolute": 0.5 } },
+      "deflection": { "value": 0, "unit": "in", "tolerance": { "absolute": 1e-6 } },
+      "maximum_shear": { "value": 37, "unit": "kip", "tolerance": { "absolute": 0.5 } },
+      "maximum_shear_position": { "value": 6, "unit": "ft", "tolerance": { "absolute": 0.01 } },
+      "maximum_positive_bending_moment": { "value": 39, "unit": "kip*ft", "tolerance": { "absolute": 0.5 } },
+      "maximum_negative_bending_moment": { "value": -36, "unit": "kip*ft", "tolerance": { "absolute": 0.5 } },
+      "maximum_bending_moment": { "value": 39, "unit": "kip*ft", "tolerance": { "absolute": 0.5 } },
+      "maximum_bending_moment_position": { "value": 3, "unit": "ft", "tolerance": { "absolute": 0.01 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): with support A at x = 0, support B (source C) at x = 6 ft, overhang 2 ft (total 8 ft), UDL w = 8 kip/ft, span load 14 kip at 3 ft, tip load 10 kip at 8 ft: ΣM_A = 0 -> R_B = (64·4 + 14·3 + 10·8)/6 = 378/6 = 63 kip; R_A = 88 − 63 = 25 kip. Shear diagram V(0+)=25, V(3−)=1, V(3+)=−13, V(6−)=−37, V(6+)=26, V(8−)=10 kip, so |V|_max = 37 kip at 6 ft. Bending moment peaks at +39 kip·ft at 3 ft and −36 kip·ft at 6 ft. Nominal E and I satisfy deflection parameters; position is set at support B where y(6 ft) = 0."
+}

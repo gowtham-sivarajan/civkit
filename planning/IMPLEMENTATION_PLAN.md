@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -48,7 +48,7 @@ Order agreed 2026-11-25. The units parser is infrastructure: it is finished and 
 
 Beam maximum shear and moment (D-25, [ADR 0012](decisions/0012-validity-basis-and-beam-scope.md)): originally deferred from 0.1 after the 2026-11-25 search. **Resolved 2026-12-07:** S19 provided a qualifying combined-load worked example (C10); maximum absolute shear and positive bending moment were added to `structural.beam.simply_supported` as outputs with stations.
 
-Beam type expansion ([BEAM_TYPES_PROPOSAL.md](BEAM_TYPES_PROPOSAL.md)): **Stage 1 implemented 2026-12-09** (`structural.beam.cantilever` v1, D-29, [ADR 0017](decisions/0017-cantilever-beam.md), verified against S5 Examples 7.11 and 4.2 as C11–C12). Stage 2 (overhanging beam), Stage 3 (fixed-ended beam), and Stage 4 (continuous beam) remain planned.
+Beam type expansion ([BEAM_TYPES_PROPOSAL.md](BEAM_TYPES_PROPOSAL.md)): **Stages 1–4 implemented 2026-12-09** — Stage 1 `structural.beam.cantilever` v1 (D-29, [ADR 0017](decisions/0017-cantilever-beam.md), `C11–C12`), Stage 2 `structural.beam.overhanging` v1 (D-30, [ADR 0018](decisions/0018-overhanging-beam.md), `C13–C14`), Stage 3 `structural.beam.fixed_ended` v1 (D-31, [ADR 0019](decisions/0019-fixed-ended-beam.md), `C15–C17`), and Stage 4 `structural.beam.continuous` v1 (D-32, [ADR 0020](decisions/0020-continuous-beam.md), `C18–C20`).
 
 ## Phase 3 — Python and MCP
 
@@ -153,7 +153,7 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 
 ## Phase 6 — Desktop app
 
-**0.3.0-alpha.1 released; post-alpha working tree fixes landed 2026-12-09.** Tauri 2 hosts 12 registry-generated calculation forms (including `structural.beam.cantilever`), SQLite history, and the DXF plan and report workspace. Post-alpha local fixes completed `fluids.pipe.darcy_weisbach_head_loss` and cantilever equation traces, unit-dropdown coverage across Desktop and VS Code (`m^2/s`, `m^3/s`, `N*m`, `m^3`, `m/s`), Desktop `src-tauri` Clippy cleanliness, and cross-platform wheel/MCP bundling support in `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml`. The earlier [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the alpha Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage packages.
+**0.3.0-alpha.1 released; post-alpha working tree fixes landed 2026-12-09.** Tauri 2 hosts all 15 registry-generated calculation forms (including `cantilever`, `overhanging`, `fixed_ended`, and `continuous`), SQLite history, and the DXF plan and report workspace. Post-alpha local fixes completed equation traces (including Darcy–Weisbach and Stages 1–4 beams), grouped multi-span output tables in `worksheet.js`, unit-dropdown coverage across Desktop and VS Code (`m^2/s`, `m^3/s`, `N*m`, `m^3`, `m/s`), Desktop `src-tauri` Clippy cleanliness, and cross-platform wheel/MCP bundling support in `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml`. The earlier [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the alpha Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage packages.
 
 The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) tracks clean installs, offline and content
 security policy checks, accessibility, editor host verification, and macOS signing.

@@ -2,9 +2,9 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 >
-> **Status:** Release 0.1 shipped the original seven calculations and `v0.3.0-alpha.1` shipped eleven. The working tree now has twelve registered calculations (adding Stage 1 `structural.beam.cantilever`, D-29), each tested against published reference cases; human engineering review remains pending for the 2026-12-07 calculation expansion and cantilever beam. Calculations run from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
+> **Status:** Release 0.1 shipped the original seven calculations and `v0.3.0-alpha.1` shipped eleven. The working tree now has fifteen registered calculations — adding all four staged beam expansions from [planning/BEAM_TYPES_PROPOSAL.md](planning/BEAM_TYPES_PROPOSAL.md): Stage 1 `structural.beam.cantilever` (D-29), Stage 2 `structural.beam.overhanging` (D-30), Stage 3 `structural.beam.fixed_ended` (D-31), and Stage 4 `structural.beam.continuous` (D-32) — each tested against published reference cases; human engineering review remains pending for the 2026-12-07 calculation expansion and Stages 1–4 beam expansion (`C10–C20`). Calculations run from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
 > assistants, with identical results. The Windows release MCP executable also passed a local stdio smoke check on
 > 2026-12-04; Codex client setup is per-machine. [MCP setup and verification](integrations/mcp/README.md).
 > [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
@@ -31,7 +31,7 @@
 > carry the `-unverified` suffix until host checks pass. [Release notes and downloads](docs/RELEASE_NOTES_v0.2.0.md).
 >
 > **0.3.0-alpha.1 released (post-alpha fixes in working tree):** Desktop installers are available for Windows x64,
-> macOS Intel and Apple Silicon, and Linux x64 (`v0.3.0-alpha.1` predates Stage 1 cantilever and the 2026-12-09
+> macOS Intel and Apple Silicon, and Linux x64 (`v0.3.0-alpha.1` predates Stages 1–4 beam expansion and the 2026-12-09
 > Desktop/VS Code trace, dropdown, Clippy, and cross-platform bundling fixes). Refreshed installers, clean-machine and
 > offline acceptance, full accessibility checks, the signed Xcode test, and macOS package signing and notarization
 > remain open for a later stable release. [Downloads and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).

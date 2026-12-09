@@ -1,6 +1,6 @@
 # CivKit 0.2.0 Windows candidates
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 > CivKit 0.2.0 is released. These packages are explicitly **unverified in AutoCAD and Civil 3D**. Their in-host
 > verification is deferred to a later CAD release. The filenames preserve this status.

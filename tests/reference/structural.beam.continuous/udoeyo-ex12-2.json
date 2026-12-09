@@ -1,0 +1,47 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex12-2",
+  "title": "Two-span non-prismatic continuous beam under UDL and midspan point load (Udoeyo Example 12.2)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 12.2",
+    "location": "§1.12 (Moment Distribution Method), Example 12.2",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.continuous",
+    "version": 1,
+    "inputs": {
+      "left_support": { "value": "pinned" },
+      "right_support": { "value": "pinned" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "lengths": { "value": [3, 3], "unit": "m" },
+      "second_moments": { "value": [150000000, 100000000], "unit": "mm^4" },
+      "udls": { "value": [20, 0], "unit": "kN/m" },
+      "point_loads": { "value": [0, 20], "unit": "kN" },
+      "point_load_positions": { "value": [0, 1.5], "unit": "m" }
+    },
+    "output_units": {
+      "support_reactions": "kN",
+      "support_moments": "kN*m",
+      "span_maximum_shears": "kN",
+      "span_maximum_positive_moments": "kN*m",
+      "maximum_shear": "kN",
+      "maximum_bending_moment": "kN*m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "support_reactions": { "value": [24.75, 50.5, 4.75], "unit": "kN", "tolerance": { "absolute": 0.05 } },
+      "support_moments": { "value": [0, -15.75, 0], "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "span_maximum_shears": { "value": [35.25, 15.25], "unit": "kN", "tolerance": { "absolute": 0.05 } },
+      "span_maximum_positive_moments": { "value": [15.3140625, 7.13], "unit": "kN*m", "tolerance": { "absolute": 0.02 } },
+      "maximum_shear": { "value": 35.25, "unit": "kN", "tolerance": { "absolute": 0.05 } },
+      "maximum_bending_moment": { "value": -15.75, "unit": "kN*m", "tolerance": { "absolute": 0.05 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): 2 × 3 m spans with pinned outer ends A and C, I_1 = 1.5 I_2, span 1 UDL 20 kN/m, span 2 midspan P = 20 kN at a = 1.5 m. Exact stiffness solution gives M_B = −15.75 kN·m, R_A = 24.75 kN, R_B = 35.25 + 15.25 = 50.5 kN, R_C = 4.75 kN, span-1 peak sagging 15.3141 kN·m, and span-2 peak sagging 7.125 kN·m (printed rounded to 7.13 kN·m in Udoeyo Fig. 12.7d; 0.02 kN·m tolerance)."
+}

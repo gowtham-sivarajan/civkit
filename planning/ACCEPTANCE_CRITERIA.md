@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -78,12 +78,12 @@ The two unchecked live host items above remain deferred and are not represented 
 
 ### Phase 6 — Desktop app → **0.3.0-alpha.1 released (post-alpha fixes in working tree)**
 
-- [x] Registry-generated forms cover all twelve calculations (eleven in `0.3.0-alpha.1` plus `structural.beam.cantilever` v1 added 2026-12-09). SQLite history reopens saved work and retains drawing CSV schedules. Desktop Rust `src-tauri` passes `cargo clippy --all-targets -- -D warnings`, `equations.js` renders all 12 equation traces cleanly, and unit dropdowns cover every domain unit across Desktop and VS Code.
+- [x] Registry-generated forms cover all fifteen calculations (eleven in `0.3.0-alpha.1` plus Stages 1–4 beams `cantilever`, `overhanging`, `fixed_ended`, and `continuous` added 2026-12-09). SQLite history reopens saved work and retains drawing CSV schedules. Desktop Rust `src-tauri` passes `cargo clippy --all-targets -- -D warnings`, `equations.js` renders all 15 equation traces cleanly, `worksheet.js` separates multi-span continuous support/span tables cleanly, and unit dropdowns cover every domain unit across Desktop and VS Code.
 - [x] Desktop build and four native tests passed per platform for the `0.3.0-alpha.1` tag. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767)
   uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums; `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml` now support cross-platform wheel/MCP bundling (refreshed installers still to be built).
 - [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)
   with permanent Windows, macOS, and Linux installer downloads.
-- [ ] On clean Windows, macOS, and Linux installs (with refreshed installers carrying all twelve calculations and UI fixes), run all twelve forms offline, review a DXF, save and reopen its CSV,
+- [ ] On clean Windows, macOS, and Linux installs (with refreshed installers carrying all fifteen calculations and UI fixes), run all fifteen forms offline, review a DXF, save and reopen its CSV,
   and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
 - [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
 - [x] Complete the live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
@@ -125,7 +125,7 @@ The two unchecked live host items above remain deferred and are not represented 
 - [X] Edge cases: zero, validity-range limits, invalid inputs (correct error codes), alternative units.
 - [x] Human review of all seven [generated calculation pages](../docs/calculations/README.md). *The maintainer approved review B on 2026-12-02 at `15142f4`, after confirming that the beam page shows both point-load deflection branches and the traverse page explains the leg CD erratum and the skipped source comparisons. The calculation code review and X2 fuzz triage are tracked separately.*
 - [x] Human calculation implementation review recorded for every 0.1 calculation. D6 covers the shared registry and levelling. On 2026-12-02, the maintainer approved the remaining calculation modules after correction of the beam's false rejection of finite results. See [the follow-up record](PHASE_2D_REVIEW.md#7-calculation-implementation-follow-up).
-- [x] Human engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md). *(Post-0.1 additions — the 2026-12-07 calculations, C10, and Stage 1 cantilever C11–C12 — remain pending human code and engineering review.)*
+- [x] Human engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md). *(Post-0.1 additions — the 2026-12-07 calculations, C10, and Stages 1–4 beam expansion `C11–C20` — remain pending human code and engineering review.)*
 
 ## 4. Per-integration checklist
 

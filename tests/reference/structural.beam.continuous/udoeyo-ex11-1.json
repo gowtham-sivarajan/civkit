@@ -1,0 +1,46 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex11-1",
+  "title": "Two-span fixed-outer continuous beam with unequal UDLs (Udoeyo Example 11.1)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 11.1",
+    "location": "§1.11 (Slope-Deflection Method), Example 11.1",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.continuous",
+    "version": 1,
+    "inputs": {
+      "left_support": { "value": "fixed" },
+      "right_support": { "value": "fixed" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "lengths": { "value": [4, 4], "unit": "m" },
+      "second_moments": { "value": [100000000, 100000000], "unit": "mm^4" },
+      "udls": { "value": [65, 35], "unit": "kN/m" },
+      "point_loads": { "value": [0, 0], "unit": "kN" },
+      "point_load_positions": { "value": [0, 0], "unit": "m" }
+    },
+    "output_units": {
+      "support_reactions": "kN",
+      "support_moments": "kN*m",
+      "span_maximum_shears": "kN",
+      "span_maximum_positive_moments": "kN*m",
+      "maximum_shear": "kN",
+      "maximum_bending_moment": "kN*m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "support_reactions": { "value": [137.5, 200.0, 62.5], "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "support_moments": { "value": [-96.67, -66.67, -36.67], "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "span_maximum_shears": { "value": [137.5, 77.5], "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "maximum_shear": { "value": 137.5, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "maximum_bending_moment": { "value": -96.67, "unit": "kN*m", "tolerance": { "absolute": 0.05 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): 2 equal 4 m spans with fixed outer ends A and C, constant EI, w_1 = 65 kN/m, w_2 = 35 kN/m. Exact slope-deflection gives support hogging moments −96.6667, −66.6667, −36.6667 kN·m (printed −96.67, −66.67, −36.67 kN·m) and exact reactions R_A = 137.5 kN, R_B = 122.5 + 77.5 = 200.0 kN, R_C = 62.5 kN, span shears 137.5 kN and 77.5 kN."
+}

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -49,10 +49,10 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 
 ## Path to 0.3
 
-1. **Implemented (12 calculations + post-alpha UI/clippy/bundling fixes).** The desktop app has registry-generated forms (12 calculations after Stage 1 cantilever beam `structural.beam.cantilever`, D-29), SQLite history, DXF review, CSV export, complete equation traces and unit dropdowns, Clippy-clean Tauri Rust backend, cross-platform integration staging, and local integration setup.
-2. **Alpha released as 0.3.0-alpha.1 (pre-cantilever).** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
+1. **Implemented (15 calculations + post-alpha UI/clippy/bundling fixes).** The desktop app has registry-generated forms (15 calculations after Stages 1–4 of [beam expansion](planning/BEAM_TYPES_PROPOSAL.md): `cantilever` D-29, `overhanging` D-30, `fixed_ended` D-31, and `continuous` D-32), SQLite history, DXF review, CSV export, complete equation traces and unit dropdowns, Clippy-clean Tauri Rust backend, cross-platform integration staging, and local integration setup.
+2. **Alpha released as 0.3.0-alpha.1 (pre-beam-expansion).** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
    [Installer downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-3. **Remaining checks and roadmap.** Refresh desktop installers to include the 12th calculation and UI/bundling fixes, complete human engineering review (2026-12-07 calculations + C11–C12 cantilever), continue beam expansion (Stage 2 overhanging → Stage 3 fixed-ended → Stage 4 continuous per [beam roadmap](planning/BEAM_TYPES_PROPOSAL.md)), verify clean installs and offline workflow, finish accessibility and editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
+3. **Remaining checks and roadmap.** Refresh desktop installers to include all 15 calculations and UI/bundling fixes, complete human engineering review (2026-12-07 calculations + `C10–C20` beams), verify clean installs and offline workflow, finish accessibility and editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
 
 ## Changes from the original proposal
 

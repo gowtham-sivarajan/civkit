@@ -1,13 +1,13 @@
 # CivKit desktop
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
-**Status: 0.3.0-alpha.1 released (post-alpha UI, Clippy, bundling, and cantilever fixes in working tree).**
+**Status: 0.3.0-alpha.1 released (post-alpha UI, Clippy, bundling, and Stages 1–4 beam fixes in working tree).**
 
-The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines (12 registered
-calculations in the working tree, adding `structural.beam.cantilever` v1 alongside full Darcy–Weisbach and cantilever
-equation traces and updated domain unit dropdowns). The checked-in `Cargo.toml` / `package.json` manifest version
-stays `0.3.0-alpha.1` until the installer refresh.
+The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines (15 registered
+calculations in the working tree, adding `structural.beam.{cantilever,overhanging,fixed_ended,continuous}` v1 alongside
+full Darcy–Weisbach and beam equation traces, grouped multi-span output tables, and updated domain unit dropdowns). The
+checked-in `Cargo.toml` / `package.json` manifest version stays `0.3.0-alpha.1` until the installer refresh.
 
 ## Build and check
 

@@ -1,6 +1,6 @@
 # Beam type expansion — roadmap and status
 
-> **Provenance:** First drafted 2026-12-07 by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`) · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable)
+> **Provenance:** First drafted 2026-12-07 by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`) · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable)
 
 This tracks structural beam expansion beyond `structural.beam.simply_supported`. Each type requires qualifying openly
 licensed worked examples, an explicit sign-convention decision record, and an accepted descriptor before
@@ -19,34 +19,36 @@ implementation (D-18, D-20, D-24).
      cross-checked against `S4` StrengthBook Appendix B.2 closed forms; unit and branch-continuity tests pass.
    - Human code and engineering review remain pending.
 
-2. **Stage 2 — Overhanging simply supported beam (`structural.beam.overhanging`, next).**
-   - Statically determinate beam with pin/roller supports and one or two free overhanging cantilevers.
-   - Open sources already identified in [REFERENCE_SOURCES.md](REFERENCE_SOURCES.md):
-     - `S5` F. Udoeyo (*Structural Analysis*, §1.7 Example 7.6 — combined-load single-overhang deflection by
-       singularity functions).
-     - `S4` J. Lord et al. (*Strength of Materials*, Chapter 7 Examples 7.4 and 7.5 — overhang shear and moment
-       diagrams with mixed UDL and concentrated loads).
-   - **Scope questions to decide before coding:**
-     - Single overhang beyond `B` (`span_main` + `overhang_right`) vs double overhang (`overhang_left`, `span_main`,
-       `overhang_right`), rather than an ambiguous total length.
-     - Whether v1 UDL acts over main span + overhangs uniformly or accepts separate overhang UDL intensity, and how
-       point-load stations are constrained (`0 ≤ a ≤ L_total`).
-     - Reporting both maximum positive sagging moment and maximum negative hogging moment (over the support) vs single
-       signed extreme `|M|_max` with station.
+2. **Stage 2 — Overhanging simply supported beam (`structural.beam.overhanging` v1): ✅ Implemented (2026-12-09, [ADR 0018](decisions/0018-overhanging-beam.md), D-30).**
+   - Statically determinate single main span `[x_A, x_B]` with pin at `A` (`x = L_L`), roller at `B` (`x = L_L + L_m`),
+     and optional left/right cantilevers (`overhang_left`, `overhang_right`, total length `L_total = L_L + L_m + L_R`).
+   - Supports full-length UDL `w`, main-span point load `P` at `a ∈ [0, L_m]` from `A`, plus optional left/right
+     tip point loads `P_L` (requires `overhang_left > 0`) and `P_R` (requires `overhang_right > 0`).
+   - Returns uplift-capable `reaction_a` and `reaction_b`, `deflection` (upward `+`), `maximum_shear` & station,
+     `maximum_positive_bending_moment`, `maximum_negative_bending_moment`, signed `maximum_bending_moment`, and
+     `maximum_bending_moment_position`.
+   - Verified against `C13` (`S5` Udoeyo Example 4.4) and `C14` (`S4` StrengthBook Appendix B.1–B.2 superposition).
 
-3. **Stage 3 — Fixed-ended single-span beam (`structural.beam.fixed_ended`, planned).**
-   - Statically indeterminate single span fixed at both ends (`A` at `x = 0`, `B` at `x = L`), requiring fixed-end
-     moment reactions (`reaction_moment_a`, `reaction_moment_b`) alongside vertical reactions (`reaction_a`, `reaction_b`).
-   - Candidate open sources to confirm and extract before drafting descriptor:
-     - `S4` StrengthBook Chapter 11 Slope-Deflection / Superposition sections and `S5` Udoeyo Chapter 1.11
-       (`Slope-Deflection Method` / `Fixed-End Moments` tables and worked numerical checks).
-   - **Scope questions to decide before coding:** signed moment convention for fixed-end reaction moments vs internal
-     hogging at walls and sagging at interior points, plus whether end settlement (`Δ`) stays out of v1.
+3. **Stage 3 — Fixed-ended single-span beam (`structural.beam.fixed_ended` v1): ✅ Implemented (2026-12-09, [ADR 0019](decisions/0019-fixed-ended-beam.md), D-31).**
+   - Statically indeterminate single span fixed at both walls (`A` at `x = 0`, `B` at `x = L`), supporting full-span UDL
+     `w` plus optional downward point load `P` at `a` from `A` (`point_load_position`, required when `point_load > 0`).
+   - Returns `reaction_a`, `reaction_b`, counter-clockwise `reaction_moment_a`, clockwise `reaction_moment_b`, upward `+`
+     `deflection`, `maximum_shear` & station, `maximum_positive_bending_moment`, signed `maximum_bending_moment`, and
+     `maximum_bending_moment_position` (excluding support settlement `Δ` from v1).
+   - Verified against `C15` (`S5` Ex 11.1 FEM + `S20` MIT OCW `2.080J` eq. `5.46a`), `C16` (`S5` Ex 11.3 FEM), and `C17`
+     (`S20` MIT OCW `2.080J` combined UDL + point load).
 
-4. **Stage 4 — Continuous beam (`structural.beam.continuous` / [FP-18](FEATURE_PROPOSALS.md#fp-18--continuous-beam-and-2d-frame-stiffness-module), later).**
-   - Multi-span statically indeterminate beam using the matrix stiffness / slope-deflection method over list inputs
-     (`spans`, uniform loads per span, optional settlement/EI lists per D-23 list groups).
-   - Plane frames remain out of this beam sequence.
+4. **Stage 4 — Continuous multi-span beam (`structural.beam.continuous` v1 / [FP-18](FEATURE_PROPOSALS.md#fp-18--continuous-beam-and-2d-frame-stiffness-module)): ✅ Implemented (2026-12-09, [ADR 0020](decisions/0020-continuous-beam.md), D-32).**
+   - Multi-span Euler–Bernoulli continuous beam (`N ≥ 2` spans) with `left_support` / `right_support` boundary choices
+     (`"pinned"` or `"fixed"`) and `spans` list group (`lengths`, `second_moments`, `udls`, `point_loads`,
+     `point_load_positions`).
+   - Solves nodal rotations and end moments in `O(N)` via normalized exact slope-deflection tridiagonal elimination and
+     returns per-support `support_reactions` & internal `support_moments` (`offset: +1`, length `N + 1`), per-span
+     `span_maximum_shears` & `span_maximum_positive_moments` (`offset: 0`, length `N`), and overall `maximum_shear` &
+     signed `maximum_bending_moment`.
+   - Verified against `C18` (`S5` Ex 10.4), `C19` (`S5` Ex 11.1), and `C20` (`S5` Ex 12.2). Plane frames remain out of
+     scope.
+   - *(Human code and engineering review remain pending across Stages 1–4 `C11–C20`.)*
 
 ## Design guardrails
 

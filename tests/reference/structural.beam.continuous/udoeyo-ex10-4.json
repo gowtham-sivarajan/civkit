@@ -1,0 +1,47 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex10-4",
+  "title": "Two-span pinned-outer continuous beam under uniform load (Udoeyo Example 10.4)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 10.4",
+    "location": "§1.10 (Force Method of Analysis of Indeterminate Structures), Example 10.4",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.continuous",
+    "version": 1,
+    "inputs": {
+      "left_support": { "value": "pinned" },
+      "right_support": { "value": "pinned" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "lengths": { "value": [5, 5], "unit": "m" },
+      "second_moments": { "value": [100000000, 100000000], "unit": "mm^4" },
+      "udls": { "value": [20, 20], "unit": "kN/m" },
+      "point_loads": { "value": [0, 0], "unit": "kN" },
+      "point_load_positions": { "value": [0, 0], "unit": "m" }
+    },
+    "output_units": {
+      "support_reactions": "kN",
+      "support_moments": "kN*m",
+      "span_maximum_shears": "kN",
+      "span_maximum_positive_moments": "kN*m",
+      "maximum_shear": "kN",
+      "maximum_bending_moment": "kN*m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "support_reactions": { "value": [37.5, 125.0, 37.5], "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "support_moments": { "value": [0, -62.5, 0], "unit": "kN*m", "tolerance": { "absolute": 0.1 } },
+      "span_maximum_shears": { "value": [62.5, 62.5], "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "span_maximum_positive_moments": { "value": [35.15625, 35.15625], "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "maximum_shear": { "value": 62.5, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "maximum_bending_moment": { "value": -62.5, "unit": "kN*m", "tolerance": { "absolute": 0.1 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): 2 equal 5 m spans, constant EI, pinned outer supports A and C, uniform UDL w = 20 kN/m. By consistent deformation / slope-deflection, M_B = −w·L^2/8 = −62.5 kN·m, R_A = R_C = 3·w·L/8 = 37.5 kN, R_B = 10·w·L/8 = 125.0 kN, max shear 62.5 kN at B, span sagging peak 9·w·L^2/128 = 35.15625 kN·m, matching Udoeyo Ex 10.4 exactly."
+}

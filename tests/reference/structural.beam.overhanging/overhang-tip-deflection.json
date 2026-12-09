@@ -1,0 +1,49 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "overhang-tip-deflection",
+  "title": "Right-overhanging beam tip deflection and support uplift under tip load (closed-form superposition)",
+  "source": {
+    "kind": "published",
+    "register_id": "S4",
+    "citation": "J. Lord et al., Strength of Materials (Virginia Tech), Appendix B.1–B.2",
+    "location": "Appendix B, Slope and Deflection Tables (superposition of overhanging cantilever and main-span end rotation)",
+    "licence": "CC BY-NC-SA 4.0",
+    "url": "https://engineeringmechanicsoer.github.io/StrengthBook/Appendix%20B.html"
+  },
+  "request": {
+    "id": "structural.beam.overhanging",
+    "version": 1,
+    "inputs": {
+      "main_span": { "value": 6, "unit": "m" },
+      "overhang_right": { "value": 2, "unit": "m" },
+      "overhang_right_point_load": { "value": 30, "unit": "kN" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "second_moment": { "value": 150000000, "unit": "mm^4" },
+      "position": { "value": 8, "unit": "m" }
+    },
+    "output_units": {
+      "reaction_a": "kN",
+      "reaction_b": "kN",
+      "deflection": "mm",
+      "maximum_shear": "kN",
+      "maximum_positive_bending_moment": "kN*m",
+      "maximum_negative_bending_moment": "kN*m",
+      "maximum_bending_moment": "kN*m",
+      "maximum_bending_moment_position": "m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": -10, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "reaction_b": { "value": 40, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "deflection": { "value": -10.666667, "unit": "mm", "tolerance": { "absolute": 0.01 } },
+      "maximum_shear": { "value": 30, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "maximum_positive_bending_moment": { "value": 0, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "maximum_negative_bending_moment": { "value": -60, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "maximum_bending_moment": { "value": -60, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "maximum_bending_moment_position": { "value": 6, "unit": "m", "tolerance": { "absolute": 0.001 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09) and verified with finite-difference EI·y'' = M(x): with L = 6 m, L_r = 2 m, P_r = 30 kN at x = 8 m, E = 200 GPa, I = 1.5e8 mm^4 (EI = 30,000 kN·m^2), R_A = −30·2/6 = −10 kN (uplift), R_B = 40 kN, hogging moment peaks at B as M(6 m) = −30·2 = −60 kN·m (with M_pos = 0), |V|_max = 30 kN in the overhang, and tip deflection y(8 m) = −P_r·L_r^2·(L + L_r)/(3·EI) = −30×4×8/(3×30000) m = −10.666667 mm."
+}

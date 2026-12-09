@@ -1,6 +1,6 @@
 # CivKit notebooks
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
 
 > **Disclaimer.** CivKit results support, and do not replace, the judgement of a qualified engineer.
 
@@ -12,7 +12,7 @@ are the engine's JSON, unchanged.
 |---|---|
 | [01_getting_started.ipynb](01_getting_started.ipynb) | Listing and describing calculations; the three quantity forms; output units and `.to()`; the trace; errors; the JSON contract; Manning normal depth; single-pipe Darcy–Weisbach head loss |
 | [02_surveying.ipynb](02_surveying.ipynb) | Compass-rule traverse adjustment; height-of-instrument and rise-and-fall levelling; closure adjustment |
-| [03_beam_and_earthwork.ipynb](03_beam_and_earthwork.ipynb) | Simply supported and cantilever beams (including conditional inputs), plus average-end-area and prismoidal earthwork volumes |
+| [03_beam_and_earthwork.ipynb](03_beam_and_earthwork.ipynb) | Simply supported, cantilever, overhanging, fixed-ended, and continuous beams (including conditional inputs and span groups), plus average-end-area and prismoidal earthwork volumes |
 | [04_drawing_review.ipynb](04_drawing_review.ipynb) | Read-only DXF quantities, unit findings, JSON report, and a CSV schedule preview |
 | [05_roadway_profile.ipynb](05_roadway_profile.ipynb) | FHWA parabolic vertical curve elevations and high point |
 

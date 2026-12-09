@@ -12,6 +12,9 @@
 | [Earthwork volumes: average end area, with the zero-end pyramid on request](quantities.earthwork.average_end_area.md) | `quantities.earthwork.average_end_area` | 1 |
 | [Prismoidal earthwork volume](quantities.earthwork.prismoidal.md) | `quantities.earthwork.prismoidal` | 1 |
 | [Cantilever beam: fixed-end reactions, shear, moment and deflection](structural.beam.cantilever.md) | `structural.beam.cantilever` | 1 |
+| [Continuous multi-span beam: support reactions, moments, span shear and moment extrema](structural.beam.continuous.md) | `structural.beam.continuous` | 1 |
+| [Fixed-ended beam: reactions, fixed-end moments, shear, moment and deflection](structural.beam.fixed_ended.md) | `structural.beam.fixed_ended` | 1 |
+| [Overhanging beam: reactions, shear, hogging and sagging moments, deflection](structural.beam.overhanging.md) | `structural.beam.overhanging` | 1 |
 | [Simply supported beam: reactions, shear, moment and deflection](structural.beam.simply_supported.md) | `structural.beam.simply_supported` | 1 |
 | [Levelling closure error and proportional adjustment](surveying.levelling.closure_adjustment.md) | `surveying.levelling.closure_adjustment` | 1 |
 | [Differential levelling: height-of-instrument method](surveying.levelling.height_of_instrument.md) | `surveying.levelling.height_of_instrument` | 1 |

@@ -9,6 +9,9 @@ const titles = {
   "fluids.pipe.darcy_weisbach_head_loss": "Single-pipe head loss",
   "quantities.earthwork.prismoidal": "Prismoidal earthwork volume",
   "structural.beam.cantilever": "Cantilever beam",
+  "structural.beam.continuous": "Continuous multi-span beam",
+  "structural.beam.fixed_ended": "Fixed-ended beam",
+  "structural.beam.overhanging": "Overhanging beam",
   "structural.beam.simply_supported": "Simply supported beam",
   "surveying.levelling.height_of_instrument": "Height-of-instrument levelling",
   "surveying.levelling.rise_and_fall": "Rise-and-fall levelling",
@@ -17,15 +20,19 @@ const titles = {
 };
 const labels = {
   chainages: "Chainage", cut_areas: "Cut area", fill_areas: "Fill area",
-  lengths: "Length", start_areas: "Start area", midpoint_areas: "Midpoint area", end_areas: "End area",
+  lengths: "Span / segment length", start_areas: "Start area", midpoint_areas: "Midpoint area", end_areas: "End area",
   stations: "Station", elevations: "Observed elevation", section_lengths: "Section length",
   bearings: "Bearing", distances: "Distance", backsights: "Backsight", foresights: "Foresight",
-  udl: "Uniformly distributed load", manning_n: "Manning roughness",
+  udl: "Uniformly distributed load", udls: "UDL per span", manning_n: "Manning roughness",
   average_end_area: "Average end area", pyramid_at_zero_end: "Pyramid at zero end",
+  left_support: "Left outer support", right_support: "Right outer support",
+  pinned: "Pinned / roller", fixed: "Fixed",
+  second_moments: "Second moment I", point_loads: "Point load", point_load_positions: "Point load position",
 };
 const groupTitles = {
   stations: "Station inputs",
   segments: "Segment inputs",
+  spans: "Span inputs",
   points: "Observations",
   setups: "Instrument setups",
   legs: "Traverse legs",

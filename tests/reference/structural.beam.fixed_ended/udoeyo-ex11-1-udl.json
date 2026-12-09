@@ -1,0 +1,50 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex11-1-udl",
+  "title": "Fixed-ended beam under full-span UDL: fixed-end moments, reactions, and midspan deflection (Udoeyo Ex 11.1 + MIT 2.080J)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Ch. 11 Example 11.1 FEM step & MIT 2.080J Lecture 5 eq. (5.46a)",
+    "location": "§1.11 Example 11.1 (span AB: L = 4 m, w = 65 kN/m); deflection cross-checked via MIT 2.080J eq. (5.46a)",
+    "licence": "CC BY-NC-ND 4.0 / CC BY-NC-SA 4.0",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.fixed_ended",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 4, "unit": "m" },
+      "udl": { "value": 65, "unit": "kN/m" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "second_moment": { "value": 100000000, "unit": "mm^4" },
+      "position": { "value": 2, "unit": "m" }
+    },
+    "output_units": {
+      "reaction_a": "kN",
+      "reaction_b": "kN",
+      "reaction_moment_a": "kN*m",
+      "reaction_moment_b": "kN*m",
+      "deflection": "mm",
+      "maximum_shear": "kN",
+      "maximum_positive_bending_moment": "kN*m",
+      "maximum_bending_moment": "kN*m",
+      "maximum_bending_moment_position": "m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 130, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "reaction_b": { "value": 130, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "reaction_moment_a": { "value": 86.67, "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "reaction_moment_b": { "value": 86.67, "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "deflection": { "value": -2.166667, "unit": "mm", "tolerance": { "absolute": 0.01 } },
+      "maximum_shear": { "value": 130, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "maximum_positive_bending_moment": { "value": 43.333333, "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "maximum_bending_moment": { "value": -86.67, "unit": "kN*m", "tolerance": { "absolute": 0.05 } },
+      "maximum_bending_moment_position": { "value": 0, "unit": "m", "tolerance": { "absolute": 0.001 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): w = 65 kN/m, L = 4 m, E = 200 GPa, I = 1e8 mm^4 (EI = 20,000 kN·m^2). Udoeyo Ex 11.1 fixed-end moment calculation gives w·L^2/12 = 65·16/12 = 86.6667 kN·m (printed 86.67 kN·m), symmetry reactions R_A = R_B = 130 kN, midspan sagging w·L^2/24 = +43.3333 kN·m, and MIT 2.080J eq. (5.46a) midspan deflection −w·L^4/(384·EI) = −65×256/(384×20000) m = −2.166667 mm."
+}

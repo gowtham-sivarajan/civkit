@@ -126,6 +126,32 @@ class _structural_beam:
         - point_load_position is required when point_load > 0
         """
     @staticmethod
+    def continuous(*, left_support: Literal['pinned', 'fixed'], right_support: Literal['pinned', 'fixed'], elastic_modulus: Input, lengths: Input, second_moments: Input, udls: Input, point_loads: Input, point_load_positions: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Continuous multi-span beam: support reactions, moments, span shear and moment extrema (structural.beam.continuous, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        """
+    @staticmethod
+    def fixed_ended(*, span: Input, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Fixed-ended beam: reactions, fixed-end moments, shear, moment and deflection (structural.beam.fixed_ended, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        
+
+        Conditional requirements:
+        - point_load_position is required when point_load > 0
+        """
+    @staticmethod
+    def overhanging(*, main_span: Input, overhang_left: Input | None = None, overhang_right: Input | None = None, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, overhang_left_point_load: Input | None = None, overhang_right_point_load: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Overhanging beam: reactions, shear, hogging and sagging moments, deflection (structural.beam.overhanging, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        
+
+        Conditional requirements:
+        - point_load_position is required when point_load > 0
+        """
+    @staticmethod
     def simply_supported(*, span: Input, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
         """Simply supported beam: reactions, shear, moment and deflection (structural.beam.simply_supported, version 1).
 

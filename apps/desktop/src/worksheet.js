@@ -631,20 +631,28 @@ function provenance(d, r) {
   return `<div class="prov"><span>${esc(d.id)} v${d.version}</span><span>engine ${esc(v)}</span>${r.saved ? "<span>Saved result</span>" : ""}${r.run ? `<span title="${esc(r.run.title || "")}">sample: ${esc(r.run.source || r.run.key)}</span>` : ""}</div>`;
 }
 function listTable(d, r, lists) {
-  const len = lists[0].length || {};
-  const n = r.response.outputs[lists[0].name].value.length;
-  const gIn = d.inputs.filter((i) => i.kind === "list" && i.group === len.group);
-  const keyCol = gIn[0]; // first input of the group labels the rows (chainage, elevation, bearing ...)
-  const keyVals = keyCol ? r.request.inputs[keyCol.name] : null;
-  const label = (k) => {
-    if (!keyVals) return String(k + 1);
-    const u = unitText(keyVals.unit);
-    const at = (j) => `${num(keyVals.value[j])}${u ? " " + u : ""}`;
-    return len.offset === -1 ? `${at(k)} – ${at(k + 1)}` : at(k);
-  };
-  return `<h3 class="mt">By ${esc(len.item || "item")}</h3>
-    <div style="overflow-x:auto"><table class="data"><thead><tr><th scope="col">${esc(len.item || "#")}${keyCol ? `<span class="unit-h">${esc(words(keyCol.name))}</span>` : ""}</th>
-      ${lists.map((o) => `<th scope="col">${esc(words(o.name))}<span class="unit-h">${esc(unitText(r.response.outputs[o.name].unit))}</span></th>`).join("")}</tr></thead>
-    <tbody>${Array.from({ length: n }, (_, k) => `<tr data-item="${k}"><td>${k + 1} <span class="meta">${esc(label(k))}</span></td>
-      ${lists.map((o) => { const v = r.response.outputs[o.name].value[k]; return `<td class="${v === null ? "dim" : ""}" title="${esc(full(v))}">${num(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const groups = new Map();
+  for (const o of lists) {
+    const l = o.length || {};
+    const k = `${l.group || ""}|${l.offset ?? 0}|${l.item || "item"}`;
+    if (!groups.has(k)) groups.set(k, { len: l, cols: [] });
+    groups.get(k).cols.push(o);
+  }
+  return [...groups.values()].map(({ len, cols }) => {
+    const n = r.response.outputs[cols[0].name].value.length;
+    const gIn = d.inputs.filter((i) => i.kind === "list" && i.group === len.group);
+    const keyCol = len.offset === -1 || len.offset === 0 ? gIn[0] : null;
+    const keyVals = keyCol ? r.request.inputs[keyCol.name] : null;
+    const label = (k) => {
+      if (!keyVals) return String(k + 1);
+      const u = unitText(keyVals.unit);
+      const at = (j) => `${num(keyVals.value[j])}${u ? " " + u : ""}`;
+      return len.offset === -1 ? `${at(k)} – ${at(k + 1)}` : at(k);
+    };
+    return `<h3 class="mt">By ${esc(len.item || "item")}</h3>
+      <div style="overflow-x:auto"><table class="data"><thead><tr><th scope="col">${esc(len.item || "#")}${keyCol ? `<span class="unit-h">${esc(words(keyCol.name))}</span>` : ""}</th>
+        ${cols.map((o) => `<th scope="col">${esc(words(o.name))}<span class="unit-h">${esc(unitText(r.response.outputs[o.name].unit))}</span></th>`).join("")}</tr></thead>
+      <tbody>${Array.from({ length: n }, (_, k) => `<tr data-item="${k}"><td>${k + 1}${keyCol ? ` <span class="meta">${esc(label(k))}</span>` : ""}</td>
+        ${cols.map((o) => { const v = r.response.outputs[o.name].value[k]; return `<td class="${v === null ? "dim" : ""}" title="${esc(full(v))}">${num(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }).join("");
 }

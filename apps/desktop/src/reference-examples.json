@@ -863,6 +863,179 @@
       "title": null,
       "source": null,
       "refused": false
+    },
+    {
+      "key": "overhanging:udoeyo-ex4-4",
+      "request": {
+        "id": "structural.beam.overhanging",
+        "version": 1,
+        "inputs": {
+          "main_span": { "value": 6, "unit": "ft" },
+          "overhang_right": { "value": 2, "unit": "ft" },
+          "udl": { "value": 8, "unit": "kip/ft" },
+          "point_load": { "value": 14, "unit": "kip" },
+          "point_load_position": { "value": 3, "unit": "ft" },
+          "overhang_right_point_load": { "value": 10, "unit": "kip" },
+          "elastic_modulus": { "value": 29000, "unit": "ksi" },
+          "second_moment": { "value": 800, "unit": "in^4" },
+          "position": { "value": 6, "unit": "ft" }
+        },
+        "output_units": {
+          "reaction_a": "kip",
+          "reaction_b": "kip",
+          "deflection": "in",
+          "maximum_shear": "kip",
+          "maximum_shear_position": "ft",
+          "maximum_positive_bending_moment": "kip*ft",
+          "maximum_negative_bending_moment": "kip*ft",
+          "maximum_bending_moment": "kip*ft",
+          "maximum_bending_moment_position": "ft"
+        }
+      },
+      "title": "Right-overhanging beam with full UDL, interior point load, and overhang tip load (Udoeyo Example 4.4)",
+      "source": "tests/reference/structural.beam.overhanging/udoeyo-ex4-4.json",
+      "refused": false
+    },
+    {
+      "key": "overhanging:tip-deflection",
+      "request": {
+        "id": "structural.beam.overhanging",
+        "version": 1,
+        "inputs": {
+          "main_span": { "value": 6, "unit": "m" },
+          "overhang_right": { "value": 2, "unit": "m" },
+          "overhang_right_point_load": { "value": 30, "unit": "kN" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "second_moment": { "value": 150000000, "unit": "mm^4" },
+          "position": { "value": 8, "unit": "m" }
+        },
+        "output_units": {
+          "reaction_a": "kN",
+          "reaction_b": "kN",
+          "deflection": "mm",
+          "maximum_shear": "kN",
+          "maximum_positive_bending_moment": "kN*m",
+          "maximum_negative_bending_moment": "kN*m",
+          "maximum_bending_moment": "kN*m",
+          "maximum_bending_moment_position": "m"
+        }
+      },
+      "title": "Right-overhanging beam tip deflection and support uplift under tip load (closed-form superposition)",
+      "source": "tests/reference/structural.beam.overhanging/overhang-tip-deflection.json",
+      "refused": false
+    },
+    {
+      "key": "fixed_ended:udoeyo-ex11-1-udl",
+      "request": {
+        "id": "structural.beam.fixed_ended",
+        "version": 1,
+        "inputs": {
+          "span": { "value": 4, "unit": "m" },
+          "udl": { "value": 65, "unit": "kN/m" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "second_moment": { "value": 100000000, "unit": "mm^4" },
+          "position": { "value": 2, "unit": "m" }
+        },
+        "output_units": {
+          "reaction_a": "kN",
+          "reaction_b": "kN",
+          "reaction_moment_a": "kN*m",
+          "reaction_moment_b": "kN*m",
+          "deflection": "mm",
+          "maximum_shear": "kN",
+          "maximum_positive_bending_moment": "kN*m",
+          "maximum_bending_moment": "kN*m",
+          "maximum_bending_moment_position": "m"
+        }
+      },
+      "title": "Fixed-ended beam under full-span UDL: fixed-end moments, reactions, and midspan deflection (Udoeyo Ex 11.1 + MIT 2.080J)",
+      "source": "tests/reference/structural.beam.fixed_ended/udoeyo-ex11-1-udl.json",
+      "refused": false
+    },
+    {
+      "key": "fixed_ended:udoeyo-ex11-3-offcenter",
+      "request": {
+        "id": "structural.beam.fixed_ended",
+        "version": 1,
+        "inputs": {
+          "span": { "value": 6, "unit": "m" },
+          "point_load": { "value": 250, "unit": "kN" },
+          "point_load_position": { "value": 2, "unit": "m" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "second_moment": { "value": 200000000, "unit": "mm^4" },
+          "position": { "value": 2, "unit": "m" }
+        },
+        "output_units": {
+          "reaction_a": "kN",
+          "reaction_b": "kN",
+          "reaction_moment_a": "kN*m",
+          "reaction_moment_b": "kN*m",
+          "deflection": "mm",
+          "maximum_shear": "kN",
+          "maximum_positive_bending_moment": "kN*m",
+          "maximum_bending_moment": "kN*m",
+          "maximum_bending_moment_position": "m"
+        }
+      },
+      "title": "Fixed-ended beam under eccentric point load: asymmetric FEMs, reactions, and deflection (Udoeyo Ex 11.3)",
+      "source": "tests/reference/structural.beam.fixed_ended/udoeyo-ex11-3-offcenter.json",
+      "refused": false
+    },
+    {
+      "key": "continuous:udoeyo-ex10-4",
+      "request": {
+        "id": "structural.beam.continuous",
+        "version": 1,
+        "inputs": {
+          "left_support": { "value": "pinned" },
+          "right_support": { "value": "pinned" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "lengths": { "value": [5, 5], "unit": "m" },
+          "second_moments": { "value": [100000000, 100000000], "unit": "mm^4" },
+          "udls": { "value": [20, 20], "unit": "kN/m" },
+          "point_loads": { "value": [0, 0], "unit": "kN" },
+          "point_load_positions": { "value": [0, 0], "unit": "m" }
+        },
+        "output_units": {
+          "support_reactions": "kN",
+          "support_moments": "kN*m",
+          "span_maximum_shears": "kN",
+          "span_maximum_positive_moments": "kN*m",
+          "maximum_shear": "kN",
+          "maximum_bending_moment": "kN*m"
+        }
+      },
+      "title": "Two-span pinned-outer continuous beam under uniform load (Udoeyo Example 10.4)",
+      "source": "tests/reference/structural.beam.continuous/udoeyo-ex10-4.json",
+      "refused": false
+    },
+    {
+      "key": "continuous:udoeyo-ex12-2",
+      "request": {
+        "id": "structural.beam.continuous",
+        "version": 1,
+        "inputs": {
+          "left_support": { "value": "pinned" },
+          "right_support": { "value": "pinned" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "lengths": { "value": [3, 3], "unit": "m" },
+          "second_moments": { "value": [150000000, 100000000], "unit": "mm^4" },
+          "udls": { "value": [20, 0], "unit": "kN/m" },
+          "point_loads": { "value": [0, 20], "unit": "kN" },
+          "point_load_positions": { "value": [0, 1.5], "unit": "m" }
+        },
+        "output_units": {
+          "support_reactions": "kN",
+          "support_moments": "kN*m",
+          "span_maximum_shears": "kN",
+          "span_maximum_positive_moments": "kN*m",
+          "maximum_shear": "kN",
+          "maximum_bending_moment": "kN*m"
+        }
+      },
+      "title": "Two-span non-prismatic continuous beam under UDL and midspan point load (Udoeyo Example 12.2)",
+      "source": "tests/reference/structural.beam.continuous/udoeyo-ex12-2.json",
+      "refused": false
     }
   ],
   "equations": {
@@ -1081,6 +1254,58 @@
         { "step": "station 1: g(s) = g₁ + (g₂ − g₁)·s/L" },
         { "step": "station VPT = station VPC + L" },
         { "step": "elevation VPT = elevation VPC + L·(g₁ + g₂)/2" }
+      ]
+    ],
+    "structural.beam.overhanging": [
+      [
+        { "step": "L_total = overhang_left + main_span + overhang_right" },
+        { "step": "R_B = ΣM_A(loads) / L" },
+        { "step": "R_A = ΣF_down − R_B" },
+        { "step": "EI = E·I" },
+        { "step": "y = (C₁·x + C₂ + EI·y_part(x)) / EI" },
+        { "step": "|V|_max = max(|V(x)|)" },
+        { "step": "x_V" },
+        { "step": "M_pos,max = max(0, M(x))" },
+        { "step": "M_neg,max = min(0, M(x))" },
+        { "step": "M_max = M(x_M) at greatest |M|" },
+        { "step": "x_M" }
+      ]
+    ],
+    "structural.beam.fixed_ended": [
+      [
+        { "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a" },
+        { "step": "M_FB = w·L²/12 + P·a²·b/L²" },
+        { "step": "R_A = w·L/2 + P·b²·(3a + b)/L³" },
+        { "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³" },
+        { "step": "EI = E·I" },
+        { "step": "y_w = −w·x²·(L − x)² / (24·EI)" },
+        { "step": "y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a" },
+        { "step": "y = y_w + y_P" },
+        { "step": "|V|_max = max(|V(x)|)" },
+        { "step": "x_V" },
+        { "step": "M_pos,max = max(0, M(x))" },
+        { "step": "M_max = M(x_M) at greatest |M|" },
+        { "step": "x_M" }
+      ],
+      [
+        { "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a" },
+        { "step": "M_FB = w·L²/12 + P·a²·b/L²" },
+        { "step": "R_A = w·L/2 + P·b²·(3a + b)/L³" },
+        { "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³" },
+        { "step": "EI = E·I" },
+        { "step": "y_w = −w·x²·(L − x)² / (24·EI)" },
+        { "step": "y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a" },
+        { "step": "y = y_w + y_P" }
+      ]
+    ],
+    "structural.beam.continuous": [
+      [
+        { "step": "support 1: R = support vertical reaction" },
+        { "step": "support 1: M = support bending moment" },
+        { "step": "span 1: |V|_max = max(|V(x)|)" },
+        { "step": "span 1: M_pos,max = max(0, M(x))" },
+        { "step": "|V|_max = max_k |V_k|_max" },
+        { "step": "M_max = signed extreme bending moment" }
       ]
     ],
     "structural.beam.cantilever": [

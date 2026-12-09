@@ -142,6 +142,32 @@ const TRACE_TEX = {
   "|V|_max = |V_A+|": "|V|_{\\max} = |V_{A+}|",
   "M_max = −(w·L²/2 + P·a)": "M_{\\max} = -\\left(\\frac{w\\,L^{2}}{2} + P\\,a\\right)",
   "x_M = 0": "x_{M} = 0",
+  // structural.beam.overhanging
+  "L_total = overhang_left + main_span + overhang_right": "L_{\\mathrm{total}} = L_{l} + L + L_{r}",
+  "R_B = ΣM_A(loads) / L": "R_{B} = \\frac{\\sum M_{A}(\\text{loads})}{L}",
+  "R_A = ΣF_down − R_B": "R_{A} = \\sum F_{\\mathrm{down}} - R_{B}",
+  "y = (C₁·x + C₂ + EI·y_part(x)) / EI": "y = \\frac{C_{1}\\,x + C_{2} + EI\\,y_{\\mathrm{part}}(x)}{EI}",
+  "|V|_max = max(|V(x)|)": "|V|_{\\max} = \\max(|V(x)|)",
+  "x_V": "x_{V}",
+  "M_pos,max = max(0, M(x))": "M_{\\mathrm{pos},\\max} = \\max(0,\\ M(x))",
+  "M_neg,max = min(0, M(x))": "M_{\\mathrm{neg},\\max} = \\min(0,\\ M(x))",
+  "M_max = M(x_M) at greatest |M|": "M_{\\max} = M(x_{M}) \\quad \\text{at greatest } |M|",
+  "x_M": "x_{M}",
+  // structural.beam.fixed_ended
+  "M_FA = w·L²/12 + P·a·b²/L², b = L − a": "M_{FA} = \\frac{w\\,L^{2}}{12} + \\frac{P\\,a\\,b^{2}}{L^{2}}, \\quad b = L - a",
+  "M_FB = w·L²/12 + P·a²·b/L²": "M_{FB} = \\frac{w\\,L^{2}}{12} + \\frac{P\\,a^{2}\\,b}{L^{2}}",
+  "R_A = w·L/2 + P·b²·(3a + b)/L³": "R_{A} = \\frac{w\\,L}{2} + \\frac{P\\,b^{2}\\,(3a + b)}{L^{3}}",
+  "R_B = w·L/2 + P·a²·(a + 3b)/L³": "R_{B} = \\frac{w\\,L}{2} + \\frac{P\\,a^{2}\\,(a + 3b)}{L^{3}}",
+  "y_w = −w·x²·(L − x)² / (24·EI)": "y_{w} = -\\frac{w\\,x^{2}\\,(L - x)^{2}}{24\\,EI}",
+  "y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a":
+    "y_{P} = -\\frac{P\\,b^{2}\\,x^{2}\\,(3a\\,L - (3a + b)\\,x)}{6\\,L^{3}\\,EI}, \\quad x \\le a",
+  "y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a":
+    "y_{P} = -\\frac{P\\,a^{2}\\,(L - x)^{2}\\,(3b\\,L - (3b + a)\\,(L - x))}{6\\,L^{3}\\,EI}, \\quad x > a",
+  // structural.beam.continuous
+  "R = support vertical reaction": "R = \\text{support vertical reaction}",
+  "M = support bending moment": "M = \\text{support bending moment}",
+  "|V|_max = max_k |V_k|_max": "|V|_{\\max} = \\max_{k} |V_{k}|_{\\max}",
+  "M_max = signed extreme bending moment": "M_{\\max} = \\text{signed extreme bending moment}",
   // structural.beam.simply_supported
   "R_A = w·L/2 + P·(L − a)/L": "R_{A} = \\frac{w\\,L}{2} + \\frac{P\\,(L - a)}{L}",
   "R_B = w·L/2 + P·a/L": "R_{B} = \\frac{w\\,L}{2} + \\frac{P\\,a}{L}",
@@ -185,9 +211,9 @@ const TRACE_TEX = {
   "Dep′ = Dep + c_E": "\\mathrm{Dep}' = \\mathrm{Dep} + c_{E}",
 };
 
-// Splits "segment 2: cut volume = …" into its item label and the formula text.
+// Splits "segment 2: cut volume = …" or "span 1: …" into its item label and the formula text.
 function splitStep(step) {
-  const m = /^((?:segment|leg|setup|point|station) \d+): (.*)$/.exec(step);
+  const m = /^((?:segment|leg|setup|point|station|span|support) \d+): (.*)$/.exec(step);
   return m ? { label: m[1], text: m[2] } : { label: null, text: step };
 }
 

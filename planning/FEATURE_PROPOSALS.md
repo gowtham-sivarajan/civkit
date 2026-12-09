@@ -513,7 +513,7 @@ conformance tests (reach); offline and permissive (independence). More calculato
 | **Strategic value** | Low–medium: the niche is crowded and CivKit's edge is not solver depth. |
 | **0.1 impact** | None. |
 | **Needs decision record** | Yes. |
-| **Ambition check** | Continuous beam only, later. Frames: **no**. |
+| **Ambition check** | Continuous beam only (`structural.beam.continuous` v1 implemented 2026-12-09 under D-32 / [ADR 0020](decisions/0020-continuous-beam.md) using an in-house `O(N)` tridiagonal slope-deflection solver). Frames: **no**. |
 
 ### Integrations and experience
 

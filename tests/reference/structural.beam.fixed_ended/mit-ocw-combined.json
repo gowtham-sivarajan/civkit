@@ -1,0 +1,52 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "mit-ocw-combined",
+  "title": "Clamped beam under superimposed UDL and central point load (MIT OCW 2.080J Lecture 5 + Udoeyo Ex 11.3 FEM)",
+  "source": {
+    "kind": "published",
+    "register_id": "S20",
+    "citation": "MIT OpenCourseWare 2.080J / 1.573J Structural Mechanics (Fall 2013), Lecture 5 eqs. (5.46a–b)–(5.47) & Udoeyo Ex 11.3 span BC (P = 120 kN, L = 6 m)",
+    "location": "Lecture 5 pp. 5-9–5-10 & Problem Set 7 Problem 8-2",
+    "licence": "CC BY-NC-SA 4.0",
+    "url": "https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/pages/lecture-notes/"
+  },
+  "request": {
+    "id": "structural.beam.fixed_ended",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 6, "unit": "m" },
+      "udl": { "value": 20, "unit": "kN/m" },
+      "point_load": { "value": 120, "unit": "kN" },
+      "point_load_position": { "value": 3, "unit": "m" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "second_moment": { "value": 200000000, "unit": "mm^4" },
+      "position": { "value": 3, "unit": "m" }
+    },
+    "output_units": {
+      "reaction_a": "kN",
+      "reaction_b": "kN",
+      "reaction_moment_a": "kN*m",
+      "reaction_moment_b": "kN*m",
+      "deflection": "mm",
+      "maximum_shear": "kN",
+      "maximum_positive_bending_moment": "kN*m",
+      "maximum_bending_moment": "kN*m",
+      "maximum_bending_moment_position": "m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 120, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "reaction_b": { "value": 120, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "reaction_moment_a": { "value": 150, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "reaction_moment_b": { "value": 150, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "deflection": { "value": -5.0625, "unit": "mm", "tolerance": { "absolute": 0.01 } },
+      "maximum_shear": { "value": 120, "unit": "kN", "tolerance": { "absolute": 0.01 } },
+      "maximum_positive_bending_moment": { "value": 120, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "maximum_bending_moment": { "value": -150, "unit": "kN*m", "tolerance": { "absolute": 0.01 } },
+      "maximum_bending_moment_position": { "value": 0, "unit": "m", "tolerance": { "absolute": 0.001 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): L = 6 m, w = 20 kN/m, P = 120 kN at a = 3 m (Udoeyo Ex 11.3 FEM_BC = P·L/8 = 90 kN·m superimposed with w·L^2/12 = 60 kN·m -> M_FA = M_FB = 150 kN·m), R_A = R_B = 120 kN, M_mid = w·L^2/24 + P·L/8 = 30 + 90 = +120 kN·m, and MIT 2.080J eq. (5.47) midspan deflection −(w·L^4/(384·EI) + P·L^3/(192·EI)) = −(1.6875 + 3.375) mm = −5.0625 mm for EI = 40,000 kN·m^2."
+}

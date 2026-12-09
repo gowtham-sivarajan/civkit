@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-09 04:33 IST by Google Gemini (runtime model ID unavailable).
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-09 17:50 IST by Google Gemini (runtime model ID unavailable).
 
 //! Structural calculations (`structural.beam.*`).
 //!
@@ -9,6 +9,20 @@
 //!   a full-span uniformly distributed load and one point load. Returns fixed-end reactions, deflection at a
 //!   requested point, free-end slope θ_B, maximum absolute shear, and signed bending moment at the station of
 //!   greatest absolute magnitude.
+//! - `structural.beam.overhanging` — a prismatic beam on supports A and B with optional left/right overhangs carrying
+//!   a full-beam UDL, an optional point load anywhere on the beam, and optional tip loads at the overhanging ends.
+//! - `structural.beam.fixed_ended` — a prismatic single-span beam fixed at both ends A and B carrying a full-span
+//!   UDL and one point load.
+//! - `structural.beam.continuous` — an Euler–Bernoulli continuous multi-span beam with per-span lengths, second
+//!   moments, UDLs, and point loads, and pinned or fixed outer supports.
+
+mod continuous;
+mod fixed_ended;
+mod overhanging;
+
+pub use continuous::ContinuousBeam;
+pub use fixed_ended::FixedEndedBeam;
+pub use overhanging::OverhangingBeam;
 
 use crate::{
     CalcError, Calculation, Context, Descriptor, ErrorCode, InputSpec, Inputs, OutputSpec, Outputs,
@@ -17,25 +31,25 @@ use crate::{
 use civkit_units::Dimension;
 use std::sync::LazyLock;
 
-const LENGTH: Dimension = Dimension::LENGTH;
-const FORCE: Dimension = Dimension::new(1, 1, -2, 0);
-const FORCE_PER_LENGTH: Dimension = Dimension::new(0, 1, -2, 0);
-const MOMENT: Dimension = Dimension::new(2, 1, -2, 0);
-const PRESSURE: Dimension = Dimension::new(-1, 1, -2, 0);
-const SECOND_MOMENT: Dimension = Dimension::new(4, 0, 0, 0);
+pub(super) const LENGTH: Dimension = Dimension::LENGTH;
+pub(super) const FORCE: Dimension = Dimension::new(1, 1, -2, 0);
+pub(super) const FORCE_PER_LENGTH: Dimension = Dimension::new(0, 1, -2, 0);
+pub(super) const MOMENT: Dimension = Dimension::new(2, 1, -2, 0);
+pub(super) const PRESSURE: Dimension = Dimension::new(-1, 1, -2, 0);
+pub(super) const SECOND_MOMENT: Dimension = Dimension::new(4, 0, 0, 0);
 
-struct In<'a> {
-    name: &'a str,
-    description: &'a str,
-    dimension: Dimension,
-    si: &'a str,
-    display: &'a str,
-    required: bool,
-    default: Option<f64>,
-    domain: Range,
+pub(super) struct In<'a> {
+    pub(super) name: &'a str,
+    pub(super) description: &'a str,
+    pub(super) dimension: Dimension,
+    pub(super) si: &'a str,
+    pub(super) display: &'a str,
+    pub(super) required: bool,
+    pub(super) default: Option<f64>,
+    pub(super) domain: Range,
 }
 
-fn input(i: In<'_>) -> InputSpec {
+pub(super) fn input(i: In<'_>) -> InputSpec {
     InputSpec {
         name: i.name.into(),
         description: i.description.into(),
@@ -50,7 +64,7 @@ fn input(i: In<'_>) -> InputSpec {
     }
 }
 
-fn output(
+pub(super) fn output(
     name: &str,
     description: &str,
     dimension: Dimension,
@@ -68,7 +82,7 @@ fn output(
 }
 
 /// Shared single-span beam inputs (span, full-span UDL, one point load, EI, and station x).
-fn beam_inputs(span_description: &str, support_label: &str) -> Vec<InputSpec> {
+pub(super) fn beam_inputs(span_description: &str, support_label: &str) -> Vec<InputSpec> {
     vec![
         input(In {
             name: "span",
@@ -249,7 +263,7 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
 });
 
 /// Divide by a positive multiple of EI without losing a finite result when its product overflows.
-fn divide_by_rigidity(numerator: f64, scale: f64, ei: f64) -> f64 {
+pub(super) fn divide_by_rigidity(numerator: f64, scale: f64, ei: f64) -> f64 {
     let denominator = scale * ei;
     if denominator.is_finite() {
         numerator / denominator
@@ -412,22 +426,185 @@ static CANTILEVER_BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
 });
 
 /// Validated SI beam parameters shared across single-span beam calculations.
-struct BeamParams {
+pub(super) struct BeamParams {
+    pub(super) l: f64,
+    pub(super) w: f64,
+    pub(super) p: f64,
+    pub(super) a: f64,
+    pub(super) ei: f64,
+    pub(super) x: f64,
+}
+
+/// Normalize `-0.0` to `+0.0` so boundary and zero-load outputs remain sign-clean.
+pub(super) fn clean_zero(value: f64) -> f64 {
+    if value == 0.0 { 0.0 } else { value }
+}
+
+/// Parse optional `point_load_position` and verify bounds `0 ≤ a ≤ limit` when required or provided.
+pub(super) fn validate_point_load_position(
+    inputs: &Inputs,
+    p: f64,
+    limit: f64,
+    limit_label: &str,
+    errors: &mut Vec<CalcError>,
+) -> f64 {
+    match inputs.get("point_load_position") {
+        Some(a) if a > limit => {
+            errors.push(CalcError::for_input(
+                ErrorCode::OutOfDomain,
+                "point_load_position",
+                format!("point_load_position {a} m is beyond {limit_label} ({limit} m)"),
+            ));
+            a
+        }
+        Some(a) => a,
+        None if p > 0.0 => {
+            errors.push(CalcError::for_input(
+                ErrorCode::MissingInput,
+                "point_load_position",
+                "point_load_position is required when point_load is greater than 0",
+            ));
+            0.0
+        }
+        None => 0.0,
+    }
+}
+
+/// Validate and compute finite positive flexural rigidity `E·I`.
+pub(super) fn validate_rigidity(
+    e: f64,
+    i: f64,
+    list_index: Option<usize>,
+) -> Result<f64, CalcError> {
+    let ei = e * i;
+    if !ei.is_finite() || ei <= 0.0 {
+        let mut err = if let Some(k) = list_index {
+            CalcError::for_input(
+                ErrorCode::OutOfDomain,
+                "second_moments",
+                format!(
+                    "span {}: flexural rigidity E·I is outside the positive numeric range of the calculation",
+                    k + 1
+                ),
+            )
+        } else {
+            CalcError::new(
+                ErrorCode::OutOfDomain,
+                "flexural rigidity E·I is outside the positive numeric range of the calculation",
+            )
+        };
+        err.index = list_index;
+        return Err(err);
+    }
+    Ok(ei)
+}
+
+/// Reject non-finite intermediate/output beam values uniformly as out-of-domain.
+pub(super) fn check_all_finite(values: &[f64]) -> Result<(), CalcError> {
+    if values.iter().any(|value| !value.is_finite()) {
+        return Err(CalcError::new(
+            ErrorCode::OutOfDomain,
+            "the beam reactions, deformations, maximum shear, or maximum moment are outside the numeric range of the calculation",
+        ));
+    }
+    Ok(())
+}
+
+/// Pick the `(x, M)` station with greatest `|M|` (smallest `x` on ties), returning `(signed_M, x)`.
+pub(super) fn signed_extreme_moment(samples: &[(f64, f64)]) -> (f64, f64) {
+    let mut best_x = samples[0].0;
+    let mut best_m = clean_zero(samples[0].1);
+    for &(x, m_raw) in &samples[1..] {
+        let m = clean_zero(m_raw);
+        let mag = m.abs();
+        let best_mag = best_m.abs();
+        if mag > best_mag || ((mag - best_mag).abs() <= 0.0 && x < best_x) {
+            best_x = x;
+            best_m = m;
+        }
+    }
+    (clean_zero(best_m), clean_zero(best_x))
+}
+
+/// Peak shear and bending moment summary across one prismatic span `[0, L]` with known end actions.
+pub(super) struct SpanExtrema {
+    pub(super) max_shear: f64,
+    pub(super) max_shear_pos: f64,
+    pub(super) max_pos_moment: f64,
+    pub(super) moment_samples: Vec<(f64, f64)>,
+}
+
+/// Evaluate open-interior shear and moment extrema on `[0, l]` given internal `V(0+)` and end moments `M(0), M(L)`.
+pub(super) fn smooth_span_extrema(
     l: f64,
     w: f64,
     p: f64,
     a: f64,
-    ei: f64,
-    x: f64,
-}
-
-/// Normalize `-0.0` to `+0.0` so boundary and zero-load outputs remain sign-clean.
-fn clean_zero(value: f64) -> f64 {
-    if value == 0.0 { 0.0 } else { value }
+    v_start_plus: f64,
+    m_start: f64,
+    m_end: f64,
+) -> SpanExtrema {
+    let interior_point = p > 0.0 && a > 0.0 && a < l;
+    let (v_max, v_pos, mut m_samples) = if interior_point {
+        let v_a_minus = v_start_plus - w * a;
+        let v_a_plus = v_a_minus - p;
+        let v_end_minus = v_a_plus - w * (l - a);
+        let shear_pts = [
+            (0.0, v_start_plus),
+            (a, v_a_minus),
+            (a, v_a_plus),
+            (l, v_end_minus),
+        ];
+        let mut best_vp = shear_pts[0];
+        for pt in shear_pts.into_iter().skip(1) {
+            if pt.1.abs() > best_vp.1.abs() {
+                best_vp = pt;
+            }
+        }
+        let m_at_a = m_start + v_start_plus * a - 0.5 * w * a * a;
+        let mut ms = vec![(0.0, m_start), (a, m_at_a), (l, m_end)];
+        if w > 0.0 {
+            let x1 = v_start_plus / w;
+            if x1.is_finite() && x1 > 0.0 && x1 < a {
+                ms.push((x1, m_start + v_start_plus * x1 - 0.5 * w * x1 * x1));
+            }
+            let x2 = (v_start_plus - p) / w;
+            if x2.is_finite() && x2 > a && x2 < l {
+                ms.push((
+                    x2,
+                    m_start + v_start_plus * x2 - 0.5 * w * x2 * x2 - p * (x2 - a),
+                ));
+            }
+        }
+        (best_vp.1.abs(), best_vp.0, ms)
+    } else {
+        let v_end_minus = v_start_plus - w * l;
+        let (v_max, v_pos) = if v_start_plus.abs() >= v_end_minus.abs() {
+            (v_start_plus.abs(), 0.0)
+        } else {
+            (v_end_minus.abs(), l)
+        };
+        let mut ms = vec![(0.0, m_start), (l, m_end)];
+        if w > 0.0 {
+            let x0 = v_start_plus / w;
+            if x0.is_finite() && x0 > 0.0 && x0 < l {
+                ms.push((x0, m_start + v_start_plus * x0 - 0.5 * w * x0 * x0));
+            }
+        }
+        (v_max, v_pos, ms)
+    };
+    m_samples.sort_by(|left, right| left.0.total_cmp(&right.0));
+    let max_pos_moment = clean_zero(m_samples.iter().map(|&(_, m)| m).fold(0.0_f64, f64::max));
+    SpanExtrema {
+        max_shear: clean_zero(v_max),
+        max_shear_pos: clean_zero(v_pos),
+        max_pos_moment,
+        moment_samples: m_samples,
+    }
 }
 
 /// Parse and domain-check single-span beam inputs (position, conditional `a`, and positive `E·I`).
-fn parse_beam_params(inputs: &Inputs) -> Result<BeamParams, CalcError> {
+pub(super) fn parse_beam_params(inputs: &Inputs) -> Result<BeamParams, CalcError> {
     let l = inputs.require("span")?;
     let w = inputs.require("udl")?;
     let p = inputs.require("point_load")?;
@@ -444,37 +621,12 @@ fn parse_beam_params(inputs: &Inputs) -> Result<BeamParams, CalcError> {
         ));
     }
     // The position of the point load matters only when there is a point load.
-    let a = match inputs.get("point_load_position") {
-        Some(a) if a > l => {
-            errors.push(CalcError::for_input(
-                ErrorCode::OutOfDomain,
-                "point_load_position",
-                format!("point_load_position {a} m is beyond the span of {l} m"),
-            ));
-            a
-        }
-        Some(a) => a,
-        None if p > 0.0 => {
-            errors.push(CalcError::for_input(
-                ErrorCode::MissingInput,
-                "point_load_position",
-                "point_load_position is required when point_load is greater than 0",
-            ));
-            0.0
-        }
-        None => 0.0,
-    };
+    let a = validate_point_load_position(inputs, p, l, "the span", &mut errors);
     if let Some(first) = errors.into_iter().next() {
         // compute() returns one error; the registry has already reported every per-input problem.
         return Err(first);
     }
-    let ei = e * i;
-    if !ei.is_finite() || ei <= 0.0 {
-        return Err(CalcError::new(
-            ErrorCode::OutOfDomain,
-            "flexural rigidity E·I is outside the positive numeric range of the calculation",
-        ));
-    }
+    let ei = validate_rigidity(e, i, None)?;
     Ok(BeamParams { l, w, p, a, ei, x })
 }
 

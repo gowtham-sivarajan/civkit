@@ -1,0 +1,51 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:52 IST",
+  "case": "udoeyo-ex11-3-offcenter",
+  "title": "Fixed-ended beam under eccentric point load: asymmetric FEMs, reactions, and deflection (Udoeyo Ex 11.3)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Ch. 11 Example 11.3 FEM step",
+    "location": "§1.11 Example 11.3 (span AB: L = 6 m, P = 250 kN at a = 2 m, b = 4 m)",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.fixed_ended",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 6, "unit": "m" },
+      "point_load": { "value": 250, "unit": "kN" },
+      "point_load_position": { "value": 2, "unit": "m" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "second_moment": { "value": 200000000, "unit": "mm^4" },
+      "position": { "value": 2, "unit": "m" }
+    },
+    "output_units": {
+      "reaction_a": "kN",
+      "reaction_b": "kN",
+      "reaction_moment_a": "kN*m",
+      "reaction_moment_b": "kN*m",
+      "deflection": "mm",
+      "maximum_shear": "kN",
+      "maximum_positive_bending_moment": "kN*m",
+      "maximum_bending_moment": "kN*m",
+      "maximum_bending_moment_position": "m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 185.185185, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "reaction_b": { "value": 64.814815, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "reaction_moment_a": { "value": 222.22, "unit": "kN*m", "tolerance": { "absolute": 0.2 } },
+      "reaction_moment_b": { "value": 111.1, "unit": "kN*m", "tolerance": { "absolute": 0.2 } },
+      "deflection": { "value": -4.938272, "unit": "mm", "tolerance": { "absolute": 0.01 } },
+      "maximum_shear": { "value": 185.185185, "unit": "kN", "tolerance": { "absolute": 0.1 } },
+      "maximum_positive_bending_moment": { "value": 148.148148, "unit": "kN*m", "tolerance": { "absolute": 0.1 } },
+      "maximum_bending_moment": { "value": -222.22, "unit": "kN*m", "tolerance": { "absolute": 0.2 } },
+      "maximum_bending_moment_position": { "value": 0, "unit": "m", "tolerance": { "absolute": 0.001 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by Python script (2026-12-09): L = 6 m, P = 250 kN at a = 2 m (b = 4 m), EI = 40,000 kN·m^2. Udoeyo Ex 11.3 prints FEM_AB = 250·2·4^2/6^2 = 222.22 kN·m and FEM_BA = 250·2^2·4/6^2 = 111.1 kN·m (exact 111.1111, tolerance 0.2 kN·m accommodates book 1 d.p. rounding on FEM_BA). Closed-form reactions R_A = 5000/27 = 185.1852 kN, R_B = 1750/27 = 64.8148 kN, sagging moment at x = 2 m is 148.1481 kN·m, and load-point deflection is −P·a^3·b^3/(3·L^3·EI) = −4.938272 mm."
+}
