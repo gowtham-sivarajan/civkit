@@ -80,7 +80,7 @@ dependencies = [
  "peak_alloc",
  "proptest",
  "serde_json",
- "uncad-model",
+ "uncad-model 0.12.0",
  "undxf",
 ]
 
@@ -839,14 +839,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "undxf"
-version = "0.11.0"
+name = "uncad-model"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4a9917529b8d35629ae9b95f08cc0e59ea6e99b7600ed50f34674e5f1304b04"
+checksum = "fac8bc9e8489068d701a3b1d1e31d4a1d679acce59598ec2535ea8e8eb897180"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "undxf"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4308749dd510c16987c1383bd83f3e8f464ab89bdf16733546e2e2e2abe3b52"
 dependencies = [
  "encoding_rs",
  "serde",
- "uncad-model",
+ "uncad-model 0.13.0",
 ]
 
 [[package]]
