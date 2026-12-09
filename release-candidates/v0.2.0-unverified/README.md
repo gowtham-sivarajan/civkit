@@ -1,16 +1,20 @@
 # CivKit 0.2.0 Windows candidates
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 00:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 > CivKit 0.2.0 is released. These packages are explicitly **unverified in AutoCAD and Civil 3D**. Their in-host
 > verification is deferred to a later CAD release. The filenames preserve this status.
 
-These ZIPs contain the Windows x64 binaries built with .NET SDK 10.0.404 from commit
+The tagged `v0.2.0` GitHub Release archives contain Windows x64 binaries built with .NET SDK 10.0.404 from commit
 [`9b4d861`](https://github.com/gowtham-sivarajan/civkit/commit/9b4d861c464b8c50d21d0cc95c5b705837cd3018).
-Both plugin builds completed with zero warnings and errors, and the Windows managed smoke test passed
-on DXF fixtures F1–F5. Fresh Rust and Python dependency audits passed. No Autodesk host acceptance check has been
-performed. See the [release notes](../../docs/RELEASE_NOTES_v0.2.0.md) for scope, downloads, checksums, and status.
-[SDK build and packaging run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47045909742).
+See the [release notes](../../docs/RELEASE_NOTES_v0.2.0.md) for the frozen release downloads and checksums.
+
+The working-tree ZIPs and [SHA256SUMS.txt](SHA256SUMS.txt) here were refreshed locally on 2026-12-09 from Release x64
+builds compiled with zero warnings and errors via VS 2026 Roslyn `csc.exe` on `.NET 10.0.12` against the installed
+Autodesk AutoCAD 2027 managed references (`AcCoreMgd.dll`, `AcDbMgd.dll`, `AcMgd.dll`) paired with the rebuilt
+`target/release/civkit_ffi.dll` and verified through `CivKit.CadSmoke` on DXF fixtures F1–F5. No live AutoCAD or
+Civil 3D host acceptance check has been performed. See the
+[acceptance checklist](../../integrations/autocad/README.md#in-host-acceptance-checklist).
 
 | File | Contents |
 |---|---|

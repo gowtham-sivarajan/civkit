@@ -37,19 +37,17 @@ def add_matlab_source(archive):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--windows-wheel", type=Path, help="CivKit Windows x64 abi3 wheel from maturin")
-    parser.add_argument("--windows-mcp", type=Path, help="CivKit Windows x64 MCP executable from cargo")
+    parser.add_argument("--wheel", "--windows-wheel", dest="wheel", type=Path, help="CivKit CPython 3.11+ abi3 wheel from maturin")
+    parser.add_argument("--mcp", "--windows-mcp", dest="mcp", type=Path, help="CivKit MCP executable from cargo")
     parser.add_argument("--matlab-toolbox", type=Path, help="CivKit.mltbx from buildCivKitToolbox")
     args = parser.parse_args()
-    if bool(args.windows_wheel) != bool(args.windows_mcp) or (
-        args.windows_wheel and sys.platform != "win32"
+    if bool(args.wheel) != bool(args.mcp):
+        parser.error("Provide --wheel and --mcp together.")
+    if args.wheel and not (
+        args.wheel.name.startswith("civkit-")
+        and args.wheel.name.endswith(".whl")
     ):
-        parser.error("Provide --windows-wheel and --windows-mcp together on Windows.")
-    if args.windows_wheel and not (
-        args.windows_wheel.name.startswith("civkit-")
-        and args.windows_wheel.name.endswith("-cp311-abi3-win_amd64.whl")
-    ):
-        parser.error("The wheel must be a CPython 3.11+ Windows x64 CivKit wheel.")
+        parser.error("The wheel must be a CivKit Python wheel (.whl).")
     if args.matlab_toolbox and args.matlab_toolbox.suffix != ".mltbx":
         parser.error("--matlab-toolbox must point to a MATLAB toolbox package.")
 
@@ -89,18 +87,20 @@ def main():
         for host in ("autocad", "civil3d"):
             name = f"civkit-0.2.0-{host}-windows-x64-unverified.zip"
             register(CAD_RELEASE / name, f"cad/{name}")
-    if args.windows_wheel:
-        stage(args.windows_wheel, f"python/{args.windows_wheel.name}")
+    if args.wheel:
+        stage(args.wheel, f"python/{args.wheel.name}")
         wheel_name = "python/wheel-name.txt"
-        (OUT / wheel_name).write_text(args.windows_wheel.name + "\n", encoding="ascii")
+        (OUT / wheel_name).write_text(args.wheel.name + "\n", encoding="ascii")
         register(OUT / wheel_name, wheel_name)
-        stage(args.windows_mcp, "mcp/civkit-mcp.exe")
-        offline = "matlab/CivKit-MATLAB-Windows-x64-offline.zip"
+        mcp_name = "civkit-mcp.exe" if sys.platform == "win32" else "civkit-mcp"
+        stage(args.mcp, f"mcp/{mcp_name}")
+        offline_name = "CivKit-MATLAB-Windows-x64-offline.zip" if sys.platform == "win32" else "CivKit-MATLAB-offline.zip"
+        offline = f"matlab/{offline_name}"
         with ZipFile(OUT / offline, "w") as archive:
             add_matlab_source(archive)
             if args.matlab_toolbox:
                 write_file(archive, args.matlab_toolbox, "CivKit.mltbx")
-            write_file(archive, args.windows_wheel, args.windows_wheel.name)
+            write_file(archive, args.wheel, args.wheel.name)
         register(OUT / offline, offline)
 
     config = {"bundle": {"resources": resources}}

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -47,6 +47,8 @@ Order agreed 2026-11-25. The units parser is infrastructure: it is finished and 
 | 2D | Integration and regression | Full test suite, dependency checks and cross-platform CI pass; tag `phase-2-done` | ✅ 2026-11-26: review done ([PHASE_2D_REVIEW.md](PHASE_2D_REVIEW.md)); CI green on `948a49a` (all nine jobs); D3 and D4 decided (D-24, D-25, [ADR 0012](decisions/0012-validity-basis-and-beam-scope.md)). Tag `phase-2-done` held until CI has checked the latest commit (the green run on `948a49a` predates D-24 and D-25), which waits for pushing to resume (the maintainer, 2026-11-26) |
 
 Beam maximum shear and moment (D-25, [ADR 0012](decisions/0012-validity-basis-and-beam-scope.md)): originally deferred from 0.1 after the 2026-11-25 search. **Resolved 2026-12-07:** S19 provided a qualifying combined-load worked example (C10); maximum absolute shear and positive bending moment were added to `structural.beam.simply_supported` as outputs with stations.
+
+Beam type expansion ([BEAM_TYPES_PROPOSAL.md](BEAM_TYPES_PROPOSAL.md)): **Stage 1 implemented 2026-12-09** (`structural.beam.cantilever` v1, D-29, [ADR 0017](decisions/0017-cantilever-beam.md), verified against S5 Examples 7.11 and 4.2 as C11–C12). Stage 2 (overhanging beam), Stage 3 (fixed-ended beam), and Stage 4 (continuous beam) remain planned.
 
 ## Phase 3 — Python and MCP
 
@@ -142,19 +144,16 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 
 ## Phase 5 — AutoCAD / Civil 3D → 0.2
 
-**Release 0.2.0 published.** AutoCAD 2027 and Civil 3D 2027 in-host verification is explicitly deferred to a later CAD
-release. The release notes and integration guide keep the host checks marked unverified.
+**Release 0.2.0 published.** On 2026-12-09, both Release x64 plugin pairs (`CivKit.AutoCAD.dll`, `CivKit.Civil3D.dll`, and `civkit_ffi.dll`) compiled against Autodesk AutoCAD 2027 managed references with zero warnings and passed `CivKit.CadSmoke` F1–F5 locally via VS 2026 Roslyn `csc.exe` on `.NET 10.0.12`. AutoCAD 2027 and Civil 3D 2027 live in-host verification remains explicitly deferred; the candidate packages keep the `-unverified` suffix until manual host checks pass.
 
 1. `civkit-ffi` C ABI.
 2. AutoCAD 2027 plugin (.NET 10): entity → neutral model translation, read-only commands, results display.
 3. Civil 3D project referencing the AutoCAD shared project.
-4. Manual in-host test checklist — deferred to a later CAD release; all host acceptance items remain open.
+4. Manual in-host test checklist — deferred to a later CAD release; all live host acceptance items remain open.
 
 ## Phase 6 — Desktop app
 
-**0.3.0-alpha.1 released.** Tauri 2 hosts registry-generated calculation forms, SQLite history, and the DXF plan and report
-workspace. The [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the Windows
-x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage.
+**0.3.0-alpha.1 released; post-alpha working tree fixes landed 2026-12-09.** Tauri 2 hosts 12 registry-generated calculation forms (including `structural.beam.cantilever`), SQLite history, and the DXF plan and report workspace. Post-alpha local fixes completed `fluids.pipe.darcy_weisbach_head_loss` and cantilever equation traces, unit-dropdown coverage across Desktop and VS Code (`m^2/s`, `m^3/s`, `N*m`, `m^3`, `m/s`), Desktop `src-tauri` Clippy cleanliness, and cross-platform wheel/MCP bundling support in `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml`. The earlier [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the alpha Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage packages.
 
 The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) tracks clean installs, offline and content
 security policy checks, accessibility, editor host verification, and macOS signing.

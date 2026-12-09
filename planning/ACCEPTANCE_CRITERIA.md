@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -66,19 +66,24 @@
   [Python audit job](https://github.com/gowtham-sivarajan/civkit/actions/runs/46951354231/job/144038093151).
 - [x] Published [CivKit 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0) with the
   Windows x64 packages, SHA-256 checksums, and an explicit unverified-host notice.
+- [x] Both CAD release plugin pairs (`CivKit.AutoCAD.dll`, `CivKit.Civil3D.dll`, and `civkit_ffi.dll`) compiled in
+  Release x64 against installed Autodesk AutoCAD 2027 managed references with zero warnings and errors and passed
+  `CivKit.CadSmoke` on F1–F5 locally on 2026-12-09 (compiled with VS 2026 Roslyn `csc.exe` on `.NET 10.0.12` because
+  the `.NET 10 SDK` is absent on this machine; candidate archives in `release-candidates/v0.2.0-unverified/` refreshed
+  while keeping their `-unverified` suffix).
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
-The two unchecked host items above are intentionally deferred and are not represented as passed in this release.
+The two unchecked live host items above remain deferred and are not represented as passed in this release.
 
-### Phase 6 — Desktop app → **0.3.0-alpha.1 released**
+### Phase 6 — Desktop app → **0.3.0-alpha.1 released (post-alpha fixes in working tree)**
 
-- [x] Registry-generated forms cover all eleven calculations. SQLite history reopens saved work and retains drawing CSV schedules.
-- [x] Desktop build and four native tests passed per platform. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767)
-  uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums.
+- [x] Registry-generated forms cover all twelve calculations (eleven in `0.3.0-alpha.1` plus `structural.beam.cantilever` v1 added 2026-12-09). SQLite history reopens saved work and retains drawing CSV schedules. Desktop Rust `src-tauri` passes `cargo clippy --all-targets -- -D warnings`, `equations.js` renders all 12 equation traces cleanly, and unit dropdowns cover every domain unit across Desktop and VS Code.
+- [x] Desktop build and four native tests passed per platform for the `0.3.0-alpha.1` tag. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767)
+  uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums; `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml` now support cross-platform wheel/MCP bundling (refreshed installers still to be built).
 - [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)
   with permanent Windows, macOS, and Linux installer downloads.
-- [ ] On clean Windows, macOS, and Linux installs, run the eleven forms offline, review a DXF, save and reopen its CSV,
+- [ ] On clean Windows, macOS, and Linux installs (with refreshed installers carrying all twelve calculations and UI fixes), run all twelve forms offline, review a DXF, save and reopen its CSV,
   and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
 - [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
 - [x] Complete the live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
@@ -120,7 +125,7 @@ The two unchecked host items above are intentionally deferred and are not repres
 - [X] Edge cases: zero, validity-range limits, invalid inputs (correct error codes), alternative units.
 - [x] Human review of all seven [generated calculation pages](../docs/calculations/README.md). *The maintainer approved review B on 2026-12-02 at `15142f4`, after confirming that the beam page shows both point-load deflection branches and the traverse page explains the leg CD erratum and the skipped source comparisons. The calculation code review and X2 fuzz triage are tracked separately.*
 - [x] Human calculation implementation review recorded for every 0.1 calculation. D6 covers the shared registry and levelling. On 2026-12-02, the maintainer approved the remaining calculation modules after correction of the beam's false rejection of finite results. See [the follow-up record](PHASE_2D_REVIEW.md#7-calculation-implementation-follow-up).
-- [x] Engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md).
+- [x] Human engineering review of C1–C9 approved; see [REFERENCE_CASES.md](REFERENCE_CASES.md). *(Post-0.1 additions — the 2026-12-07 calculations, C10, and Stage 1 cantilever C11–C12 — remain pending human code and engineering review.)*
 
 ## 4. Per-integration checklist
 

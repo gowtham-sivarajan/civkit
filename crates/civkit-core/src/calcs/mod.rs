@@ -25,6 +25,7 @@ pub fn builtins() -> Vec<Box<dyn Calculation>> {
         Box::new(fluids::ManningNormalDepth),
         Box::new(fluids::DarcyWeisbachSinglePipe),
         Box::new(structural::SimplySupportedBeam),
+        Box::new(structural::CantileverBeam),
         Box::new(surveying::TraverseCompassRule),
         Box::new(levelling::HeightOfInstrument),
         Box::new(levelling::RiseAndFall),

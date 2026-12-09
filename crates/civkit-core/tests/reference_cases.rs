@@ -542,7 +542,10 @@ fn every_reference_case_records_how_it_was_verified() {
             .as_str()
             .unwrap_or_default()
             .to_lowercase();
-        if !provenance.contains("claude") && !provenance.contains("gpt-") {
+        if !provenance.contains("claude")
+            && !provenance.contains("gpt-")
+            && !provenance.contains("gemini")
+        {
             problems.push(format!("{}: provenance names no model", file.display()));
         }
     }

@@ -282,6 +282,8 @@ async fn open_csv_file(path: String, workspaces: State<'_, Arc<Workspaces>>) -> 
     .map_err(|error| format!("Could not open the CSV file: {error}"))?
 }
 
+// Tauri injects the Window and two State handles alongside the frontend arguments.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 async fn export_csv(
     window: Window,
@@ -377,13 +379,13 @@ fn main() {
         .manage(desktop_orb::DesktopOrb::default())
         .manage(host_tools::JupyterProcess::default())
         .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                if let Some(orb) = window
+            if window.label() == "main"
+                && matches!(event, tauri::WindowEvent::Destroyed)
+                && let Some(orb) = window
                     .app_handle()
                     .get_webview_window(desktop_orb::ORB_WINDOW)
-                {
-                    let _ = orb.destroy();
-                }
+            {
+                let _ = orb.destroy();
             }
         })
         .invoke_handler(tauri::generate_handler![

@@ -4,24 +4,44 @@ const closure = "surveying.levelling.closure_adjustment";
 const titles = {
   [earthwork]: "Earthwork volume",
   [closure]: "Levelling closure",
+  "fluids.open_channel.manning_normal_depth": "Trapezoidal channel normal depth",
   "fluids.open_channel.manning_trapezoidal": "Trapezoidal channel flow",
+  "fluids.pipe.darcy_weisbach_head_loss": "Single-pipe head loss",
+  "quantities.earthwork.prismoidal": "Prismoidal earthwork volume",
+  "structural.beam.cantilever": "Cantilever beam",
   "structural.beam.simply_supported": "Simply supported beam",
   "surveying.levelling.height_of_instrument": "Height-of-instrument levelling",
   "surveying.levelling.rise_and_fall": "Rise-and-fall levelling",
   "surveying.traverse.compass_rule": "Closed traverse",
+  "transportation.roadway.parabolic_vertical_curve": "Parabolic vertical curve",
 };
 const labels = {
   chainages: "Chainage", cut_areas: "Cut area", fill_areas: "Fill area",
-  elevations: "Observed elevation", section_lengths: "Section length",
+  lengths: "Length", start_areas: "Start area", midpoint_areas: "Midpoint area", end_areas: "End area",
+  stations: "Station", elevations: "Observed elevation", section_lengths: "Section length",
   bearings: "Bearing", distances: "Distance", backsights: "Backsight", foresights: "Foresight",
   udl: "Uniformly distributed load", manning_n: "Manning roughness",
   average_end_area: "Average end area", pyramid_at_zero_end: "Pyramid at zero end",
 };
-const groupTitles = { stations: "Station inputs", points: "Observations", setups: "Instrument setups", legs: "Traverse legs" };
+const groupTitles = {
+  stations: "Station inputs",
+  segments: "Segment inputs",
+  points: "Observations",
+  setups: "Instrument setups",
+  legs: "Traverse legs",
+};
 const unitChoices = {
-  m: ["m", "mm", "cm", "km", "ft", "in", "yd"], "m^2": ["m^2", "mm^2", "ft^2", "ha"],
-  "m^4": ["m^4", "mm^4", "in^4"], "N/m": ["N/m", "kN/m", "kip/ft"],
-  N: ["N", "kN", "kip", "lbf"], Pa: ["Pa", "kPa", "MPa", "GPa", "psi", "ksi"],
+  m: ["m", "mm", "cm", "km", "ft", "in", "yd"],
+  "m^2": ["m^2", "mm^2", "ft^2", "ha", "acre"],
+  "m^3": ["m^3", "ft^3", "yd^3"],
+  "m^4": ["m^4", "mm^4", "in^4"],
+  "m/s": ["m/s", "ft/s"],
+  "m^2/s": ["m^2/s", "mm^2/s", "cm^2/s", "ft^2/s", "in^2/s"],
+  "m^3/s": ["m^3/s", "L/s", "ft^3/s", "gal_us/min", "gal_imp/min"],
+  "N/m": ["N/m", "kN/m", "kip/ft"],
+  N: ["N", "kN", "kip", "lbf"],
+  "N*m": ["kN*m", "N*m", "MN*m", "kip*ft", "lbf*ft", "lbf*in"],
+  Pa: ["Pa", "kPa", "MPa", "GPa", "psi", "ksi"],
   rad: ["rad", "deg", "grad"],
 };
 const numberText = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 12 });

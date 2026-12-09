@@ -2,11 +2,9 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 >
-> **Status:** Release 0.1 shipped the original seven calculations. CivKit now has eleven registered calculations,
-> each tested against published reference cases. They can be used from Rust, from the `civkit` Python package and from
-> the `civkit-mcp` server for AI
+> **Status:** Release 0.1 shipped the original seven calculations and `v0.3.0-alpha.1` shipped eleven. The working tree now has twelve registered calculations (adding Stage 1 `structural.beam.cantilever`, D-29), each tested against published reference cases; human engineering review remains pending for the 2026-12-07 calculation expansion and cantilever beam. Calculations run from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
 > assistants, with identical results. The Windows release MCP executable also passed a local stdio smoke check on
 > 2026-12-04; Codex client setup is per-machine. [MCP setup and verification](integrations/mcp/README.md).
 > [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
@@ -27,13 +25,16 @@
 > - Release prerequisites already green: the disclaimer is shown by every interface, and the whole test suite runs in CI with
 >   networking disabled (both green in CI).
 >
-> **0.2.0 released:** Windows x64 AutoCAD 2027 and Civil 3D 2027 plugin packages are published. Their Autodesk
-> in-host verification is explicitly deferred to a later CAD release; these packages have only passed the documented
-> native and managed smoke checks. [Release notes and downloads](docs/RELEASE_NOTES_v0.2.0.md).
+> **0.2.0 released:** Windows x64 AutoCAD 2027 and Civil 3D 2027 plugin packages are published (working-tree Release
+> DLL pairs also built cleanly against installed AutoCAD 2027 managed references and passed `CivKit.CadSmoke` F1–F5 on
+> 2026-12-09). Their live Autodesk in-host verification remains explicitly deferred to a later CAD release; these packages
+> carry the `-unverified` suffix until host checks pass. [Release notes and downloads](docs/RELEASE_NOTES_v0.2.0.md).
 >
-> **0.3.0-alpha.1 released:** Desktop installers are available for Windows x64, macOS Intel and Apple Silicon,
-> and Linux x64. Clean-machine and offline acceptance, full accessibility checks, the signed Xcode test, and macOS
-> package signing and notarization remain open for a later stable release. [Downloads and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
+> **0.3.0-alpha.1 released (post-alpha fixes in working tree):** Desktop installers are available for Windows x64,
+> macOS Intel and Apple Silicon, and Linux x64 (`v0.3.0-alpha.1` predates Stage 1 cantilever and the 2026-12-09
+> Desktop/VS Code trace, dropdown, Clippy, and cross-platform bundling fixes). Refreshed installers, clean-machine and
+> offline acceptance, full accessibility checks, the signed Xcode test, and macOS package signing and notarization
+> remain open for a later stable release. [Downloads and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 >
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
 

@@ -72,10 +72,9 @@ jobs:
             librsvg2-dev libxdo-dev libssl-dev libsqlite3-dev patchelf
       - name: Set up Rust
         run: |
-          rustup toolchain install stable --profile minimal --target "$CIVKIT_RUST_TARGETS"
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target "$CIVKIT_RUST_TARGETS"
           rustup default stable
-      - name: Build Windows integration binaries
-        if: runner.os == 'Windows'
+      - name: Build integration binaries
         run: |
           python -m pip install maturin==1.16.0
           python -m maturin build --release --locked --manifest-path bindings/python/Cargo.toml \
@@ -83,19 +82,17 @@ jobs:
           cargo build --locked --release -p civkit-mcp
       - name: Stage desktop integration packages
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            wheels=(dist/desktop-inputs/wheel/*-cp311-abi3-win_amd64.whl)
-            [[ ${#wheels[@]} -eq 1 && -f "${wheels[0]}" ]]
-            python tools/package_desktop_integrations.py --windows-wheel "${wheels[0]}" \
-              --windows-mcp target/release/civkit-mcp.exe
-          else
-            python tools/package_desktop_integrations.py
-          fi
-      - name: Build the frontend and run desktop tests
+          wheels=(dist/desktop-inputs/wheel/civkit-*.whl)
+          [[ ${#wheels[@]} -eq 1 && -f "${wheels[0]}" ]]
+          if [ "$RUNNER_OS" = "Windows" ]; then MCP_BIN=target/release/civkit-mcp.exe; else MCP_BIN=target/release/civkit-mcp; fi
+          python tools/package_desktop_integrations.py --wheel "${wheels[0]}" --mcp "$MCP_BIN"
+      - name: Build the frontend and run desktop checks
         working-directory: apps/desktop
         run: |
           npm ci
           npm run build
+          cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
       - name: Bundle the installer
         working-directory: apps/desktop

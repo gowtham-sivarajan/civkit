@@ -95,9 +95,11 @@ const UNIT_CHOICES = {
   "m^3": ["m^3", "ft^3", "yd^3"],
   "m^4": ["mm^4", "m^4", "in^4"],
   "m/s": ["m/s", "ft/s"],
-  "m^3/s": ["m^3/s", "ft^3/s"],
+  "m^2/s": ["m^2/s", "mm^2/s", "cm^2/s", "ft^2/s", "in^2/s"],
+  "m^3/s": ["m^3/s", "L/s", "ft^3/s", "gal_us/min", "gal_imp/min"],
   "N": ["kN", "N", "kip", "lbf"],
   "N/m": ["kN/m", "N/m", "kip/ft"],
+  "N*m": ["kN*m", "N*m", "MN*m", "kip*ft", "lbf*ft", "lbf*in"],
   "Pa": ["GPa", "MPa", "kPa", "Pa", "psi", "ksi"],
   "rad": ["deg", "rad", "grad"],
 };

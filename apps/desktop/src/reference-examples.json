@@ -368,6 +368,57 @@
       "refused": false
     },
     {
+      "key": "cantilever:udoeyo-ex7-11",
+      "request": {
+        "id": "structural.beam.cantilever",
+        "version": 1,
+        "inputs": {
+          "span": { "value": 12, "unit": "ft" },
+          "point_load": { "value": 3, "unit": "kip" },
+          "point_load_position": { "value": 12, "unit": "ft" },
+          "elastic_modulus": { "value": 29000, "unit": "ksi" },
+          "second_moment": { "value": 280, "unit": "in^4" },
+          "position": { "value": 12, "unit": "ft" }
+        },
+        "output_units": {
+          "reaction_a": "kip",
+          "reaction_moment_a": "kip*ft",
+          "deflection": "in",
+          "free_end_slope": "rad",
+          "maximum_shear": "kip",
+          "maximum_bending_moment": "kip*ft"
+        }
+      },
+      "title": "Tip point load on cantilever: deflection and slope (Udoeyo Example 7.11)",
+      "source": "tests/reference/structural.beam.cantilever/udoeyo-ex7-11.json",
+      "refused": false
+    },
+    {
+      "key": "cantilever:udoeyo-ex4-2",
+      "request": {
+        "id": "structural.beam.cantilever",
+        "version": 1,
+        "inputs": {
+          "span": { "value": 5, "unit": "m" },
+          "udl": { "value": 20, "unit": "kN/m" },
+          "elastic_modulus": { "value": 200, "unit": "GPa" },
+          "second_moment": { "value": 100000000, "unit": "mm^4" },
+          "position": { "value": 5, "unit": "m" }
+        },
+        "output_units": {
+          "reaction_a": "kN",
+          "reaction_moment_a": "kN*m",
+          "maximum_shear": "kN",
+          "maximum_shear_position": "m",
+          "maximum_bending_moment": "kN*m",
+          "maximum_bending_moment_position": "m"
+        }
+      },
+      "title": "Full-span UDL on cantilever: reactions, shear and hogging moment (Udoeyo Example 4.2)",
+      "source": "tests/reference/structural.beam.cantilever/udoeyo-ex4-2.json",
+      "refused": false
+    },
+    {
       "key": "closure_adjustment:navedtra-14069-fig14-14",
       "request": {
         "id": "surveying.levelling.closure_adjustment",
@@ -861,6 +912,21 @@
         { "step": "Q = V·A" }
       ]
     ],
+    "fluids.pipe.darcy_weisbach_head_loss": [
+      [
+        { "step": "V = Q / (πD²/4)" },
+        { "step": "Re = VD / ν" },
+        { "step": "f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)" },
+        { "step": "V² / (2g)" },
+        { "step": "h_f = f·(L/D)·V²/(2g)" },
+        { "step": "h_m = K·V²/(2g)" },
+        { "step": "h_L = h_f + h_m" }
+      ],
+      [
+        { "step": "f = 64 / Re (laminar)" },
+        { "step": "f = cubic Moody interpolation (transitional)" }
+      ]
+    ],
     "quantities.earthwork.average_end_area": [
       [
         {
@@ -1015,6 +1081,34 @@
         { "step": "station 1: g(s) = g₁ + (g₂ − g₁)·s/L" },
         { "step": "station VPT = station VPC + L" },
         { "step": "elevation VPT = elevation VPC + L·(g₁ + g₂)/2" }
+      ]
+    ],
+    "structural.beam.cantilever": [
+      [
+        { "step": "R_A = w·L + P" },
+        { "step": "M_A = w·L²/2 + P·a" },
+        { "step": "EI = E·I" },
+        { "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)" },
+        { "step": "y_P = −P·x²·(3a − x) / (6·EI), x ≤ a" },
+        { "step": "y = y_w + y_P" },
+        { "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))" },
+        { "step": "V_A+ = R_A − P when a = 0, otherwise R_A" },
+        { "step": "|V|_max = |V_A+|" },
+        { "step": "M_max = −(w·L²/2 + P·a)" },
+        { "step": "x_M = 0" }
+      ],
+      [
+        { "step": "R_A = w·L + P" },
+        { "step": "M_A = w·L²/2 + P·a" },
+        { "step": "EI = E·I" },
+        { "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)" },
+        { "step": "y_P = −P·a²·(3x − a) / (6·EI), x > a" },
+        { "step": "y = y_w + y_P" },
+        { "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))" },
+        { "step": "V_A+ = R_A − P when a = 0, otherwise R_A" },
+        { "step": "|V|_max = |V_A+|" },
+        { "step": "M_max = −(w·L²/2 + P·a)" },
+        { "step": "x_M = 0" }
       ]
     ],
     "structural.beam.simply_supported": [

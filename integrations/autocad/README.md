@@ -1,6 +1,6 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07 — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
@@ -78,8 +78,14 @@ release completes and records the host verification.
 Record the host version, plugin commit, date, fixture, pass/fail and any DXF serialization differences.
 
 - [x] Record passing [native and managed interop checks](#checks-without-autodesk-access) for F1 through F5.
-  Passed locally against the release x64 Rust DLL on 2026-12-03.
-- [ ] Build both release DLL pairs with the Autodesk 2027 references.
+  Passed locally against the release x64 Rust DLL on 2026-12-03 and re-verified on 2026-12-09 via `CivKit.CadSmoke`
+  compiled with VS 2026 Roslyn `csc.exe` on `.NET 10.0.12`.
+- [x] Build both release DLL pairs with the Autodesk 2027 references.
+  *2026-12-09:* `CivKit.AutoCAD.dll` and `CivKit.Civil3D.dll` compiled with zero warnings and errors (`/warnaserror`)
+  against `C:\Program Files\Autodesk\AutoCAD 2027\{accoremgd,acdbmgd,acmgd}.dll` and `.NET 10.0.12` runtime
+  assemblies via VS 2026 Roslyn `csc.exe` (used because the `.NET 10 SDK` is absent on this machine), paired with
+  freshly built `target/release/civkit_ffi.dll`; staged as `-unverified` candidate ZIPs under
+  [release-candidates/v0.2.0-unverified](../../release-candidates/v0.2.0-unverified/README.md).
 - [ ] In AutoCAD 2027, load the plugin and run all three commands on copies of [F1 through F5](../../tests/fixtures/dxf/README.md).
   Compare the exported report and schedule with the standalone analysis of the same current drawing exported by the
   host as AutoCAD 2018 ASCII DXF at precision 16. Compare drawing and SI quantities, omission flags, warning codes,

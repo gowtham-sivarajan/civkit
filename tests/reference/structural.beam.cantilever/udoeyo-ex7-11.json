@@ -1,0 +1,45 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 04:33 IST",
+  "case": "udoeyo-ex7-11",
+  "title": "Tip point load on cantilever: deflection and slope (Udoeyo Example 7.11)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 7.11",
+    "location": "§1.7 (Conjugate Beam Method), Example 7.11",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.cantilever",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 12, "unit": "ft" },
+      "point_load": { "value": 3, "unit": "kip" },
+      "point_load_position": { "value": 12, "unit": "ft" },
+      "elastic_modulus": { "value": 29000, "unit": "ksi" },
+      "second_moment": { "value": 280, "unit": "in^4" },
+      "position": { "value": 12, "unit": "ft" }
+    },
+    "output_units": {
+      "reaction_a": "kip",
+      "reaction_moment_a": "kip*ft",
+      "deflection": "in",
+      "free_end_slope": "rad",
+      "maximum_shear": "kip",
+      "maximum_bending_moment": "kip*ft"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 3, "unit": "kip", "tolerance": { "absolute": 0.005 } },
+      "reaction_moment_a": { "value": 36, "unit": "kip*ft", "tolerance": { "absolute": 0.05 } },
+      "deflection": { "value": -0.37, "unit": "in", "tolerance": { "absolute": 0.005 } },
+      "free_end_slope": { "value": -0.0038, "unit": "rad", "tolerance": { "absolute": 0.00005 } },
+      "maximum_shear": { "value": 3, "unit": "kip", "tolerance": { "absolute": 0.005 } },
+      "maximum_bending_moment": { "value": -36, "unit": "kip*ft", "tolerance": { "absolute": 0.05 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by script (Python, outside the repository) in kip, ft, ksi, and in: P = 3 kip at L = 12 ft (a = 12 ft) gives R_A = 3 kip, fixed-wall resisting moment M_A = 3 × 12 = 36 kip·ft (internal hogging maximum M_max = −36 kip·ft; source M/EI diagram peaks at 36 k·ft/EI), EI = 29 000 ksi × 280 in⁴ = 8 120 000 kip·in² = 56 388.889 kip·ft², y(L) = −PL³/(3EI) = −(1728 kip·ft³ × 1728 in³/ft³) / 8 120 000 = −0.36773 in (book prints Δ_A = −0.37 in), θ_free = −PL²/(2EI) = −(216 kip·ft² × 144 in²/ft²) / 8 120 000 = −0.0038305 rad. Note on orientation: Udoeyo Figure 7.16 places the free end at A (left) and the fixed end at B (right), printing free-end slope magnitude 0.0038 rad; CivKit places the fixed support at A (x = 0) and free end at B (x = L) per StrengthBook Appendix B.2, so the signed downward deflection has the same sign (−0.37 in) and the counter-clockwise-positive free-end slope is negative (−0.0038 rad). Tolerances equal half a unit in the last printed digit."
+}

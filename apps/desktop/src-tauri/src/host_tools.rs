@@ -11,7 +11,11 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
 
 const TOOLBOX: &str = "CivKit.mltbx";
-const OFFLINE_BUNDLE: &str = "CivKit-MATLAB-Windows-x64-offline.zip";
+const OFFLINE_BUNDLE: &str = if cfg!(windows) {
+    "CivKit-MATLAB-Windows-x64-offline.zip"
+} else {
+    "CivKit-MATLAB-offline.zip"
+};
 const AUTO_CAD: &str = "civkit-0.2.0-autocad-windows-x64-unverified.zip";
 const CIVIL_3D: &str = "civkit-0.2.0-civil3d-windows-x64-unverified.zip";
 
@@ -93,7 +97,8 @@ pub(crate) fn integration_package(app: AppHandle, package: IntegrationPackage) -
                 let file = Path::new(name);
                 if file.file_name() != Some(file.as_os_str())
                     || !name.starts_with("civkit-")
-                    || !name.ends_with("-cp311-abi3-win_amd64.whl")
+                    || !name.ends_with(".whl")
+                    || name.contains(['/', '\\', ':'])
                 {
                     return None;
                 }
@@ -445,17 +450,16 @@ pub(crate) async fn launch_jupyter(
             .0
             .lock()
             .map_err(|_| "Could not check the Jupyter process.")?;
-        if let Some(child) = running.as_mut() {
-            if child
+        if let Some(child) = running.as_mut()
+            && child
                 .try_wait()
                 .map_err(|error| error.to_string())?
                 .is_none()
-            {
-                return Ok(JupyterLaunch {
-                    frontend,
-                    already_running: true,
-                });
-            }
+        {
+            return Ok(JupyterLaunch {
+                frontend,
+                already_running: true,
+            });
         }
         let child = python_command(&check.python)
             .args([
@@ -479,13 +483,13 @@ pub(crate) async fn launch_jupyter(
         .0
         .lock()
         .map_err(|_| "Could not check the Jupyter process.")?;
-    if let Some(child) = running.as_mut() {
-        if let Some(status) = child.try_wait().map_err(|error| error.to_string())? {
-            *running = None;
-            return Err(format!(
-                "Jupyter exited during startup ({status}). Open Jupyter settings for troubleshooting."
-            ));
-        }
+    if let Some(child) = running.as_mut()
+        && let Some(status) = child.try_wait().map_err(|error| error.to_string())?
+    {
+        *running = None;
+        return Err(format!(
+            "Jupyter exited during startup ({status}). Open Jupyter settings for troubleshooting."
+        ));
     }
     Ok(JupyterLaunch {
         frontend,

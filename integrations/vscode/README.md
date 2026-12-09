@@ -1,6 +1,6 @@
 # CivKit Python for VS Code
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST.
+> **Provenance:** First edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 Install the extension with **Extensions → … → Install from VSIX…** and choose
 `CivKit-VSCode.vsix`. Install the CivKit wheel into a local Python environment.
@@ -39,3 +39,8 @@ recalculating returned 5,200 m³. The expanded calculation record showed the tra
 and warnings field. Duplicate chainages displayed `OUT_OF_DOMAIN` and cleared the previous result.
 **Calculate Selected JSON** opened the 5,200 m³ result with the engineering disclaimer as a separate Markdown
 document beside the unchanged source.
+
+On 2026-12-09, `ui/workbench.js` was updated to cover all 12 registered calculation titles (including
+`structural.beam.cantilever`) and missing domain units (`m^3`, `m/s`, `m^2/s`, `m^3/s`, `N*m`). Repackaging
+`CivKit-VSCode.vsix` via `tools/package_python_editors.py` and re-verifying the updated Workbench inside live VS Code
+with the rebuilt 12-calculation Python wheel remain open.

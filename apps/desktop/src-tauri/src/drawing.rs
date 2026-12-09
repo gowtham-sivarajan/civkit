@@ -289,17 +289,34 @@ mod tests {
     #[test]
     fn only_the_current_drawings_latest_export_can_be_opened() {
         let session = DrawingSession::default();
-        let first = session.begin_analysis().unwrap().to_string();
+        let first = session
+            .begin_analysis()
+            .expect("initial revision should be created")
+            .to_string();
         let original = std::env::temp_dir().join("original.csv");
         let newest = std::env::temp_dir().join("newest.csv");
 
         assert!(session.last_export(&first).is_err());
-        session.remember_export(&first, &original).unwrap();
-        session.remember_export(&first, &newest).unwrap();
-        assert_eq!(session.last_export(&first).unwrap(), newest);
+        session
+            .remember_export(&first, &original)
+            .expect("original export path should record");
+        session
+            .remember_export(&first, &newest)
+            .expect("newer export path should replace original");
+        assert_eq!(
+            session
+                .last_export(&first)
+                .expect("latest export should be returned"),
+            newest
+        );
 
-        let next = session.begin_analysis().unwrap().to_string();
-        session.remember_export(&first, &original).unwrap();
+        let next = session
+            .begin_analysis()
+            .expect("second revision should be created")
+            .to_string();
+        session
+            .remember_export(&first, &original)
+            .expect("stale revision export write should not fail");
         assert!(session.last_export(&first).is_err());
         assert!(session.last_export(&next).is_err());
     }

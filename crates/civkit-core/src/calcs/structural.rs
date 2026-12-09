@@ -1,10 +1,14 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-09 04:33 IST by Google Gemini (runtime model ID unavailable).
 
-//! Structural calculations for 0.1 (D-20, ADR 0009).
+//! Structural calculations (`structural.beam.*`).
 //!
-//! `structural.beam.simply_supported` — a prismatic, simply supported beam carrying a full-span uniformly
-//! distributed load and one point load. Returns support reactions, deflection at a requested point, end slope θ_A,
-//! maximum absolute shear, and maximum positive (sagging) bending moment with their stations.
+//! - `structural.beam.simply_supported` — a prismatic, simply supported beam carrying a full-span uniformly
+//!   distributed load and one point load. Returns support reactions, deflection at a requested point, end slope θ_A,
+//!   maximum absolute shear, and maximum positive (sagging) bending moment with their stations.
+//! - `structural.beam.cantilever` — a prismatic cantilever beam fixed at A (`x = 0`) and free at B (`x = L`) carrying
+//!   a full-span uniformly distributed load and one point load. Returns fixed-end reactions, deflection at a
+//!   requested point, free-end slope θ_B, maximum absolute shear, and signed bending moment at the station of
+//!   greatest absolute magnitude.
 
 use crate::{
     CalcError, Calculation, Context, Descriptor, ErrorCode, InputSpec, Inputs, OutputSpec, Outputs,
@@ -63,27 +67,12 @@ fn output(
     }
 }
 
-/// Simply supported beam: UDL over the full span plus one point load.
-#[derive(Debug, Default)]
-pub struct SimplySupportedBeam;
-
-static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
-    Descriptor {
-    id: "structural.beam.simply_supported".into(),
-    version: 1,
-    title: "Simply supported beam: reactions, shear, moment and deflection".into(),
-    summary: "A prismatic beam on a pin and a roller, span L, carrying a uniformly distributed load w over the \
-              full span and a point load P at distance a from the left support A. Returns both support reactions, \
-              the deflection at a requested distance x from A, and the slope at A. Loads act downward; deflection \
-              and slope are measured upward and counter-clockwise, so a downward load gives negative values, as in \
-              the cited sources. Maximum shear is reported as an absolute magnitude at one of its controlling \
-              support-side stations; a tie is reported at A. Maximum bending moment is the positive sagging maximum, \
-              and its leftmost station is reported if multiple stations tie."
-        .into(),
-    inputs: vec![
+/// Shared single-span beam inputs (span, full-span UDL, one point load, EI, and station x).
+fn beam_inputs(span_description: &str, support_label: &str) -> Vec<InputSpec> {
+    vec![
         input(In {
             name: "span",
-            description: "Span L between the supports",
+            description: span_description,
             dimension: LENGTH,
             si: "m",
             display: "m",
@@ -113,7 +102,9 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
         }),
         input(In {
             name: "point_load_position",
-            description: "Distance a of the point load from support A, 0 ≤ a ≤ L; required when point_load > 0",
+            description: &format!(
+                "Distance a of the point load from {support_label}, 0 ≤ a ≤ L; required when point_load > 0"
+            ),
             dimension: LENGTH,
             si: "m",
             display: "m",
@@ -143,7 +134,9 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
         }),
         input(In {
             name: "position",
-            description: "Distance x from support A at which the deflection is wanted, 0 ≤ x ≤ L",
+            description: &format!(
+                "Distance x from {support_label} at which the deflection is wanted, 0 ≤ x ≤ L"
+            ),
             dimension: LENGTH,
             si: "m",
             display: "m",
@@ -151,7 +144,31 @@ static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
             default: None,
             domain: Range::at_least(0.0),
         }),
-    ],
+    ]
+}
+
+/// Simply supported beam: UDL over the full span plus one point load.
+#[derive(Debug, Default)]
+pub struct SimplySupportedBeam;
+
+/// Cantilever beam: fixed support at A (x = 0) and free end at B (x = L).
+#[derive(Debug, Default)]
+pub struct CantileverBeam;
+
+static BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
+    Descriptor {
+    id: "structural.beam.simply_supported".into(),
+    version: 1,
+    title: "Simply supported beam: reactions, shear, moment and deflection".into(),
+    summary: "A prismatic beam on a pin and a roller, span L, carrying a uniformly distributed load w over the \
+              full span and a point load P at distance a from the left support A. Returns both support reactions, \
+              the deflection at a requested distance x from A, and the slope at A. Loads act downward; deflection \
+              and slope are measured upward and counter-clockwise, so a downward load gives negative values, as in \
+              the cited sources. Maximum shear is reported as an absolute magnitude at one of its controlling \
+              support-side stations; a tie is reported at A. Maximum bending moment is the positive sagging maximum, \
+              and its leftmost station is reported if multiple stations tie."
+        .into(),
+    inputs: beam_inputs("Span L between the supports", "support A"),
     outputs: vec![
         output("reaction_a", "Vertical reaction at A (left), upward positive", FORCE, "N", "kN"),
         output("reaction_b", "Vertical reaction at B (right), upward positive", FORCE, "N", "kN"),
@@ -289,60 +306,186 @@ fn maximum_bending_moment(l: f64, w: f64, p: f64, a: f64, reaction_a: f64) -> (f
     (best_m, best_x)
 }
 
+static CANTILEVER_BEAM: LazyLock<Descriptor> = LazyLock::new(|| {
+    Descriptor {
+    id: "structural.beam.cantilever".into(),
+    version: 1,
+    title: "Cantilever beam: fixed-end reactions, shear, moment and deflection".into(),
+    summary: "A prismatic cantilever beam fixed at A (x = 0) and free at B (x = L), carrying a uniformly \
+              distributed load w over the full span and a point load P at distance a from the fixed support A. \
+              Returns the vertical and resisting-moment reactions at A, the deflection at a requested distance x from \
+              A, and the slope at the free end B. Loads act downward; deflection and slope are measured upward and \
+              counter-clockwise, so downward loads give negative values. Maximum shear is reported as an absolute \
+              magnitude at A (x = 0). Maximum bending moment is reported as the signed internal moment at the \
+              station of greatest absolute magnitude (negative/hogging at A under downward loads)."
+        .into(),
+    inputs: beam_inputs(
+        "Length L from fixed support A (x = 0) to free end B (x = L)",
+        "fixed support A",
+    ),
+    outputs: vec![
+        output(
+            "reaction_a",
+            "Vertical reaction at fixed support A (x = 0), upward positive",
+            FORCE,
+            "N",
+            "kN",
+        ),
+        output(
+            "reaction_moment_a",
+            "Counter-clockwise holding moment reaction at fixed support A (x = 0)",
+            MOMENT,
+            "N*m",
+            "kN*m",
+        ),
+        output(
+            "deflection",
+            "Deflection at x, upward positive (downward deflection is negative)",
+            LENGTH,
+            "m",
+            "mm",
+        ),
+        output(
+            "free_end_slope",
+            "Slope θ_B of the deflected shape at free end B (x = L), counter-clockwise positive",
+            Dimension::ANGLE,
+            "rad",
+            "rad",
+        ),
+        output(
+            "maximum_shear",
+            "Maximum absolute internal shear force over the span",
+            FORCE,
+            "N",
+            "kN",
+        ),
+        output(
+            "maximum_shear_position",
+            "Station of maximum absolute internal shear force; fixed support A (x = 0) is reported",
+            LENGTH,
+            "m",
+            "m",
+        ),
+        output(
+            "maximum_bending_moment",
+            "Signed internal bending moment at the station of greatest absolute magnitude (hogging is negative)",
+            MOMENT,
+            "N*m",
+            "kN*m",
+        ),
+        output(
+            "maximum_bending_moment_position",
+            "Station of maximum absolute internal bending moment; fixed support A (x = 0) is reported",
+            LENGTH,
+            "m",
+            "m",
+        ),
+    ],
+    references: vec![
+        "F. Udoeyo, Structural Analysis (Temple University, 2020), §1.4 Example 4.2 and §1.7 Example 7.11: \
+         fixed-end reactions, internal shear, hogging moment, free-end slope, and deflection of a cantilever beam. \
+         CC BY-NC-ND 4.0."
+            .into(),
+        "J. Lord et al., Strength of Materials (Virginia Tech), Appendix B.2: closed-form slope and elastic-curve \
+         equations for cantilever beams under a full-span UDL and concentrated loads. CC BY-NC-SA 4.0."
+            .into(),
+    ],
+    assumptions: vec![
+        "Euler–Bernoulli beam theory: small deflections, plane sections remain plane, shear deformation ignored."
+            .into(),
+        "Linear elastic, prismatic beam: E and I are constant along the span; self-weight is included only if \
+         it is part of w."
+            .into(),
+        "Fixed support at A (x = 0: zero deflection and zero slope) and free end at B (x = L); loads act vertically \
+         downward."
+            .into(),
+        "The UDL and the point load are combined by superposition.".into(),
+        super::NO_VALIDITY_RANGE.into(),
+    ],
+    validity: Vec::new(),
+    examples: vec![
+        "tests/reference/structural.beam.cantilever/udoeyo-ex7-11.json".into(),
+        "tests/reference/structural.beam.cantilever/udoeyo-ex4-2.json".into(),
+    ],
+    ..Default::default() // no list groups (D-23)
+}
+});
+
+/// Validated SI beam parameters shared across single-span beam calculations.
+struct BeamParams {
+    l: f64,
+    w: f64,
+    p: f64,
+    a: f64,
+    ei: f64,
+    x: f64,
+}
+
+/// Normalize `-0.0` to `+0.0` so boundary and zero-load outputs remain sign-clean.
+fn clean_zero(value: f64) -> f64 {
+    if value == 0.0 { 0.0 } else { value }
+}
+
+/// Parse and domain-check single-span beam inputs (position, conditional `a`, and positive `E·I`).
+fn parse_beam_params(inputs: &Inputs) -> Result<BeamParams, CalcError> {
+    let l = inputs.require("span")?;
+    let w = inputs.require("udl")?;
+    let p = inputs.require("point_load")?;
+    let e = inputs.require("elastic_modulus")?;
+    let i = inputs.require("second_moment")?;
+    let x = inputs.require("position")?;
+
+    let mut errors = Vec::new();
+    if x > l {
+        errors.push(CalcError::for_input(
+            ErrorCode::OutOfDomain,
+            "position",
+            format!("position {x} m is beyond the span of {l} m"),
+        ));
+    }
+    // The position of the point load matters only when there is a point load.
+    let a = match inputs.get("point_load_position") {
+        Some(a) if a > l => {
+            errors.push(CalcError::for_input(
+                ErrorCode::OutOfDomain,
+                "point_load_position",
+                format!("point_load_position {a} m is beyond the span of {l} m"),
+            ));
+            a
+        }
+        Some(a) => a,
+        None if p > 0.0 => {
+            errors.push(CalcError::for_input(
+                ErrorCode::MissingInput,
+                "point_load_position",
+                "point_load_position is required when point_load is greater than 0",
+            ));
+            0.0
+        }
+        None => 0.0,
+    };
+    if let Some(first) = errors.into_iter().next() {
+        // compute() returns one error; the registry has already reported every per-input problem.
+        return Err(first);
+    }
+    let ei = e * i;
+    if !ei.is_finite() || ei <= 0.0 {
+        return Err(CalcError::new(
+            ErrorCode::OutOfDomain,
+            "flexural rigidity E·I is outside the positive numeric range of the calculation",
+        ));
+    }
+    Ok(BeamParams { l, w, p, a, ei, x })
+}
+
 impl Calculation for SimplySupportedBeam {
     fn descriptor(&self) -> &Descriptor {
         &BEAM
     }
 
     fn compute(&self, inputs: &Inputs, ctx: &mut Context) -> Result<Outputs, CalcError> {
-        let l = inputs.require("span")?;
-        let w = inputs.require("udl")?;
-        let p = inputs.require("point_load")?;
-        let e = inputs.require("elastic_modulus")?;
-        let i = inputs.require("second_moment")?;
-        let x = inputs.require("position")?;
-
-        let mut errors = Vec::new();
-        if x > l {
-            errors.push(CalcError::for_input(
-                ErrorCode::OutOfDomain,
-                "position",
-                format!("position {x} m is beyond the span of {l} m"),
-            ));
-        }
-        // The position of the point load matters only when there is a point load.
-        let a = match inputs.get("point_load_position") {
-            Some(a) if a > l => {
-                errors.push(CalcError::for_input(
-                    ErrorCode::OutOfDomain,
-                    "point_load_position",
-                    format!("point_load_position {a} m is beyond the span of {l} m"),
-                ));
-                a
-            }
-            Some(a) => a,
-            None if p > 0.0 => {
-                errors.push(CalcError::for_input(
-                    ErrorCode::MissingInput,
-                    "point_load_position",
-                    "point_load_position is required when point_load is greater than 0",
-                ));
-                0.0
-            }
-            None => 0.0,
-        };
-        if let Some(first) = errors.into_iter().next() {
-            // compute() returns one error; the registry has already reported every per-input problem.
-            return Err(first);
-        }
+        let BeamParams { l, w, p, a, ei, x } = parse_beam_params(inputs)?;
         let b = l - a;
-        let ei = e * i;
-        if !ei.is_finite() || ei <= 0.0 {
-            return Err(CalcError::new(
-                ErrorCode::OutOfDomain,
-                "flexural rigidity E·I is outside the positive numeric range of the calculation",
-            ));
-        }
         let reaction_a = w * l / 2.0 + p * b / l;
         ctx.step("R_A = w·L/2 + P·(L − a)/L", reaction_a, Some("N"));
         let reaction_b = w * l / 2.0 + p * a / l;
@@ -458,6 +601,124 @@ impl Calculation for SimplySupportedBeam {
             .with("reaction_b", reaction_b)
             .with("deflection", deflection)
             .with("end_slope_a", slope)
+            .with("maximum_shear", maximum_shear)
+            .with("maximum_shear_position", maximum_shear_position)
+            .with("maximum_bending_moment", maximum_bending_moment)
+            .with(
+                "maximum_bending_moment_position",
+                maximum_bending_moment_position,
+            ))
+    }
+}
+
+impl Calculation for CantileverBeam {
+    fn descriptor(&self) -> &Descriptor {
+        &CANTILEVER_BEAM
+    }
+
+    fn compute(&self, inputs: &Inputs, ctx: &mut Context) -> Result<Outputs, CalcError> {
+        let BeamParams { l, w, p, a, ei, x } = parse_beam_params(inputs)?;
+
+        let reaction_a = w * l + p;
+        ctx.step("R_A = w·L + P", reaction_a, Some("N"));
+        let moment_w = if w == 0.0 { 0.0 } else { 0.5 * w * l * l };
+        let moment_p = if p == 0.0 || a == 0.0 { 0.0 } else { p * a };
+        let reaction_moment_a = moment_w + moment_p;
+        ctx.step("M_A = w·L²/2 + P·a", reaction_moment_a, Some("N*m"));
+        ctx.step("EI = E·I", ei, Some("N*m^2"));
+
+        let y_udl = if w == 0.0 {
+            0.0
+        } else {
+            clean_zero(divide_by_rigidity(
+                -w * x * x * (x * x - 4.0 * l * x + 6.0 * l * l),
+                24.0,
+                ei,
+            ))
+        };
+        ctx.step("y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)", y_udl, Some("m"));
+
+        let y_point = if x <= a {
+            let y = if p == 0.0 || a == 0.0 || x == 0.0 {
+                0.0
+            } else {
+                clean_zero(divide_by_rigidity(-p * x * x * (3.0 * a - x), 6.0, ei))
+            };
+            ctx.step("y_P = −P·x²·(3a − x) / (6·EI), x ≤ a", y, Some("m"));
+            y
+        } else {
+            let y = if p == 0.0 || a == 0.0 {
+                0.0
+            } else {
+                clean_zero(divide_by_rigidity(-p * a * a * (3.0 * x - a), 6.0, ei))
+            };
+            ctx.step("y_P = −P·a²·(3x − a) / (6·EI), x > a", y, Some("m"));
+            y
+        };
+
+        let deflection = clean_zero(y_udl + y_point);
+        ctx.step("y = y_w + y_P", deflection, Some("m"));
+
+        let slope_w = if w == 0.0 {
+            0.0
+        } else {
+            divide_by_rigidity(-w * l.powi(3), 6.0, ei)
+        };
+        let slope_p = if p == 0.0 || a == 0.0 {
+            0.0
+        } else {
+            divide_by_rigidity(-p * a * a, 2.0, ei)
+        };
+        let free_end_slope = clean_zero(slope_w + slope_p);
+
+        // Point load directly at fixed end A transfers into the wall without inducing internal shear.
+        let shear_a = w * l + if a == 0.0 { 0.0 } else { p };
+        let maximum_shear = shear_a.abs();
+        let maximum_shear_position = 0.0;
+        let maximum_bending_moment = clean_zero(-reaction_moment_a);
+        let maximum_bending_moment_position = 0.0;
+
+        if [
+            reaction_a,
+            reaction_moment_a,
+            deflection,
+            free_end_slope,
+            shear_a,
+            maximum_shear,
+            maximum_bending_moment,
+        ]
+        .into_iter()
+        .any(|value| !value.is_finite())
+        {
+            return Err(CalcError::new(
+                ErrorCode::OutOfDomain,
+                "the beam reactions, deformations, maximum shear, or maximum moment are outside the numeric range of the calculation",
+            ));
+        }
+
+        ctx.step(
+            "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))",
+            free_end_slope,
+            Some("rad"),
+        );
+        ctx.step(
+            "V_A+ = R_A − P when a = 0, otherwise R_A",
+            shear_a,
+            Some("N"),
+        );
+        ctx.step("|V|_max = |V_A+|", maximum_shear, Some("N"));
+        ctx.step(
+            "M_max = −(w·L²/2 + P·a)",
+            maximum_bending_moment,
+            Some("N*m"),
+        );
+        ctx.step("x_M = 0", maximum_bending_moment_position, Some("m"));
+
+        Ok(Outputs::new()
+            .with("reaction_a", reaction_a)
+            .with("reaction_moment_a", reaction_moment_a)
+            .with("deflection", deflection)
+            .with("free_end_slope", free_end_slope)
             .with("maximum_shear", maximum_shear)
             .with("maximum_shear_position", maximum_shear_position)
             .with("maximum_bending_moment", maximum_bending_moment)
@@ -802,5 +1063,169 @@ mod tests {
         close(step(9), value(&r, "maximum_shear"));
         close(step(10), value(&r, "maximum_bending_moment"));
         close(step(11), value(&r, "maximum_bending_moment_position"));
+    }
+
+    fn call_cantilever(
+        inputs: &[(&str, f64, &str)],
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
+        let mut r = Registry::new();
+        r.register(Box::new(CantileverBeam))
+            .expect("valid cantilever descriptor");
+        r.call(&Request {
+            id: "structural.beam.cantilever".into(),
+            version: Some(1),
+            inputs: inputs
+                .iter()
+                .map(|(k, v, u)| {
+                    let value = InputValue {
+                        unit: Some((*u).to_owned()),
+                        ..InputValue::number(*v)
+                    };
+                    ((*k).to_owned(), value)
+                })
+                .collect(),
+            output_units: [
+                ("reaction_a", "N"),
+                ("reaction_moment_a", "N*m"),
+                ("deflection", "m"),
+                ("free_end_slope", "rad"),
+                ("maximum_shear", "N"),
+                ("maximum_shear_position", "m"),
+                ("maximum_bending_moment", "N*m"),
+                ("maximum_bending_moment_position", "m"),
+            ]
+            .into_iter()
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+            .collect(),
+        })
+    }
+
+    #[test]
+    fn cantilever_udl_closed_forms() {
+        // Tip deflection −wL⁴/(8EI), free-end slope −wL³/(6EI), holding moment wL²/2, hogging M_max = −wL²/2.
+        let (w, l, ei): (f64, f64, f64) = (1000.0, 4.0, 1e6);
+        let r = call_cantilever(&beam(&[("udl", w, "N/m"), ("position", l, "m")]))
+            .expect("cantilever udl");
+        close(value(&r, "reaction_a"), w * l);
+        close(value(&r, "reaction_moment_a"), 0.5 * w * l * l);
+        close(value(&r, "deflection"), -w * l.powi(4) / (8.0 * ei));
+        close(value(&r, "free_end_slope"), -w * l.powi(3) / (6.0 * ei));
+        close(value(&r, "maximum_shear"), w * l);
+        close(value(&r, "maximum_shear_position"), 0.0);
+        close(value(&r, "maximum_bending_moment"), -0.5 * w * l * l);
+        close(value(&r, "maximum_bending_moment_position"), 0.0);
+    }
+
+    #[test]
+    fn cantilever_tip_and_interior_point_load_closed_forms() {
+        // Tip load P at a = L: y(L) = −PL³/(3EI), θ(L) = −PL²/(2EI).
+        let (p, l, ei): (f64, f64, f64) = (1000.0, 4.0, 1e6);
+        let tip = call_cantilever(&beam(&[
+            ("point_load", p, "N"),
+            ("point_load_position", l, "m"),
+            ("position", l, "m"),
+        ]))
+        .expect("tip load");
+        close(value(&tip, "reaction_a"), p);
+        close(value(&tip, "reaction_moment_a"), p * l);
+        close(value(&tip, "deflection"), -p * l.powi(3) / (3.0 * ei));
+        close(value(&tip, "free_end_slope"), -p * l * l / (2.0 * ei));
+        close(value(&tip, "maximum_bending_moment"), -p * l);
+
+        // Interior load at a = 2 m: fixed end zero, continuous at x = a, straight tangent beyond x = a.
+        let a = 2.0;
+        let at_wall = call_cantilever(&beam(&[
+            ("point_load", p, "N"),
+            ("point_load_position", a, "m"),
+            ("position", 0.0, "m"),
+        ]))
+        .expect("at wall");
+        assert!(value(&at_wall, "deflection").abs() <= 1e-18);
+
+        let just_left = call_cantilever(&beam(&[
+            ("point_load", p, "N"),
+            ("point_load_position", a, "m"),
+            ("position", a, "m"),
+        ]))
+        .expect("at a");
+        let just_right = call_cantilever(&beam(&[
+            ("point_load", p, "N"),
+            ("point_load_position", a, "m"),
+            ("position", a + 1e-12, "m"),
+        ]))
+        .expect("past a");
+        let expected_y_a = -p * a.powi(3) / (3.0 * ei);
+        close(value(&just_left, "deflection"), expected_y_a);
+        assert!(
+            (value(&just_left, "deflection") - value(&just_right, "deflection")).abs() <= 1e-12
+        );
+
+        let at_free = call_cantilever(&beam(&[
+            ("point_load", p, "N"),
+            ("point_load_position", a, "m"),
+            ("position", l, "m"),
+        ]))
+        .expect("beyond load");
+        close(
+            value(&at_free, "deflection"),
+            -p * a * a * (3.0 * l - a) / (6.0 * ei),
+        );
+        close(value(&at_free, "free_end_slope"), -p * a * a / (2.0 * ei));
+    }
+
+    #[test]
+    fn cantilever_combined_edge_cases_and_errors() {
+        // Load at fixed wall a = 0 goes straight into support reaction without internal shear/moment/deflection.
+        let wall = call_cantilever(&beam(&[
+            ("point_load", 1000.0, "N"),
+            ("point_load_position", 0.0, "m"),
+            ("position", 3.0, "m"),
+        ]))
+        .expect("load at wall");
+        close(value(&wall, "reaction_a"), 1000.0);
+        close(value(&wall, "reaction_moment_a"), 0.0);
+        close(value(&wall, "maximum_shear"), 0.0);
+        close(value(&wall, "maximum_bending_moment"), 0.0);
+        close(value(&wall, "deflection"), 0.0);
+        close(value(&wall, "free_end_slope"), 0.0);
+
+        // Zero loads skip unused span powers cleanly.
+        let unloaded = call_cantilever(&[
+            ("span", 1e105, "m"),
+            ("elastic_modulus", 1.0, "Pa"),
+            ("second_moment", 1.0, "m^4"),
+            ("position", 1.0, "m"),
+        ])
+        .expect("zero load");
+        close(value(&unloaded, "deflection"), 0.0);
+
+        // Missing point_load_position and out-of-domain bounds report cleanly.
+        let missing_a =
+            call_cantilever(&beam(&[("point_load", 500.0, "N"), ("position", 1.0, "m")]))
+                .expect_err("missing a");
+        assert_eq!(missing_a.0[0].code, ErrorCode::MissingInput);
+        assert_eq!(missing_a.0[0].input.as_deref(), Some("point_load_position"));
+
+        let past_span = call_cantilever(&beam(&[("position", 4.5, "m")])).expect_err("x > L");
+        assert_eq!(past_span.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(past_span.0[0].input.as_deref(), Some("position"));
+
+        // Trace uses SI internal units and matches SI outputs step-for-step.
+        let r = call_cantilever(&beam(&[
+            ("udl", 2.0, "kN/m"),
+            ("point_load", 5.0, "kN"),
+            ("point_load_position", 3.0, "m"),
+            ("position", 4.0, "m"),
+        ]))
+        .expect("trace check");
+        assert_eq!(r.trace.len(), 11);
+        let step = |k: usize| r.trace[k].value.expect("numeric step");
+        close(step(0), value(&r, "reaction_a"));
+        close(step(1), value(&r, "reaction_moment_a"));
+        close(step(5), value(&r, "deflection"));
+        close(step(6), value(&r, "free_end_slope"));
+        close(step(8), value(&r, "maximum_shear"));
+        close(step(9), value(&r, "maximum_bending_moment"));
+        close(step(10), value(&r, "maximum_bending_moment_position"));
     }
 }

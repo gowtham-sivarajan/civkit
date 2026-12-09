@@ -1,11 +1,13 @@
 # CivKit desktop
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08.
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
-**Status: 0.3.0-alpha.1 released.**
+**Status: 0.3.0-alpha.1 released (post-alpha UI, Clippy, bundling, and cantilever fixes in working tree).**
 
-The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines.
-The checked-in source currently identifies itself as `0.3.0-alpha.1`.
+The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines (12 registered
+calculations in the working tree, adding `structural.beam.cantilever` v1 alongside full Darcy–Weisbach and cantilever
+equation traces and updated domain unit dropdowns). The checked-in `Cargo.toml` / `package.json` manifest version
+stays `0.3.0-alpha.1` until the installer refresh.
 
 ## Build and check
 
@@ -20,6 +22,7 @@ Run from `apps/desktop`:
 npm ci
 npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
 cargo test --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
 npm run tauri -- build --no-bundle
 ```
@@ -44,10 +47,12 @@ This matrix covers 64-bit architectures, with native ARM64 on macOS. Windows and
 The Windows setup under x64 emulation on Windows 11 Arm still needs verification.
 
 To bundle a candidate locally, first run `python tools/package_desktop_integrations.py` from the repository root.
-For Windows x64, build the CPython 3.11+ ABI3 wheel with maturin and the stdio server with
+For any target platform, build the CPython 3.11+ ABI3 wheel with maturin and the stdio server with
 `cargo build --locked --release -p civkit-mcp`. Pass the files to the staging script with
-`--windows-wheel` and `--windows-mcp`. When a `CivKit.mltbx` built with `buildCivKitToolbox` is available,
-pass it with `--matlab-toolbox` to include the installable add-on. The build always includes the MATLAB source ZIP.
+`--wheel` and `--mcp` (`--windows-wheel` and `--windows-mcp` remain accepted aliases on Windows). When a
+`CivKit.mltbx` built with `buildCivKitToolbox` is available, pass it with `--matlab-toolbox` to include the
+installable add-on. The build always includes the MATLAB source ZIP. Note that Desktop reads whichever CAD `-unverified`
+ZIPs are present under `release-candidates/v0.2.0-unverified/`.
 Then run `npm run tauri -- build --ci --config ../../dist/desktop-integrations/tauri-resources.json -- --locked`
 from `apps/desktop` on the target OS. For a universal Mac bundle, install the Rust targets
 `aarch64-apple-darwin` and `x86_64-apple-darwin` and add `--target universal-apple-darwin` before

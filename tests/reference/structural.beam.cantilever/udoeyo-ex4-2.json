@@ -1,0 +1,44 @@
+{
+  "provenance": "Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 04:33 IST",
+  "case": "udoeyo-ex4-2",
+  "title": "Full-span UDL on cantilever: reactions, shear and hogging moment (Udoeyo Example 4.2)",
+  "source": {
+    "kind": "published",
+    "register_id": "S5",
+    "citation": "F. Udoeyo, Structural Analysis (Temple University, 2020), Example 4.2",
+    "location": "§1.4 (Internal Forces in Beams and Frames), Example 4.2",
+    "licence": "CC BY-NC-ND 4.0 (numbers only are used)",
+    "url": "https://temple.manifoldapp.org/projects/structural-analysis"
+  },
+  "request": {
+    "id": "structural.beam.cantilever",
+    "version": 1,
+    "inputs": {
+      "span": { "value": 5, "unit": "m" },
+      "udl": { "value": 20, "unit": "kN/m" },
+      "elastic_modulus": { "value": 200, "unit": "GPa" },
+      "second_moment": { "value": 100000000, "unit": "mm^4" },
+      "position": { "value": 5, "unit": "m" }
+    },
+    "output_units": {
+      "reaction_a": "kN",
+      "reaction_moment_a": "kN*m",
+      "maximum_shear": "kN",
+      "maximum_shear_position": "m",
+      "maximum_bending_moment": "kN*m",
+      "maximum_bending_moment_position": "m"
+    }
+  },
+  "expected": {
+    "outputs": {
+      "reaction_a": { "value": 100, "unit": "kN", "tolerance": { "absolute": 0.5 } },
+      "reaction_moment_a": { "value": 250, "unit": "kN*m", "tolerance": { "absolute": 0.5 } },
+      "maximum_shear": { "value": 100, "unit": "kN", "tolerance": { "absolute": 0.5 } },
+      "maximum_shear_position": { "value": 0, "unit": "m", "tolerance": { "absolute": 0.001 } },
+      "maximum_bending_moment": { "value": -250, "unit": "kN*m", "tolerance": { "absolute": 0.5 } },
+      "maximum_bending_moment_position": { "value": 0, "unit": "m", "tolerance": { "absolute": 0.001 } }
+    },
+    "warnings": []
+  },
+  "verification": "Re-derived by script (Python, outside the repository) in SI: for w = 20 kN/m over L = 5 m, R_A = w·L = 100 kN (book B_y = 100 kN), holding moment M_A = w·L²/2 = 20 × 25/2 = 250 kN·m (book M = 250 kN·m), maximum internal shear magnitude |V_max| = 100 kN at the fixed support, and maximum signed internal bending moment M_max = −250 kN·m (hogging; book plots M = −20x²/2 = −250 kN·m at the wall). Nominal elastic_modulus, second_moment, and position satisfy required deflection inputs because Example 4.2 solves statics and internal forces only; deflection and slope are omitted from checked outputs."
+}

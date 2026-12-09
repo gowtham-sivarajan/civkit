@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -42,21 +42,17 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 
 ## Path to 0.2
 
-1. **Done.** Built the native C ABI and both Windows x64 plugins. The Rust fixture parity tests and Windows managed
-   interop smoke test passed.
-2. **Done.** Published the two Windows x64 ZIPs with their SHA-256 checksums in [release 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0).
-3. **Deferred to a later CAD release.** AutoCAD 2027 and Civil 3D 2027 in-host verification remains unperformed.
-   The [manual checklist](integrations/autocad/README.md#in-host-acceptance-checklist) stays open; the published packages
-   are clearly marked unverified.
+1. **Done.** Built the native C ABI and both Windows x64 plugins (also compiled locally against installed Autodesk AutoCAD 2027 managed references on 2026-12-09 with zero warnings). The Rust fixture parity tests and Windows managed interop smoke test passed on F1–F5.
+2. **Done.** Published the two Windows x64 ZIPs with their SHA-256 checksums in [release 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0); working-tree candidate `-unverified` archives reflect the 2026-12-09 build.
+3. **Deferred to a later CAD release.** AutoCAD 2027 and Civil 3D 2027 live in-host verification remains unperformed.
+   The [manual checklist](integrations/autocad/README.md#in-host-acceptance-checklist) keeps host items open; the candidate packages stay explicitly marked `-unverified`.
 
 ## Path to 0.3
 
-1. **Implemented.** The desktop app has registry-generated forms, SQLite history, DXF review, CSV export,
-   and local integration setup.
-2. **Released as 0.3.0-alpha.1.** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
+1. **Implemented (12 calculations + post-alpha UI/clippy/bundling fixes).** The desktop app has registry-generated forms (12 calculations after Stage 1 cantilever beam `structural.beam.cantilever`, D-29), SQLite history, DXF review, CSV export, complete equation traces and unit dropdowns, Clippy-clean Tauri Rust backend, cross-platform integration staging, and local integration setup.
+2. **Alpha released as 0.3.0-alpha.1 (pre-cantilever).** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
    [Installer downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-3. **Stable-release checks remain open.** Verify clean installs and the offline workflow, finish accessibility and
-   editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
+3. **Remaining checks and roadmap.** Refresh desktop installers to include the 12th calculation and UI/bundling fixes, complete human engineering review (2026-12-07 calculations + C11–C12 cantilever), continue beam expansion (Stage 2 overhanging → Stage 3 fixed-ended → Stage 4 continuous per [beam roadmap](planning/BEAM_TYPES_PROPOSAL.md)), verify clean installs and offline workflow, finish accessibility and editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
 
 ## Changes from the original proposal
 

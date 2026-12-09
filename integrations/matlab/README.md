@@ -1,6 +1,6 @@
 # CivKit for MATLAB
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST - last edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 22:20 IST.
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST - last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable).
 
 The `+civkit` package exposes the CivKit calculation registry and read-only DXF analysis to MATLAB. It uses
 MATLAB's Python interface with the existing CivKit wheel.
@@ -69,7 +69,9 @@ An optional second output from `list`, `describe`, `call`, and `analyzeDrawing` 
 text. Use it when JSON field names, arrays, or null values matter. Engine errors use MATLAB identifiers such
 as `civkit:MISSING_UNIT`. Their `civkit:ErrorDetails` cause contains the full JSON error list, including any
 input names and zero-based indexes reported by CivKit. `scheduleCsv` returns the CSV for the caller to save.
-The adapter prints the engineering disclaimer with calculation and drawing outputs.
+The adapter prints the engineering disclaimer with calculation and drawing outputs. Because `civkit.list()` reads
+descriptors dynamically from the Python engine, reinstalling the rebuilt wheel exposes newer calculations (12 total,
+including `structural.beam.cantilever`) without modifying `+civkit`.
 
 Open [earthwork_and_dxf.m](examples/earthwork_and_dxf.m) in the Live Editor to inspect the C1 earthwork
 result and the F3 drawing findings.

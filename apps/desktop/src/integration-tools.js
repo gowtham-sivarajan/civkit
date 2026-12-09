@@ -363,7 +363,7 @@ export function renderMatlabPreview(container) {
     <section class="matlab-preview" aria-label="MATLAB CivKit workbench preview">
       <header class="matlab-preview-header">
         <h1 tabindex="-1">CivKit</h1>
-        <span>Engine 0.1.0 | Offline</span>
+        <span>Engine 0.2.0 | Offline</span>
         <button type="button" disabled>Reconnect</button>
       </header>
       <div class="matlab-preview-tabs" role="group" aria-label="Workbench views">

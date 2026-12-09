@@ -1,6 +1,6 @@
 # API Design
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-11-29 20:16 IST by OpenAI Codex (GPT-6; runtime model ID unavailable)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable)
 
 > **Status:** Phase 0 deliverable — no open TBDs. The nine former TBDs were resolved in task 0.7 and accepted by the
 > maintainer on 2026-11-25 (D-19, [ADR 0007](../planning/decisions/0007-api-contract-details.md)); summary in §12.
@@ -242,7 +242,7 @@ is what lets an engineer — or an AI client — explain a result without recomp
 - These are the **named units**. Compound units are built from them with `*`, `/` and `^`
   (e.g. `kN/m`, `kip/ft`, `in^4`, `kN*m`), so second moments of area, line loads and similar need no separate entries.
 - Prefixes are **not** parsed generally (no `mN`, `Mm`). Only the names listed are recognised, which keeps the parser unambiguous.
-- The list covers every unit used in reference cases C1–C9.
+- The list covers every unit used in reference cases C1–C12.
 
 | Quantity | Named units |
 |---|---|

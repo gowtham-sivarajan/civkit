@@ -11,6 +11,7 @@
 | [Single-pipe head loss, Darcy–Weisbach](fluids.pipe.darcy_weisbach_head_loss.md) | `fluids.pipe.darcy_weisbach_head_loss` | 1 |
 | [Earthwork volumes: average end area, with the zero-end pyramid on request](quantities.earthwork.average_end_area.md) | `quantities.earthwork.average_end_area` | 1 |
 | [Prismoidal earthwork volume](quantities.earthwork.prismoidal.md) | `quantities.earthwork.prismoidal` | 1 |
+| [Cantilever beam: fixed-end reactions, shear, moment and deflection](structural.beam.cantilever.md) | `structural.beam.cantilever` | 1 |
 | [Simply supported beam: reactions, shear, moment and deflection](structural.beam.simply_supported.md) | `structural.beam.simply_supported` | 1 |
 | [Levelling closure error and proportional adjustment](surveying.levelling.closure_adjustment.md) | `surveying.levelling.closure_adjustment` | 1 |
 | [Differential levelling: height-of-instrument method](surveying.levelling.height_of_instrument.md) | `surveying.levelling.height_of_instrument` | 1 |

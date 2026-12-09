@@ -116,6 +116,16 @@ class _quantities:
 
 class _structural_beam:
     @staticmethod
+    def cantilever(*, span: Input, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
+        """Cantilever beam: fixed-end reactions, shear, moment and deflection (structural.beam.cantilever, version 1).
+
+        CivKit results support, and do not replace, the judgement of a qualified engineer.
+        
+
+        Conditional requirements:
+        - point_load_position is required when point_load > 0
+        """
+    @staticmethod
     def simply_supported(*, span: Input, udl: Input | None = None, point_load: Input | None = None, point_load_position: Input | None = None, elastic_modulus: Input, second_moment: Input, position: Input, output_units: Mapping[str, str] | None = None) -> Result:
         """Simply supported beam: reactions, shear, moment and deflection (structural.beam.simply_supported, version 1).
 

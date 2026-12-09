@@ -1,6 +1,6 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07. Human engineering review covers C1–C9 only.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-09 04:46 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
 > each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**
@@ -136,6 +136,24 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 - **Expected:** R_A = 4.06 kip, R_B = 2.06 kip, maximum absolute shear = 4.06 kip at A, maximum positive moment = 16.16 kip·ft at x = 4 ft.
 - **Re-derived:** endpoint-side shears are +4.06 kip at A and −2.06 kip at B; M(4 ft) = 4.06(4) − 0.010(4²)/2 = 16.16 kip·ft. The source's shear jump at x = 4 ft changes from +4.02 to −1.98 kip, locating the maximum moment there. Tolerances are half a unit in the final printed decimal place.
 
+## C11 — Cantilever beam: tip point load deflection, slope, and fixed reactions ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.cantilever/udoeyo-ex7-11.json`.
+
+- **Source:** S5 — F. Udoeyo, *Structural Analysis* (CC BY-NC-ND 4.0), §1.7 (Conjugate Beam Method), Example 7.11.
+- **Input:** L = 12 ft; P = 3 kip at free end a = 12 ft; E = 29,000 ksi; I = 280 in⁴; x = 12 ft.
+- **Expected:** R_A = 3 kip, holding moment M_A = 36 kip·ft (internal hogging M_max = −36 kip·ft), maximum shear = 3 kip, free-end deflection = −0.37 in, free-end slope magnitude 0.0038 rad (signed −0.0038 rad in fixed-left coordinates).
+- **Re-derived:** `EI = 29 000 ksi × 280 in⁴ = 8 120 000 kip·in²`; `y(L) = −PL³/(3EI) = −0.36773 in` (book prints `-0.37 in`); `θ_free = −PL²/(2EI) = −0.0038305 rad` (book prints magnitude `0.0038 rad`). Tolerances equal half a unit in the last printed digit.
+
+## C12 — Cantilever beam: full-span UDL fixed-end reactions, shear, and hogging moment ✅
+
+> **Implemented 2026-12-09** as `tests/reference/structural.beam.cantilever/udoeyo-ex4-2.json`.
+
+- **Source:** S5 — F. Udoeyo, *Structural Analysis* (CC BY-NC-ND 4.0), §1.4 (Internal Forces in Beams and Frames), Example 4.2.
+- **Input:** L = 5 m; full-span UDL w = 20 kN/m (with nominal E = 200 GPa, I = 10⁸ mm⁴, x = 5 m for deflection schema completeness; statics-only outputs asserted).
+- **Expected:** R_A = 100 kN, holding moment M_A = 250 kN·m, maximum absolute shear = 100 kN at x = 0, maximum signed hogging moment = −250 kN·m at x = 0.
+- **Re-derived:** `R_A = wL = 20 × 5 = 100 kN`; `M_A = wL²/2 = 20 × 25 / 2 = 250 kN·m`; internal bending moment `M(0) = −250 kN·m`. Tolerances match the printed integer precision (`±0.5`).
+
 ---
 
 ## Coverage of the 0.1 candidate list (D-7 entry rule)
@@ -146,6 +164,7 @@ Legend: ✅ re-derived, matches within tolerance · ⚠️ matches with a docume
 | Earthwork volume — prismoidal (general Aₘ) | C2 (pyramid special case only); later USDA lagoon worked example | Deferred from 0.1; implemented in 0.3.0-alpha.1. The zero-end pyramid (V = AL/3) remains in 0.1 with the average-end-area module. |
 | Manning's equation | C5 (two examples) | ✅ In 0.1 |
 | Simply supported beam | C6–C8, C10 | ✅ Reactions, deflection, end slope, maximum absolute shear and maximum positive bending moment |
+| Cantilever beam | C11–C12 | ✅ Stage 1 beam expansion (D-29, ADR 0017): fixed reactions, shear, hogging moment, free-end slope, and deflection |
 | Levelling reduction | C4, C9 | ✅ In 0.1 |
 | Traverse closure + compass (Bowditch) rule | C3 | ✅ In 0.1 (with documented source erratum) |
 | Soil phase relationships | none | ❎ Deferred to a later release (maintainer, 2026-11-25) — no openly licensed worked example after two searches |
@@ -155,6 +174,7 @@ Second search (2026-11-25 09:56 IST) checked FHWA NHI-06-088 ch. 2 (formulas onl
 (has examples, no licence). None qualifies under D-18. See REFERENCE_SOURCES.md §3.
 
 **Human engineering review of C1–C9:** completed by Sivaram Kandasamy (2026-11-29).
+**Pending human engineering review:** 2026-12-07 calculation expansion (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, C10 beam maxima) and 2026-12-09 Stage 1 cantilever beam (`C11–C12`).
 
 **Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 
