@@ -1,6 +1,6 @@
 # API Design
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (§3 example from README.md, 2026-11-24 23:41 IST) · last edited 2026-12-09 20:06 IST by Google Gemini (runtime model ID unavailable)
 
 > **Status:** Phase 0 deliverable — no open TBDs. The nine former TBDs were resolved in task 0.7 and accepted by the
 > maintainer on 2026-11-25 (D-19, [ADR 0007](../planning/decisions/0007-api-contract-details.md)); summary in §12.
@@ -488,7 +488,7 @@ Request processing:
 
 ### 10.1 SDK and result mapping (D-13, [ADR 0013](../planning/decisions/0013-mcp-sdk-and-surface.md))
 
-- SDK: `rmcp` pinned to `=3.12.0`, `default-features = false`, features `server` and `transport-io`; no HTTP features.
+- SDK: `rmcp` pinned to `=3.12.1`, `default-features = false`, features `server` and `transport-io`; no HTTP features.
   Crate `civkit-mcp` in `integrations/mcp`; stdout carries only MCP messages, logging goes to stderr.
 - Protocol: both eras are served: 2026-07-28 (per-request version, `server/discover`) and 2025-11-25 (`initialize`).
 - Tool name = calculation ID, verbatim (MCP allows `.`). `check_descriptor` enforces at most 128 characters (ADR 0013

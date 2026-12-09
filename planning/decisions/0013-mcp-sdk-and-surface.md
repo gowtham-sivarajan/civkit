@@ -1,6 +1,6 @@
 # ADR 0013 — MCP SDK, pinned version and how the contract maps onto MCP
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 23:15 IST · last edited 2026-11-26 23:15 IST
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-26 23:15 IST · last edited 2026-12-09 20:06 IST by Google Gemini (runtime model ID unavailable)
 
 - **Status:** Accepted (maintainer, 2026-11-26: "yes to Q-A through Q-G" of [MCP_SDK_PROPOSAL.md](../MCP_SDK_PROPOSAL.md),
   with two implementation gates added)
@@ -23,8 +23,9 @@ specification and the SDK's manifests and releases on 2026-11-26. Sources the ma
 
 ## Decision
 
-1. **SDK and pin (Q-A, Q-B).** `rmcp = { version = "=3.12.0", default-features = false, features = ["server",
-   "transport-io"] }`. No `macros` (tools are generated at run time from the registry), no HTTP or network features.
+1. **SDK and pin (Q-A, Q-B).** `rmcp = { version = "=3.12.1", default-features = false, features = ["server",
+   "transport-io"] }` (initially pinned `=3.12.0` on 2026-11-26; bumped to `=3.12.1` on 2026-12-09 via Dependabot PR #4).
+   No `macros` (tools are generated at run time from the registry), no HTTP or network features.
    Upgrades go through Dependabot and must pass CI and the gates below.
 2. **Both protocol eras (Q-C).** The server serves 2026-07-28 clients (per-request version, `server/discover`) and
    2025-11-25 clients (`initialize` handshake), relying on rmcp's dual-era support.

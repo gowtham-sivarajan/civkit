@@ -20,8 +20,8 @@ workspace = true
 # Test only, never shipped (ADR 0015): the cross-check reader, its model, a counting allocator for the heap gates,
 # and property tests.
 [dev-dependencies]
-undxf = "=0.11.0"
-uncad-model = "=0.12.0"
+undxf = "=0.12.0"
+uncad-model = "=0.13.0"
 peak_alloc = "=0.3.0"
 cap = "=0.1.2"
 serde_json.workspace = true

@@ -1,6 +1,6 @@
 # ADR 0015 — The DXF reader: CivKit's own, with a reserved heap budget
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 14:50 IST · last edited 2026-11-27 23:16 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 14:50 IST · last edited 2026-12-09 20:06 IST by Google Gemini (runtime model ID unavailable)
 
 - **Status:** Accepted (maintainer, 2026-11-27: revision 2 of [DXF_READER_PROPOSAL.md](../DXF_READER_PROPOSAL.md),
   with two changes, both applied: Q-D tightened; the malformed-input evidence described as a smoke-test pass).
@@ -30,7 +30,9 @@ fuzzing, which neither crate was shown to meet.
 
 1. **Own reader (Q-A).** `civkit-drawing` gets its own DXF reader, no dependencies, `forbid(unsafe_code)`. It produces
    a parsed drawing; block expansion, transformations and results are analysis (task 3).
-2. **Cross-check (Q-B; amended 2026-11-27, see below).** `undxf = "=0.11.0"` as a **dev-dependency only**, never
+2. **Cross-check (Q-B; amended 2026-11-27, see below).** `undxf = "=0.12.0"` with matching `uncad-model = "=0.13.0"`
+   (initially pinned `undxf = "=0.11.0"` / `uncad-model = "=0.12.0"` on 2026-11-27; bumped together on 2026-12-09 per
+   Dependabot PRs #5–#6) as **dev-dependencies only**, never
    shipped. Tests read every fixture and every case of a curated set of well-formed DXF files with both readers and
    compare what both support, strictly. The fuzz corpus is compared too, in **report-and-triage** mode (see the
    amendment). `undxf` cannot validate MINSERT arrays (first placement only): **the fixtures' expected values (F5: 13

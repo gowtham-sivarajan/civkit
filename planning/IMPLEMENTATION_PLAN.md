@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 20:06 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -57,7 +57,7 @@ acceptance item is ticked with its evidence.
 
 **Phase 3 preconditions: settled (2026-11-26).** D-13 ([ADR 0013](decisions/0013-mcp-sdk-and-surface.md)) and D-26 ([ADR 0014](decisions/0014-python-package.md)) are accepted; D-26 was the last open one. Phase 3 code can start, tests first. The D6 code review and human engineering review are bulk review gates after Phase 4 and before 0.1; they do not block Phase 3 coding.
 
-- **D-13 accepted** (2026-11-26, [ADR 0013](decisions/0013-mcp-sdk-and-surface.md)): `rmcp` `=3.12.0`, stdio, both protocol eras. The MCP server is done only
+- **D-13 accepted** (2026-11-26, [ADR 0013](decisions/0013-mcp-sdk-and-surface.md)): `rmcp` `=3.12.0` (updated to `=3.12.1` on 2026-12-09), stdio, both protocol eras. The MCP server is done only
   when its three gates pass in CI: **G1** real stdio calls from a 2026-07-28 client and a 2025-11-25 client; **G2**
   `check_descriptor` enforces MCP's tool-name rules (at most 128 characters, allowed set), tests first; **G3** in both
   eras, `structuredContent` equals `Registry::call_json`'s output and contract errors keep `isError` and their envelope.
@@ -102,7 +102,7 @@ acceptance item is ticked with its evidence.
 **Current phase (from 2026-11-27).**
 
 1. Evaluate existing Rust DXF crates vs own reader; decide (new decision record).
-   **Decided (2026-11-27):** D-27, [ADR 0015](decisions/0015-dxf-reader.md): CivKit's own reader; `undxf` =0.11.0 as a
+   **Decided (2026-11-27):** D-27, [ADR 0015](decisions/0015-dxf-reader.md): CivKit's own reader; `undxf` `=0.11.0` (updated to `=0.12.0` with `uncad-model =0.13.0` on 2026-12-09) as a
    test-only cross-check; a 512 MiB heap budget that every allocation reserves from; gates X1–X6 (fixtures,
    cross-check, budget accounting, budget exhaustion, malformed input, fuzzing).
 2. `civkit-drawing`: neutral model, DXF import, limits. Tests first, to ADR 0015's gates X1–X6.

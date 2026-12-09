@@ -1,6 +1,6 @@
 // Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 15:40 IST · last edited 2026-11-28 00:16 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
 
-//! ADR 0015 gate X2: what CivKit's reader and `undxf` 0.11.0 both support agrees, for every input both accept:
+//! ADR 0015 gate X2: what CivKit's reader and `undxf` 0.12.0 both support agrees, for every input both accept:
 //! - header: `$ACADVER`, `$INSUNITS`, `$MEASUREMENT`, `$DWGCODEPAGE`, each including its absence;
 //! - layers: names, off, frozen;
 //! - every supported entity, top level and in every block, in file order: layer, handle, extrusion (where `undxf` keeps
