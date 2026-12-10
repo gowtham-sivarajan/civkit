@@ -1,6 +1,6 @@
 # Contributing to CivKit
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited 2026-12-10 18:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0),
 > [0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0), and
@@ -64,7 +64,7 @@ reverse. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 The build resolves project dependencies such as PyO3, `rmcp` and Tauri. The CAD plugins reference local Autodesk
 managed assemblies. See the [AutoCAD and Civil 3D build instructions](integrations/autocad/README.md).
 
-The desktop app is a separate Cargo workspace. Its [build guide](https://github.com/gowtham-sivarajan/civkit/blob/desktop-v0.3-in-progress/apps/desktop/README.md)
+The desktop app is a separate Cargo workspace. Its [build guide](apps/desktop/README.md)
 covers dependencies and bundling on Windows, macOS, and Linux.
 
 Python environment (from the repository folder):

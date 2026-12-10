@@ -39,6 +39,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rule: point lists (`elevations`, `section_lengths`) must match in length (at least 1 section) with positive total length.
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -55,7 +56,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 
 **Levelling run closed on BM 19: closure error and proportional adjustment (NAVEDTRA 14069, Fig. 14-14; case C4)**
 
-Source: US Navy, Engineering Aid, NAVEDTRA 14069, chapter 14, Fig. 14-14, ch. 14, Fig. 14-14, pp. 14-13 to 14-15. Licence: Public domain (US government work).
+Source: US Navy, Engineering Aid, NAVEDTRA 14069, chapter 14, Fig. 14-14, pp. 14-13 to 14-15. Licence: Public domain (US government work).
 
 | Input | Value | Unit |
 |---|---|---|

@@ -41,6 +41,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rule: setup lists (`backsights`, `foresights`) must match in length (at least 1 setup).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -58,7 +59,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 
 **Five-setup levelling run, height-of-instrument reduction (NAVEDTRA 14069, Fig. 14-14; case C4)**
 
-Source: US Navy, Engineering Aid, NAVEDTRA 14069, chapter 14, Fig. 14-14, ch. 14, Fig. 14-14, pp. 14-13 to 14-15. Licence: Public domain (US government work).
+Source: US Navy, Engineering Aid, NAVEDTRA 14069, chapter 14, Fig. 14-14, pp. 14-13 to 14-15. Licence: Public domain (US government work).
 
 | Input | Value | Unit |
 |---|---|---|
@@ -76,6 +77,7 @@ Source: US Navy, Engineering Aid, NAVEDTRA 14069, chapter 14, Fig. 14-14, ch. 14
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/surveying.levelling.height_of_instrument/navedtra-14069-fig14-14.json`.
+Additional reference cases: `tests/reference/surveying.levelling.height_of_instrument/navedtra-14069-p14-10.json`.
 
 ## Use it
 

@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:24 IST · last edited 2026-11-28 14:11 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:24 IST · last edited 2026-12-10 17:58 IST by Google Gemini (runtime model ID unavailable)
 
 //! MCP tool definitions generated from the descriptors (ADR 0013; MCP_SDK_PROPOSAL §5).
 //!
@@ -94,7 +94,7 @@ fn either(success: Value) -> Value {
 }
 
 /// For an optional input that is required under a condition, the condition. Conditions stay in prose in 0.1
-/// (D-23 §3.9), written at the end of the description as "…; required when <condition>"; the Python typed functions
+/// (D-23 §3.9), written at the end of the description as "…; required when `<condition>`"; the Python typed functions
 /// read the same convention (`civkit._typed.condition`).
 fn condition(spec: &InputSpec) -> Option<&str> {
     const MARK: &str = "required when ";

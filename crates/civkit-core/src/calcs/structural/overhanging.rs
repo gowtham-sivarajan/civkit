@@ -1,4 +1,4 @@
-// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST
+// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST · last edited 2026-12-10 18:55 IST by Google Gemini (runtime model ID unavailable)
 
 //! Stage 2 beam: prismatic overhanging single-span beam (`structural.beam.overhanging` v1, ADR 0018).
 
@@ -269,7 +269,7 @@ fn parse_overhang_params(inputs: &Inputs) -> Result<OverhangParams, CalcError> {
         errors.push(CalcError::for_input(
             ErrorCode::OutOfDomain,
             "overhang_right",
-            "at least one overhang (overhang_left or overhang_right) must be greater than 0; use structural.beam.simply_supported when both are 0",
+            "both overhang_left and overhang_right are 0; at least one overhang must be greater than 0 (use structural.beam.simply_supported when both are 0)",
         ));
     }
     if p_l > 0.0 && l_l <= 0.0 {
@@ -295,6 +295,7 @@ fn parse_overhang_params(inputs: &Inputs) -> Result<OverhangParams, CalcError> {
     }
     let a = validate_point_load_position(inputs, p, l_total, "total beam length", &mut errors);
     if let Some(first) = errors.into_iter().next() {
+        // compute() returns one error; the registry has already reported every per-input domain problem.
         return Err(first);
     }
     let ei = validate_rigidity(e, i, None)?;
@@ -446,7 +447,15 @@ impl Calculation for OverhangingBeam {
         let mut max_shear_pos = 0.0_f64;
         let mut m_samples: Vec<(f64, f64)> = bps
             .iter()
-            .map(|&s| (s, moment_at_station(s, w, &forces)))
+            .map(|&s| {
+                // Pin/free outer ends with no applied end couples have zero bending moment identically.
+                let m = if s == 0.0 || s.total_cmp(&l_total).is_eq() {
+                    0.0
+                } else {
+                    moment_at_station(s, w, &forces)
+                };
+                (s, m)
+            })
             .collect();
 
         for win in bps.windows(2) {
@@ -674,5 +683,40 @@ mod tests {
             .expect("support station");
             assert!(val(&sup, "deflection").abs() <= 1e-16);
         }
+    }
+
+    #[test]
+    fn pure_tip_load_reports_exact_zero_maximum_positive_bending_moment() {
+        for load_pos in [0.0, 11.3] {
+            let r = call_overhang(&[
+                ("overhang_left", 2.7, "m"),
+                ("main_span", 5.9, "m"),
+                ("overhang_right", 2.7, "m"),
+                ("udl", 0.0, "N/m"),
+                ("point_load", 123_456.789, "N"),
+                ("point_load_position", load_pos, "m"),
+                ("elastic_modulus", 200.0, "GPa"),
+                ("second_moment", 1.5e8, "mm^4"),
+                ("position", 5.65, "m"),
+            ])
+            .expect("tip load on overhang");
+            assert_eq!(val(&r, "maximum_positive_bending_moment"), 0.0);
+            close(
+                val(&r, "maximum_negative_bending_moment"),
+                -123_456.789 * 2.7,
+            );
+        }
+
+        let tip_only = call_overhang(&[
+            ("overhang_left", 2.7, "m"),
+            ("main_span", 5.9, "m"),
+            ("overhang_right", 2.7, "m"),
+            ("overhang_right_point_load", 123_456.789, "N"),
+            ("elastic_modulus", 200.0, "GPa"),
+            ("second_moment", 1.5e8, "mm^4"),
+            ("position", 5.65, "m"),
+        ])
+        .expect("right tip load on overhang");
+        assert_eq!(val(&tip_only, "maximum_positive_bending_moment"), 0.0);
     }
 }

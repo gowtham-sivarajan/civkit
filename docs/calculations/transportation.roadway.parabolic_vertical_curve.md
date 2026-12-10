@@ -50,6 +50,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: `stations` must strictly increase and lie within `[vpc_station, vpc_station + curve_length]` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions

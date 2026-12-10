@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 18:59 IST · last edited 2026-11-27 19:18 IST by Claude Sonnet 5.5 (claude-sonnet-5-5)
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 18:59 IST · last edited 2026-12-10 17:58 IST by Google Gemini (runtime model ID unavailable)
 
 //! Regions: rings combined by even-odd nesting (docs/GEOMETRY.md §11, D-28 / ADR 0016).
 //!
@@ -128,7 +128,7 @@ impl Ring {
 ///
 /// # Errors
 /// [`GeometryError::NoRings`]; [`GeometryError::NonFinite`]; [`GeometryError::InvalidTolerance`];
-/// [`GeometryError::Overflow`]; any error of [`polygon_area`] for the first ring (in input order)
+/// [`GeometryError::Overflow`]; any error of [`crate::polygon_area`] for the first ring (in input order)
 /// that is invalid on its own; [`GeometryError::RingsIntersect`] for the first pair of rings that
 /// cross or come within ε.
 pub fn region_area(

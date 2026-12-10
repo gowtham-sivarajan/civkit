@@ -50,6 +50,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: span lists (`lengths`, `second_moments`, `udls`, `point_loads`, `point_load_positions`) must match in length with at least 2 spans; for each span `k`, `point_load_positions[k] <= lengths[k]` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -66,7 +67,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 
 **Two-span pinned-outer continuous beam under uniform load (Udoeyo Example 10.4)**
 
-Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 10.4, §1.10 (Force Method of Analysis of Indeterminate Structures), Example 10.4. Licence: CC BY-NC-ND 4.0 (numbers only are used).
+Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 10.4, §1.10 (Force Method of Analysis of Indeterminate Structures). Licence: CC BY-NC-ND 4.0 (numbers only are used).
 
 | Input | Value | Unit |
 |---|---|---|
@@ -90,6 +91,7 @@ Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 10.4, 
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/structural.beam.continuous/udoeyo-ex10-4.json`.
+Additional reference cases: `tests/reference/structural.beam.continuous/udoeyo-ex11-1.json`, `tests/reference/structural.beam.continuous/udoeyo-ex12-2.json`.
 
 ## Use it
 

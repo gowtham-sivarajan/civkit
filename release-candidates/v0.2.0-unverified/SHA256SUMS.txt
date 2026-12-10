@@ -1,2 +1,2 @@
-724c9c61af763d473e0b88e9a58f8a436bdb73053a64dd6d21c526543ce969dc  civkit-0.2.0-autocad-windows-x64-unverified.zip
-c477223865c9c696d7ba3f4337296833a8bf991a6f296c087723947e0ce16efe  civkit-0.2.0-civil3d-windows-x64-unverified.zip
+18a661101d1b089b720eb7fa9c885d3faeeed75db98451de449859ddcbb182e7 *civkit-0.2.0-autocad-windows-x64-unverified.zip
+7cc37dc827e78d845f7fd01bd7846ff1e7dc4285f2af8b72b678b1e30049b284 *civkit-0.2.0-civil3d-windows-x64-unverified.zip

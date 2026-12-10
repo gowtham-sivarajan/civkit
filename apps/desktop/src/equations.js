@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited by Google Gemini (runtime model ID unavailable), 2026-12-10 18:00 IST.
 // Equations as typeset maths. A small LaTeX subset is turned into MathML, which every Tauri webview draws natively
 // (no library, no network: the offline policy holds).
 //
@@ -117,6 +117,7 @@ const TRACE_TEX = {
   "h_m = K·V²/(2g)": "h_{m} = K\\,\\frac{V^{2}}{2g}",
   "h_L = h_f + h_m": "h_{L} = h_{f} + h_{m}",
   // quantities.earthwork.average_end_area
+  "method": "\\text{earthwork formula method}",
   "cut volume = (A₁ + A₂)/2·L": "V_{\\mathrm{cut}} = \\frac{A_{1} + A_{2}}{2}\\,L",
   "fill volume = (A₁ + A₂)/2·L": "V_{\\mathrm{fill}} = \\frac{A_{1} + A_{2}}{2}\\,L",
   "cut volume = A·L/3 (zero end, pyramid)": "V_{\\mathrm{cut}} = \\frac{A\\,L}{3} \\quad \\text{(zero end, pyramid)}",
@@ -295,7 +296,7 @@ function methodEquations(traces) {
   const seen = [];
   for (const trace of traces) for (const t of trace) {
     const { text } = splitStep(t.step);
-    if (TRACE_TEX[text] && !seen.includes(text) && !/^Σ/.test(text)) seen.push(text);
+    if (TRACE_TEX[text] && !seen.includes(text) && text !== "method" && !/^Σ/.test(text)) seen.push(text);
   }
   return seen;
 }

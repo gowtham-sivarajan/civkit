@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-26 00:18 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-26 00:18 IST · last edited by Google Gemini (runtime model ID unavailable), 2026-12-10 17:50 IST.
 
 //! Quantities calculations for 0.1 (D-20, ADR 0009).
 //!
@@ -584,6 +584,113 @@ mod tests {
             pyramid.total_cut,
             2.0 * (1e308 / 3.0),
             "finite pyramid volume",
+        );
+    }
+
+    fn call_prismoidal(
+        lengths: (&[f64], &str),
+        starts: (&[f64], &str),
+        mids: (&[f64], &str),
+        ends: (&[f64], &str),
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
+        use crate::{InputValue, Registry, Request};
+        use std::collections::BTreeMap;
+
+        let mut r = Registry::new();
+        r.register(Box::new(PrismoidalVolume))
+            .expect("valid prismoidal descriptor");
+        let list = |vals: &[f64], unit: &str| InputValue {
+            value: serde_json::json!(vals),
+            unit: Some(unit.to_owned()),
+            negative: None,
+        };
+        let mut inputs = BTreeMap::new();
+        inputs.insert("lengths".into(), list(lengths.0, lengths.1));
+        inputs.insert("start_areas".into(), list(starts.0, starts.1));
+        inputs.insert("midpoint_areas".into(), list(mids.0, mids.1));
+        inputs.insert("end_areas".into(), list(ends.0, ends.1));
+        r.call(&Request {
+            id: "quantities.earthwork.prismoidal".into(),
+            version: Some(1),
+            inputs,
+            output_units: Default::default(),
+        })
+    }
+
+    #[test]
+    fn prismoidal_matches_analytical_frustum_multi_segment_and_zeros() {
+        // Tapered frustum of square cross-section s(x) = 2 + 0.5x over L = 4 m:
+        // A(0)=4, A(2)=9, A(4)=16 -> exact integral int_0^4 (2 + 0.5x)^2 dx = 112/3 m^3.
+        let r = call_prismoidal(
+            (&[4.0, 2.0], "m"),
+            (&[4.0, 0.0], "m^2"),
+            (&[9.0, 0.0], "m^2"),
+            (&[16.0, 0.0], "m^2"),
+        )
+        .expect("prismoidal");
+        let segs = match &r.outputs["segment_volumes"].value {
+            crate::Number::List(v) => v.as_slice(),
+            crate::Number::Scalar(_) => panic!("expected list output"),
+        };
+        close(segs[0], 112.0 / 3.0, "quadratic frustum exact");
+        close(segs[1], 0.0, "zero-area segment");
+        close(
+            r.outputs["total_volume"].value.as_scalar().expect("scalar"),
+            112.0 / 3.0,
+            "total",
+        );
+        assert_eq!(r.trace.len(), 3);
+    }
+
+    #[test]
+    fn prismoidal_errors_index_and_unit_invariance() {
+        let bad_neg = call_prismoidal(
+            (&[10.0, 10.0], "m"),
+            (&[5.0, 5.0], "m^2"),
+            (&[5.0, -1.0], "m^2"),
+            (&[5.0, 5.0], "m^2"),
+        )
+        .expect_err("negative midpoint area");
+        assert_eq!(bad_neg.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(bad_neg.0[0].input.as_deref(), Some("midpoint_areas"));
+        assert_eq!(bad_neg.0[0].index, Some(1));
+
+        let overflow = call_prismoidal(
+            (&[1e200], "m"),
+            (&[1e200], "m^2"),
+            (&[1e200], "m^2"),
+            (&[1e200], "m^2"),
+        )
+        .expect_err("overflow");
+        assert_eq!(overflow.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(overflow.0[0].input.as_deref(), Some("lengths"));
+        assert_eq!(overflow.0[0].index, Some(0));
+
+        let ft = 0.3048_f64;
+        let us = call_prismoidal(
+            (&[8.0], "ft"),
+            (&[2600.0], "ft^2"),
+            (&[5696.0], "ft^2"),
+            (&[9944.0], "ft^2"),
+        )
+        .expect("US");
+        let si = call_prismoidal(
+            (&[8.0 * ft], "m"),
+            (&[2600.0 * ft * ft], "m^2"),
+            (&[5696.0 * ft * ft], "m^2"),
+            (&[9944.0 * ft * ft], "m^2"),
+        )
+        .expect("SI");
+        close(
+            us.outputs["total_volume"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            si.outputs["total_volume"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            "SI vs ft^3 invariance",
         );
     }
 }

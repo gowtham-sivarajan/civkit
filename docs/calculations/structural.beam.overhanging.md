@@ -59,6 +59,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: `overhang_left + overhang_right > 0`; `overhang_left_point_load > 0` requires `overhang_left > 0`; `overhang_right_point_load > 0` requires `overhang_right > 0`; `position <= L_total`; and when `point_load > 0`, `0 <= point_load_position <= L_total` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -77,7 +78,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 
 **Right-overhanging beam with full UDL, interior point load, and overhang tip load (Udoeyo Example 4.4)**
 
-Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 4.4, §1.4 (Internal Forces in Beams and Frames), Example 4.4. Licence: CC BY-NC-ND 4.0 (numbers only are used).
+Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 4.4, §1.4 (Internal Forces in Beams and Frames). Licence: CC BY-NC-ND 4.0 (numbers only are used).
 
 | Input | Value | Unit |
 |---|---|---|
@@ -105,6 +106,7 @@ Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 4.4, �
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/structural.beam.overhanging/udoeyo-ex4-4.json`.
+Additional reference cases: `tests/reference/structural.beam.overhanging/overhang-tip-deflection.json`.
 
 ## Use it
 

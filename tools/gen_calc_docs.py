@@ -1,4 +1,4 @@
-# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 11:21 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 21:34 IST.
+# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 11:21 IST · last edited by Google Gemini (runtime model ID unavailable), 2026-12-10 17:55 IST.
 """Generates the calculation pages in docs/calculations/ from the installed calculations (ENGINEERING_STANDARDS §2
 item 7: formula, symbols, references, assumptions, limits, example).
 
@@ -28,6 +28,71 @@ BEAMS = {
     "structural.beam.cantilever",
     "structural.beam.fixed_ended",
 }
+
+COUPLED_LIMITS = {
+    "fluids.open_channel.manning_trapezoidal": [
+        "Coupled domain rule: `bottom_width` and `side_slope` cannot both be `0` (`OUT_OF_DOMAIN`).",
+    ],
+    "fluids.open_channel.manning_normal_depth": [
+        "Coupled domain rule: `bottom_width` and `side_slope` cannot both be `0` (`OUT_OF_DOMAIN`).",
+    ],
+    "fluids.pipe.darcy_weisbach_head_loss": [
+        "Coupled domain rule: `absolute_roughness` must be strictly smaller than `inside_diameter` (`ε < D`, `OUT_OF_DOMAIN`).",
+    ],
+    "structural.beam.simply_supported": [
+        "Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).",
+    ],
+    "structural.beam.cantilever": [
+        "Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).",
+    ],
+    "structural.beam.fixed_ended": [
+        "Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).",
+    ],
+    "structural.beam.overhanging": [
+        "Coupled domain rules: `overhang_left + overhang_right > 0`; `overhang_left_point_load > 0` requires `overhang_left > 0`; `overhang_right_point_load > 0` requires `overhang_right > 0`; `position <= L_total`; and when `point_load > 0`, `0 <= point_load_position <= L_total` (`OUT_OF_DOMAIN`).",
+    ],
+    "structural.beam.continuous": [
+        "Coupled domain rules: span lists (`lengths`, `second_moments`, `udls`, `point_loads`, `point_load_positions`) must match in length with at least 2 spans; for each span `k`, `point_load_positions[k] <= lengths[k]` (`OUT_OF_DOMAIN`).",
+    ],
+    "quantities.earthwork.average_end_area": [
+        "Coupled domain rules: station lists must match in length (at least 2 stations) and `chainages` must strictly increase (`OUT_OF_DOMAIN`).",
+    ],
+    "quantities.earthwork.prismoidal": [
+        "Coupled domain rule: segment lists (`lengths`, `start_areas`, `midpoint_areas`, `end_areas`) must match in length (at least 1 segment).",
+    ],
+    "transportation.roadway.parabolic_vertical_curve": [
+        "Coupled domain rules: `stations` must strictly increase and lie within `[vpc_station, vpc_station + curve_length]` (`OUT_OF_DOMAIN`).",
+    ],
+    "surveying.levelling.height_of_instrument": [
+        "Coupled domain rule: setup lists (`backsights`, `foresights`) must match in length (at least 1 setup).",
+    ],
+    "surveying.levelling.rise_and_fall": [
+        "Coupled domain rule: setup lists (`backsights`, `foresights`) must match in length (at least 1 setup).",
+    ],
+    "surveying.levelling.closure_adjustment": [
+        "Coupled domain rule: point lists (`elevations`, `section_lengths`) must match in length (at least 1 section) with positive total length.",
+    ],
+    "surveying.traverse.compass_rule": [
+        "Coupled domain rule: leg lists (`bearings`, `distances`) must match in length (at least 3 legs).",
+    ],
+}
+
+
+def format_source_citation(source: dict) -> str:
+    """Combine source citation and location without repeating chapter/figure/example clauses already in citation."""
+    citation = source["citation"].strip()
+    location = source.get("location", "").strip()
+    if not location:
+        return citation
+    norm = lambda s: s.lower().replace("ch. ", "chapter ").replace("ch.", "chapter ").strip()
+    cit_norm = norm(citation)
+    if norm(location) in cit_norm:
+        return citation
+    kept = []
+    for part in (p.strip() for p in location.split(",")):
+        if part and norm(part) not in cit_norm:
+            kept.append(part)
+    return citation + (f", {', '.join(kept)}" if kept else "")
 
 
 def number(v) -> str:
@@ -163,19 +228,21 @@ def page(d: dict, case: dict, result: dict, trace: list[dict], dimension_text, c
     lines += ["", "## Method", ""]
     if d["id"] in BEAMS:
         lines += ["The method shows both point-load branches. Each call records the branch for its requested position `x`."]
+    elif d["id"] == "fluids.pipe.darcy_weisbach_head_loss":
+        lines += ["The steps of the calculation, in order, showing all three Reynolds-number friction-factor regimes (`Re < 2,000`, `2,000 ≤ Re ≤ 4,000`, and `Re > 4,000`; each call records the regime of its flow):"]
     else:
         lines += ["The steps of the calculation, in order, as its trace records them (worked example below):"]
     lines += ["", *method_steps(trace)]
     lines += ["", "## Validity and limits", "",
               "- Every input is checked against its mathematical domain (table above); a value outside it is an "
               "`OUT_OF_DOMAIN` error."]
+    lines += [f"- {rule}" for rule in COUPLED_LIMITS.get(d["id"], [])]
     lines += [f"- {v}" for v in d.get("validity", [])]
     lines += [f"- {a}" for a in d["assumptions"] if a.startswith("Validity range:")]
     lines += ["", "## Assumptions", "", *[f"- {a}" for a in d["assumptions"] if not a.startswith("Validity range:")]]
     lines += ["", "## References", "", *[f"- {r}" for r in d["references"]]]
     lines += ["", "## Worked example", "", f"**{case['title']}**", "",
-              f"Source: {source['citation']}" + ("" if source["location"] in source["citation"] else f", {source['location']}")
-              + f". Licence: {source['licence']}.", "",
+              f"Source: {format_source_citation(source)}. Licence: {source['licence']}.", "",
               "| Input | Value | Unit |", "|---|---|---|"]
     for name, v in request["inputs"].items():
         lines.append(f"| `{name}` | {cell(number(v['value']))} | {v.get('unit', '—')} |")
@@ -185,6 +252,9 @@ def page(d: dict, case: dict, result: dict, trace: list[dict], dimension_text, c
         lines.append(f"| `{name}` | {number(expected['value'])} | {number(got['value'])} | {got.get('unit', '—')} |")
     lines += ["", "— in the Source column: a value the source does not give or that is not checked (see the case file).",
               f"Case file: `tests/reference/{d['id']}/{case['case']}.json`."]
+    if len(d["examples"]) > 1:
+        others = ", ".join(f"`{p}`" for p in d["examples"][1:])
+        lines += [f"Additional reference cases: {others}."]
     if (d["id"], case["case"]) == ("surveying.traverse.compass_rule", "navedtra-14070-fig7-12"):
         lines += ["", "**Source erratum (leg CD).** The bearing S 10°49′ E and distance 212.00 ft give an eastward "
                   "departure of **39.785413 ft** (212.00 × sin 10°49′). The comparison skips the book’s printed "
@@ -237,6 +307,46 @@ def render_all() -> dict[str, str]:
                     }
                 ).to_dict()["trace"]
                 trace = [step for pair in zip(trace, right, strict=True) for step in pair]
+            elif d["id"] == "structural.beam.fixed_ended":
+                span_val = inputs["span"]["value"]
+                span_unit = inputs["span"]["unit"]
+                mid_a = {"value": span_val * 0.5, "unit": span_unit}
+                p_val = {"value": 10.0, "unit": "kN"}
+                left = call(
+                    **{
+                        **inputs,
+                        "point_load": p_val,
+                        "point_load_position": mid_a,
+                        "position": {"value": span_val * 0.25, "unit": span_unit},
+                    }
+                ).to_dict()["trace"]
+                right = call(
+                    **{
+                        **inputs,
+                        "point_load": p_val,
+                        "point_load_position": mid_a,
+                        "position": {"value": span_val * 0.75, "unit": span_unit},
+                    }
+                ).to_dict()["trace"]
+                trace = [step for pair in zip(left, right, strict=True) for step in pair]
+            elif d["id"] == "fluids.pipe.darcy_weisbach_head_loss":
+                lam = call(
+                    **{
+                        **inputs,
+                        "flow_rate": {"value": 0.0001, "unit": "m^3/s"},
+                        "inside_diameter": {"value": 0.1, "unit": "m"},
+                        "kinematic_viscosity": {"value": 1e-6, "unit": "m^2/s"},
+                    }
+                ).to_dict()["trace"]
+                trans = call(
+                    **{
+                        **inputs,
+                        "flow_rate": {"value": 0.00024, "unit": "m^3/s"},
+                        "inside_diameter": {"value": 0.1, "unit": "m"},
+                        "kinematic_viscosity": {"value": 1e-6, "unit": "m^2/s"},
+                    }
+                ).to_dict()["trace"]
+                trace = [*trace[:2], lam[2], trans[2], *trace[2:]]
         except civkit.CivKitError as e:
             raise AssertionError(f"{case_path}: the worked example must succeed: {e}") from e
         pages[f"{d['id']}.md"] = page(d, case, result, trace, dimension_text, condition)

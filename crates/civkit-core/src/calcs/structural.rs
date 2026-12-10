@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-09 17:50 IST by Google Gemini (runtime model ID unavailable).
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-10 18:55 IST by Google Gemini (runtime model ID unavailable).
 
 //! Structural calculations (`structural.beam.*`).
 //!
@@ -286,20 +286,32 @@ fn moment_at(x: f64, l: f64, w: f64, p: f64, a: f64) -> f64 {
 }
 
 /// Check all ends, the point-load station and any zero-shear station in each smooth span segment.
-fn maximum_bending_moment(l: f64, w: f64, p: f64, a: f64, reaction_a: f64) -> (f64, f64) {
+fn maximum_bending_moment(l: f64, w: f64, p: f64, a: f64) -> (f64, f64) {
     let mut candidates = vec![0.0, l];
     if p > 0.0 && a > 0.0 && a < l {
         candidates.push(a);
     }
     if w > 0.0 {
+        let r_w = 0.5 * w * l;
         if a > 0.0 {
-            let left_root = reaction_a / w;
+            let r_p_left = if p == 0.0 || a >= l {
+                0.0
+            } else {
+                p * ((l - a) / l)
+            };
+            let left_root = (r_w + r_p_left) / w;
             if left_root.is_finite() && left_root >= 0.0 && left_root <= a {
                 candidates.push(left_root);
             }
         }
         if a < l {
-            let right_root = (reaction_a - p) / w;
+            // Compute R_w - P_right directly rather than (R_w + P_left) - P to avoid cancellation when a is 0.
+            let r_p_right = if p == 0.0 || a == 0.0 {
+                0.0
+            } else {
+                p * (a / l)
+            };
+            let right_root = (r_w - r_p_right) / w;
             if right_root.is_finite() && right_root >= a && right_root <= l {
                 candidates.push(right_root);
             }
@@ -693,15 +705,18 @@ impl Calculation for SimplySupportedBeam {
             divide_by_rigidity(-p * (b / l) * (l * l - b * b), 6.0, ei)
         };
         let slope = slope_w + slope_p;
-        let shear_a = reaction_a - if a == 0.0 { p } else { 0.0 };
-        let shear_b = -reaction_b + if a >= l { p } else { 0.0 };
+        // Point loads right at a = 0 or a = L transfer straight into that support without interior shear.
+        let r_w = if w == 0.0 { 0.0 } else { 0.5 * w * l };
+        let interior_p = p > 0.0 && a > 0.0 && a < l;
+        let shear_a = clean_zero(r_w + if interior_p { p * ((l - a) / l) } else { 0.0 });
+        let shear_b = clean_zero(-(r_w + if interior_p { p * (a / l) } else { 0.0 }));
         let (maximum_shear, maximum_shear_position) = if shear_a.abs() >= shear_b.abs() {
             (shear_a.abs(), 0.0)
         } else {
             (shear_b.abs(), l)
         };
         let (maximum_bending_moment, maximum_bending_moment_position) =
-            maximum_bending_moment(l, w, p, a, reaction_a);
+            maximum_bending_moment(l, w, p, a);
 
         if [
             reaction_a,
@@ -1379,5 +1394,87 @@ mod tests {
         close(step(8), value(&r, "maximum_shear"));
         close(step(9), value(&r, "maximum_bending_moment"));
         close(step(10), value(&r, "maximum_bending_moment_position"));
+    }
+
+    #[test]
+    fn c10_combined_udl_and_offcenter_point_load_unit_invariance() {
+        let ft = 0.3048_f64;
+        let kip = 4_448.221_615_260_5_f64;
+        let ksi = 6_894_757.293_168_361_f64;
+        let inch4 = 0.0254_f64.powi(4);
+
+        let imperial = call(&[
+            ("span", 12.0, "ft"),
+            ("udl", 0.010, "kip/ft"),
+            ("point_load", 6.0, "kip"),
+            ("point_load_position", 4.0, "ft"),
+            ("elastic_modulus", 29_000.0, "ksi"),
+            ("second_moment", 100.0, "in^4"),
+            ("position", 4.0, "ft"),
+        ])
+        .expect("Dupen imperial");
+        let si = call(&[
+            ("span", 12.0 * ft, "m"),
+            ("udl", 0.010 * kip / ft, "N/m"),
+            ("point_load", 6.0 * kip, "N"),
+            ("point_load_position", 4.0 * ft, "m"),
+            ("elastic_modulus", 29_000.0 * ksi, "Pa"),
+            ("second_moment", 100.0 * inch4, "m^4"),
+            ("position", 4.0 * ft, "m"),
+        ])
+        .expect("Dupen SI");
+        for name in [
+            "reaction_a",
+            "reaction_b",
+            "deflection",
+            "end_slope_a",
+            "maximum_shear",
+            "maximum_bending_moment",
+            "maximum_bending_moment_position",
+        ] {
+            close(value(&imperial, name), value(&si, name));
+        }
+        close(value(&imperial, "reaction_a"), 4.06 * kip);
+        close(value(&imperial, "reaction_b"), 2.06 * kip);
+        close(value(&imperial, "maximum_bending_moment"), 16.16 * kip * ft);
+    }
+
+    #[test]
+    fn cantilever_end_point_load_has_no_shear_cancellation() {
+        let r = call_cantilever(&beam(&[
+            ("udl", 1.0, "N/m"),
+            ("point_load", 1e18, "N"),
+            ("point_load_position", 0.0, "m"),
+            ("position", 2.0, "m"),
+        ]))
+        .expect("extreme point load at wall");
+        close(value(&r, "reaction_a"), 1e18 + 4.0);
+        close(value(&r, "maximum_shear"), 4.0);
+        close(value(&r, "maximum_bending_moment"), -8.0);
+    }
+
+    #[test]
+    fn simply_supported_end_point_load_has_no_shear_or_moment_cancellation() {
+        for (a, exp_ra, exp_rb, exp_vmax_x) in [
+            (0.0, 1e18 + 50.0, 50.0, 0.0),
+            (10.0, 50.0, 1e18 + 50.0, 0.0),
+        ] {
+            let r = call(&[
+                ("span", 10.0, "m"),
+                ("elastic_modulus", 200.0, "GPa"),
+                ("second_moment", 1e8, "mm^4"),
+                ("udl", 10.0, "N/m"),
+                ("point_load", 1e18, "N"),
+                ("point_load_position", a, "m"),
+                ("position", 5.0, "m"),
+            ])
+            .expect("extreme support load");
+            close(value(&r, "reaction_a"), exp_ra);
+            close(value(&r, "reaction_b"), exp_rb);
+            close(value(&r, "maximum_shear"), 50.0);
+            close(value(&r, "maximum_shear_position"), exp_vmax_x);
+            close(value(&r, "maximum_bending_moment"), 125.0);
+            close(value(&r, "maximum_bending_moment_position"), 5.0);
+        }
     }
 }

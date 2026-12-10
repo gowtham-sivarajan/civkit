@@ -47,17 +47,19 @@ The method shows both point-load branches. Each call records the branch for its 
 4. `R_B = w·L/2 + P·a²·(a + 3b)/L³`
 5. `EI = E·I`
 6. `y_w = −w·x²·(L − x)² / (24·EI)`
-7. `y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a`
-8. `y = y_w + y_P`
-9. `|V|_max = max(|V(x)|)`
-10. `x_V`
-11. `M_pos,max = max(0, M(x))`
-12. `M_max = M(x_M) at greatest |M|`
-13. `x_M`
+7. `y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a`
+8. `y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a`
+9. `y = y_w + y_P`
+10. `|V|_max = max(|V(x)|)`
+11. `x_V`
+12. `M_pos,max = max(0, M(x))`
+13. `M_max = M(x_M) at greatest |M|`
+14. `x_M`
 
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -100,6 +102,7 @@ Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Ch. 11 Example
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/structural.beam.fixed_ended/udoeyo-ex11-1-udl.json`.
+Additional reference cases: `tests/reference/structural.beam.fixed_ended/udoeyo-ex11-3-offcenter.json`, `tests/reference/structural.beam.fixed_ended/mit-ocw-combined.json`.
 
 ## Use it
 

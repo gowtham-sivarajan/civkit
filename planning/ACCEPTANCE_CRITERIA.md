@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-10 19:05 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -86,9 +86,10 @@ The two unchecked live host items above remain deferred and are not represented 
 - [ ] On clean Windows, macOS, and Linux installs (with refreshed installers carrying all fifteen calculations and UI fixes), run all fifteen forms offline, review a DXF, save and reopen its CSV,
   and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
 - [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
-- [x] Complete the live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
+- [x] Complete the initial live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
   The packaged VSIX loaded the Earthwork worksheet, ran the reference case and an edited request, showed a validation
   error, and returned a separate Markdown result for selected JSON. [VS Code verification](../integrations/vscode/README.md).*
+- [ ] Run live VS Code extension verification over all fifteen calculations using `dist/python-editors/CivKit-VSCode.vsix` (rebuilt 2026-12-10 after P0/P1 engine fixes; bundles all 15 built-in calculations).
 - [ ] Build, sign, and test the Xcode source editor extension in Xcode on macOS.
 - [ ] Sign and notarize the public macOS release package.
 
@@ -132,6 +133,8 @@ The two unchecked live host items above remain deferred and are not represented 
 - [x] Execute the Jupyter drawing-review notebook in a live kernel. *On Windows x64 with CivKit 0.2.0, all three
   code cells ran and produced the F3 drawing report, its four expected cautions, and the CSV preview.
   [Jupyter verification](../integrations/jupyter/README.md).*
+
+*(The generic per-integration gates below remain open until every shipping host package — Desktop installers, refreshed VS Code VSIX, AutoCAD 2027, Civil 3D 2027, MATLAB, MCP, and macOS/Xcode — completes verification on current artifacts.)*
 
 - [ ] Uses only the public contract — no engine internals.
 - [ ] Respects the dependency rule.

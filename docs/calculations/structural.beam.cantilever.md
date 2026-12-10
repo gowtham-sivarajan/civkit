@@ -55,6 +55,7 @@ The method shows both point-load branches. Each call records the branch for its 
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -73,7 +74,7 @@ The method shows both point-load branches. Each call records the branch for its 
 
 **Tip point load on cantilever: deflection and slope (Udoeyo Example 7.11)**
 
-Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 7.11, §1.7 (Conjugate Beam Method), Example 7.11. Licence: CC BY-NC-ND 4.0 (numbers only are used).
+Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 7.11, §1.7 (Conjugate Beam Method). Licence: CC BY-NC-ND 4.0 (numbers only are used).
 
 | Input | Value | Unit |
 |---|---|---|
@@ -95,6 +96,7 @@ Source: F. Udoeyo, Structural Analysis (Temple University, 2020), Example 7.11, 
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/structural.beam.cantilever/udoeyo-ex7-11.json`.
+Additional reference cases: `tests/reference/structural.beam.cantilever/udoeyo-ex4-2.json`.
 
 ## Use it
 

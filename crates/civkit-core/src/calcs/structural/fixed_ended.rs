@@ -1,4 +1,4 @@
-// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST
+// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST · last edited 2026-12-10 18:55 IST by Google Gemini (runtime model ID unavailable)
 
 //! Stage 3 beam: prismatic fixed-ended single-span beam (`structural.beam.fixed_ended` v1, ADR 0019).
 
@@ -218,7 +218,13 @@ impl Calculation for FixedEndedBeam {
         ctx.step("y = y_w + y_P", deflection, Some("m"));
 
         // Point loads right at a = 0 or a = L transfer straight into that fixed support without interior shear.
-        let v_a_plus = clean_zero(reaction_a - if a == 0.0 { p } else { 0.0 });
+        let v_a_plus = clean_zero(
+            r_w + if p == 0.0 || a == 0.0 || a >= l {
+                0.0
+            } else {
+                p * beta * beta * (3.0 * alpha + beta)
+            },
+        );
         let extrema =
             smooth_span_extrema(l, w, p, a, v_a_plus, -reaction_moment_a, -reaction_moment_b);
         let (max_m, max_m_pos) = signed_extreme_moment(&extrema.moment_samples);
@@ -435,5 +441,28 @@ mod tests {
         ])
         .expect_err("beyond span");
         assert_eq!(bad.0[0].code, ErrorCode::OutOfDomain);
+    }
+
+    #[test]
+    fn extreme_point_load_at_either_fixed_wall_preserves_interior_shear_and_moment() {
+        for (a, exp_ra, exp_rb) in [(0.0, 1e18 + 24.0, 24.0), (4.0, 24.0, 1e18 + 24.0)] {
+            let r = call_fixed(&[
+                ("span", 4.0, "m"),
+                ("udl", 12.0, "N/m"),
+                ("point_load", 1e18, "N"),
+                ("point_load_position", a, "m"),
+                ("elastic_modulus", 200.0, "GPa"),
+                ("second_moment", 1e8, "mm^4"),
+                ("position", 2.0, "m"),
+            ])
+            .expect("extreme wall load");
+            close(val(&r, "reaction_a"), exp_ra);
+            close(val(&r, "reaction_b"), exp_rb);
+            close(val(&r, "reaction_moment_a"), 16.0);
+            close(val(&r, "reaction_moment_b"), 16.0);
+            close(val(&r, "maximum_shear"), 24.0);
+            close(val(&r, "maximum_positive_bending_moment"), 8.0);
+            close(val(&r, "maximum_bending_moment"), -16.0);
+        }
     }
 }

@@ -53,6 +53,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rule: leg lists (`bearings`, `distances`) must match in length (at least 3 legs).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -70,7 +71,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 
 **Six-leg closed traverse: latitudes, departures and compass-rule adjustment (NAVEDTRA 14070, Figs 7-12 to 7-14; case C3)**
 
-Source: US Navy, Engineering Aid, NAVEDTRA 14070, chapter 7, Figs 7-12 to 7-14, ch. 7, pp. 7-10 to 7-11. Licence: Public domain (US government work).
+Source: US Navy, Engineering Aid, NAVEDTRA 14070, chapter 7, Figs 7-12 to 7-14, pp. 7-10 to 7-11. Licence: Public domain (US government work).
 
 | Input | Value | Unit |
 |---|---|---|

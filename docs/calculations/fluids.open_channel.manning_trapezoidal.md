@@ -41,6 +41,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rule: `bottom_width` and `side_slope` cannot both be `0` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -75,6 +76,7 @@ Source: FHWA, Introduction to Highway Hydraulics, HDS-4 (June 1997, metric), Exa
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/fluids.open_channel.manning_trapezoidal/hds4-ex4-1.json`.
+Additional reference cases: `tests/reference/fluids.open_channel.manning_trapezoidal/hds4-ex4-2.json`.
 
 ## Use it
 

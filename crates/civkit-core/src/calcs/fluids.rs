@@ -1,4 +1,4 @@
-// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-02 22:13 IST.
+// Provenance: Claude Opus 5.5 (claude-opus-5-5) · first drafted 2026-11-25 19:15 IST · last edited 2026-12-10 18:55 IST by Google Gemini (runtime model ID unavailable).
 
 //! Fluids calculations (D-20, ADR 0009).
 //!
@@ -81,16 +81,57 @@ fn channel_section(b: f64, z: f64, y: f64) -> Result<ChannelSection, CalcError> 
     })
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum DischargeSample {
+    Finite(f64),
+    Underflow,
+    Overflow,
+}
+
 fn manning_velocity(section: ChannelSection, n: f64, slope: f64) -> Option<f64> {
     let velocity = section.hydraulic_radius.powf(2.0 / 3.0) * slope.sqrt() / n;
     (velocity.is_finite() && velocity > 0.0).then_some(velocity)
 }
 
-fn manning_discharge(b: f64, z: f64, y: f64, n: f64, slope: f64) -> Option<f64> {
-    let section = channel_section(b, z, y).ok()?;
-    let velocity = manning_velocity(section, n, slope)?;
-    let discharge = velocity * section.area;
-    (discharge.is_finite() && discharge > 0.0).then_some(discharge)
+fn manning_discharge_sample(b: f64, z: f64, y: f64, n: f64, slope: f64) -> DischargeSample {
+    match channel_section(b, z, y) {
+        Ok(section) => {
+            if !section.area.is_finite() || !section.hydraulic_radius.is_finite() {
+                return DischargeSample::Overflow;
+            }
+            if section.area == 0.0 || section.hydraulic_radius == 0.0 {
+                return DischargeSample::Underflow;
+            }
+            let velocity = section.hydraulic_radius.powf(2.0 / 3.0) * slope.sqrt() / n;
+            if !velocity.is_finite() {
+                return DischargeSample::Overflow;
+            }
+            if velocity == 0.0 {
+                return DischargeSample::Underflow;
+            }
+            let discharge = velocity * section.area;
+            if !discharge.is_finite() {
+                return DischargeSample::Overflow;
+            }
+            if discharge == 0.0 {
+                return DischargeSample::Underflow;
+            }
+            DischargeSample::Finite(discharge)
+        }
+        Err(_) => {
+            // For validated channel geometry (b >= 0, z >= 0, b + z > 0) and finite y > 0,
+            // distinguish zero-underflow from +infinity overflow during bracketing and bisection.
+            let area = (b + z * y) * y;
+            let perimeter = b + 2.0 * y * z.hypot(1.0);
+            if area == 0.0
+                || (area.is_finite() && perimeter.is_finite() && (area / perimeter) == 0.0)
+            {
+                DischargeSample::Underflow
+            } else {
+                DischargeSample::Overflow
+            }
+        }
+    }
 }
 
 /// Manning's equation, trapezoidal channel with known depth (SI form).
@@ -279,9 +320,16 @@ impl Calculation for ManningNormalDepth {
         let mut high = 1.0;
         let mut bracketed = false;
         for _ in 0..=1024 {
-            if manning_discharge(b, z, high, n, slope).is_none_or(|q| q >= target) {
-                bracketed = true;
-                break;
+            match manning_discharge_sample(b, z, high, n, slope) {
+                DischargeSample::Finite(q) if q >= target => {
+                    bracketed = true;
+                    break;
+                }
+                DischargeSample::Overflow => {
+                    bracketed = true;
+                    break;
+                }
+                DischargeSample::Underflow | DischargeSample::Finite(_) => {}
             }
             low = high;
             high *= 2.0;
@@ -304,9 +352,10 @@ impl Calculation for ManningNormalDepth {
                 depth = middle;
                 break;
             }
-            match manning_discharge(b, z, middle, n, slope) {
-                Some(q) if q < target => low = middle,
-                _ => high = middle,
+            match manning_discharge_sample(b, z, middle, n, slope) {
+                DischargeSample::Underflow => low = middle,
+                DischargeSample::Finite(q) if q < target => low = middle,
+                DischargeSample::Finite(_) | DischargeSample::Overflow => high = middle,
             }
             depth = low + (high - low) / 2.0;
             if high - low <= 1e-12 * high {
@@ -323,7 +372,8 @@ impl Calculation for ManningNormalDepth {
             )
         })?;
         let discharge = velocity * section.area;
-        if !discharge.is_finite() || discharge <= 0.0 {
+        if !discharge.is_finite() || discharge <= 0.0 || (discharge - target).abs() > 1e-6 * target
+        {
             return Err(CalcError::for_input(
                 ErrorCode::OutOfDomain,
                 "target_discharge",
@@ -523,12 +573,15 @@ mod tests {
     use super::*;
     use crate::{InputValue, Registry, Request};
 
-    fn call(inputs: &[(&str, f64, Option<&str>)]) -> Result<crate::Response, crate::ErrorEnvelope> {
+    fn call_calc(
+        calc: Box<dyn Calculation>,
+        id: &str,
+        inputs: &[(&str, f64, Option<&str>)],
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
         let mut r = Registry::new();
-        r.register(Box::new(ManningTrapezoidal))
-            .expect("valid descriptor");
+        r.register(calc).expect("valid descriptor");
         r.call(&Request {
-            id: "fluids.open_channel.manning_trapezoidal".into(),
+            id: id.into(),
             version: Some(1),
             inputs: inputs
                 .iter()
@@ -542,6 +595,34 @@ mod tests {
                 .collect(),
             output_units: Default::default(),
         })
+    }
+
+    fn call(inputs: &[(&str, f64, Option<&str>)]) -> Result<crate::Response, crate::ErrorEnvelope> {
+        call_calc(
+            Box::new(ManningTrapezoidal),
+            "fluids.open_channel.manning_trapezoidal",
+            inputs,
+        )
+    }
+
+    fn call_normal_depth(
+        inputs: &[(&str, f64, Option<&str>)],
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
+        call_calc(
+            Box::new(ManningNormalDepth),
+            "fluids.open_channel.manning_normal_depth",
+            inputs,
+        )
+    }
+
+    fn call_pipe(
+        inputs: &[(&str, f64, Option<&str>)],
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
+        call_calc(
+            Box::new(DarcyWeisbachSinglePipe),
+            "fluids.pipe.darcy_weisbach_head_loss",
+            inputs,
+        )
     }
 
     fn channel(b: f64, z: f64, y: f64) -> Vec<(&'static str, f64, Option<&'static str>)> {
@@ -699,5 +780,252 @@ mod tests {
         inputs[2].2 = None;
         let e = call(&inputs).expect_err("bare number");
         assert_eq!(e.0[0].code, ErrorCode::MissingUnit);
+    }
+
+    #[test]
+    fn normal_depth_inverts_manning_for_rectangle_triangle_and_trapezoid() {
+        let cases = [(2.5, 0.0, 0.8), (0.0, 1.5, 1.2), (1.5, 2.0, 0.6)];
+        for (b, z, y) in cases {
+            let forward = call(&channel(b, z, y)).expect("forward discharge");
+            let q = out(&forward, "discharge");
+            let solved = call_normal_depth(&[
+                ("bottom_width", b, Some("m")),
+                ("side_slope", z, None),
+                ("target_discharge", q, Some("m^3/s")),
+                ("manning_n", 0.013, None),
+                ("bed_slope", 0.002, None),
+            ])
+            .expect("normal depth");
+            close(out(&solved, "normal_depth"), y);
+            close(out(&solved, "discharge"), q);
+            close(out(&solved, "area"), out(&forward, "area"));
+            close(
+                out(&solved, "wetted_perimeter"),
+                out(&forward, "wetted_perimeter"),
+            );
+            close(out(&solved, "velocity"), out(&forward, "velocity"));
+            assert_eq!(solved.trace.len(), 6);
+        }
+    }
+
+    #[test]
+    fn normal_depth_domain_guards_and_unit_invariance() {
+        let no_chan = call_normal_depth(&[
+            ("bottom_width", 0.0, Some("m")),
+            ("side_slope", 0.0, None),
+            ("target_discharge", 1.0, Some("m^3/s")),
+            ("manning_n", 0.013, None),
+            ("bed_slope", 0.002, None),
+        ])
+        .expect_err("(0, 0) is not a channel");
+        assert_eq!(no_chan.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(no_chan.0[0].input.as_deref(), Some("bottom_width"));
+
+        let bad_q = call_normal_depth(&[
+            ("bottom_width", 1.5, Some("m")),
+            ("side_slope", 2.0, None),
+            ("target_discharge", 0.0, Some("m^3/s")),
+            ("manning_n", 0.013, None),
+            ("bed_slope", 0.002, None),
+        ])
+        .expect_err("zero discharge");
+        assert_eq!(bad_q.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(bad_q.0[0].input.as_deref(), Some("target_discharge"));
+
+        let missing_unit = call_normal_depth(&[
+            ("bottom_width", 1.5, Some("m")),
+            ("side_slope", 2.0, None),
+            ("target_discharge", 2.96, None),
+            ("manning_n", 0.013, None),
+            ("bed_slope", 0.002, None),
+        ])
+        .expect_err("bare discharge");
+        assert_eq!(missing_unit.0[0].code, ErrorCode::MissingUnit);
+
+        let si = call_normal_depth(&[
+            ("bottom_width", 1.5, Some("m")),
+            ("side_slope", 2.0, None),
+            ("target_discharge", 2.96, Some("m^3/s")),
+            ("manning_n", 0.013, None),
+            ("bed_slope", 0.002, None),
+        ])
+        .expect("SI");
+        let imperial = call_normal_depth(&[
+            ("bottom_width", 1.5 / 0.3048, Some("ft")),
+            ("side_slope", 2.0, None),
+            (
+                "target_discharge",
+                2.96 / 0.3048_f64.powi(3),
+                Some("ft^3/s"),
+            ),
+            ("manning_n", 0.013, None),
+            ("bed_slope", 0.2, Some("%")),
+        ])
+        .expect("imperial");
+        close(out(&imperial, "normal_depth"), out(&si, "normal_depth"));
+    }
+
+    #[test]
+    fn darcy_weisbach_covers_laminar_transitional_and_turbulent_regimes() {
+        let d = 0.1_f64;
+        let nu = 1e-6_f64;
+        let area = std::f64::consts::PI * d * d / 4.0;
+
+        // Re = 1,000 -> laminar f = 64 / Re = 0.064
+        let q_lam = 1_000.0 * nu * area / d;
+        let lam = call_pipe(&[
+            ("flow_rate", q_lam, Some("m^3/s")),
+            ("inside_diameter", d, Some("m")),
+            ("pipe_length", 100.0, Some("m")),
+            ("absolute_roughness", 0.0001, Some("m")),
+            ("kinematic_viscosity", nu, Some("m^2/s")),
+            ("minor_loss_coefficient", 2.5, None),
+        ])
+        .expect("laminar");
+        close(out(&lam, "reynolds_number"), 1_000.0);
+        close(out(&lam, "friction_factor"), 0.064);
+        assert!(lam.trace[2].step.contains("64 / Re"));
+        let hv = out(&lam, "velocity_head");
+        close(out(&lam, "minor_head_loss"), 2.5 * hv);
+        close(
+            out(&lam, "total_head_loss"),
+            out(&lam, "friction_head_loss") + out(&lam, "minor_head_loss"),
+        );
+
+        // Continuity across Re = 2,000 and Re = 4,000 boundaries, plus interior transition Re = 3,000.
+        for (re, label) in [
+            (1_999.0, "64 / Re"),
+            (2_001.0, "cubic Moody interpolation"),
+            (3_000.0, "cubic Moody interpolation"),
+            (3_999.0, "cubic Moody interpolation"),
+            (4_001.0, "Swamee–Jain"),
+            (100_000.0, "Swamee–Jain"),
+        ] {
+            let q = re * nu * area / d;
+            let r = call_pipe(&[
+                ("flow_rate", q, Some("m^3/s")),
+                ("inside_diameter", d, Some("m")),
+                ("pipe_length", 50.0, Some("m")),
+                ("absolute_roughness", 0.0, Some("m")),
+                ("kinematic_viscosity", nu, Some("m^2/s")),
+                ("minor_loss_coefficient", 0.0, None),
+            ])
+            .expect("regime");
+            assert!(r.trace[2].step.contains(label), "{:?}", r.trace[2]);
+            let f = out(&r, "friction_factor");
+            if re > 4_000.0 {
+                let re_actual = out(&r, "reynolds_number");
+                let sj = 0.25 / (5.74 / re_actual.powf(0.9)).log10().powi(2);
+                close(f, sj);
+            }
+            close(out(&r, "minor_head_loss"), 0.0);
+        }
+        // Transition endpoints match laminar 0.032 and Swamee–Jain seamlessly.
+        let mut boundary_f = Vec::new();
+        for re in [1_999.999, 2_000.001, 3_999.999, 4_000.001] {
+            let q = re * nu * area / d;
+            let r = call_pipe(&[
+                ("flow_rate", q, Some("m^3/s")),
+                ("inside_diameter", d, Some("m")),
+                ("pipe_length", 50.0, Some("m")),
+                ("absolute_roughness", 0.0, Some("m")),
+                ("kinematic_viscosity", nu, Some("m^2/s")),
+                ("minor_loss_coefficient", 0.0, None),
+            ])
+            .expect("boundary");
+            boundary_f.push(out(&r, "friction_factor"));
+        }
+        assert!((boundary_f[0] - boundary_f[1]).abs() < 1e-4);
+        assert!((boundary_f[2] - boundary_f[3]).abs() < 1e-4);
+    }
+
+    #[test]
+    fn darcy_weisbach_domain_guards_and_unit_invariance() {
+        let rough = call_pipe(&[
+            ("flow_rate", 0.01, Some("m^3/s")),
+            ("inside_diameter", 0.1, Some("m")),
+            ("pipe_length", 10.0, Some("m")),
+            ("absolute_roughness", 0.1, Some("m")),
+            ("kinematic_viscosity", 1e-6, Some("m^2/s")),
+            ("minor_loss_coefficient", 0.0, None),
+        ])
+        .expect_err("roughness == diameter");
+        assert_eq!(rough.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(rough.0[0].input.as_deref(), Some("absolute_roughness"));
+
+        let bare = call_pipe(&[
+            ("flow_rate", 0.01, None),
+            ("inside_diameter", 0.1, Some("m")),
+            ("pipe_length", 10.0, Some("m")),
+            ("absolute_roughness", 0.001, Some("m")),
+            ("kinematic_viscosity", 1e-6, Some("m^2/s")),
+            ("minor_loss_coefficient", 0.0, None),
+        ])
+        .expect_err("bare flow");
+        assert_eq!(bare.0[0].code, ErrorCode::MissingUnit);
+
+        let ft = 0.3048_f64;
+        let us = call_pipe(&[
+            ("flow_rate", 0.2, Some("ft^3/s")),
+            ("inside_diameter", 0.3, Some("ft")),
+            ("pipe_length", 1000.0, Some("ft")),
+            ("absolute_roughness", 0.002, Some("in")),
+            ("kinematic_viscosity", 1.13e-5, Some("ft^2/s")),
+            ("minor_loss_coefficient", 1.5, None),
+        ])
+        .expect("US");
+        let si = call_pipe(&[
+            ("flow_rate", 0.2 * ft.powi(3), Some("m^3/s")),
+            ("inside_diameter", 0.3 * ft, Some("m")),
+            ("pipe_length", 1000.0 * ft, Some("m")),
+            ("absolute_roughness", 0.002 * 0.0254, Some("m")),
+            ("kinematic_viscosity", 1.13e-5 * ft.powi(2), Some("m^2/s")),
+            ("minor_loss_coefficient", 1.5, None),
+        ])
+        .expect("SI");
+        for name in [
+            "velocity",
+            "reynolds_number",
+            "friction_factor",
+            "friction_head_loss",
+            "total_head_loss",
+        ] {
+            close(out(&us, name), out(&si, name));
+        }
+    }
+
+    #[test]
+    fn normal_depth_handles_underflow_at_initial_guess_without_collapsing_to_one() {
+        let forward = call(&[
+            ("bottom_width", 1e100, Some("m")),
+            ("side_slope", 1.0, None),
+            ("depth", 1e100, Some("m")),
+            ("manning_n", 1e300, None),
+            ("bed_slope", 1e-50, None),
+        ])
+        .expect("extreme forward channel");
+        let q = out(&forward, "discharge");
+        assert!(q.is_finite() && q > 0.0);
+
+        let solved = call_normal_depth(&[
+            ("bottom_width", 1e100, Some("m")),
+            ("side_slope", 1.0, None),
+            ("target_discharge", q, Some("m^3/s")),
+            ("manning_n", 1e300, None),
+            ("bed_slope", 1e-50, None),
+        ])
+        .expect("underflow initial guess should continue bracketing");
+        close(out(&solved, "normal_depth"), 1e100);
+        close(out(&solved, "discharge"), q);
+
+        let overflow = call_normal_depth(&[
+            ("bottom_width", 10.0, Some("m")),
+            ("side_slope", 1.0, None),
+            ("target_discharge", 1e308, Some("m^3/s")),
+            ("manning_n", 1e200, None),
+            ("bed_slope", 1e-4, None),
+        ])
+        .expect_err("unrepresentable huge discharge should return OutOfDomain");
+        assert_eq!(overflow.0[0].code, ErrorCode::OutOfDomain);
     }
 }

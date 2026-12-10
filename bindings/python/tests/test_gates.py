@@ -1,4 +1,4 @@
-# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:02 IST · last edited 2026-11-27 00:02 IST
+# Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-27 00:02 IST · last edited 2026-12-10 18:00 IST by Google Gemini (runtime model ID unavailable)
 """Gates P3, P4 and P5 of ADR 0014 (D-26). P1 (offline wheel install on five targets) and P2 (CPython 3.11–3.15)
 need the CI matrix and are run there."""
 
@@ -30,10 +30,12 @@ class P3Parity(unittest.TestCase):
 
     def test_every_reference_case(self):
         checked = 0
+        ids_checked = set()
         for path, case in reference_cases():
             request = case["request"]
             if request["id"].startswith("math.demo."):
                 continue  # the template is registered only in Rust tests, not in the built-in registry
+            ids_checked.add(request["id"])
             with self.subTest(case=str(path.relative_to(REFERENCE))):
                 engine = json.loads(_civkit.call_json(json.dumps(request)))
                 kwargs = dict(request["inputs"])
@@ -51,7 +53,8 @@ class P3Parity(unittest.TestCase):
                 else:
                     self.assertEqual(result.to_dict(), engine)
                 checked += 1
-        self.assertGreaterEqual(checked, 13, "every built-in calculation's reference cases are compared")
+        self.assertEqual(ids_checked, {d["id"] for d in civkit.list()}, "every registered calculation has >= 1 checked case")
+        self.assertGreaterEqual(checked, 28, "all 28 built-in reference cases are compared")
 
     def test_error_envelopes(self):
         """The reference cases of the built-in calculations all succeed, so the error half of P3 is shown here: one

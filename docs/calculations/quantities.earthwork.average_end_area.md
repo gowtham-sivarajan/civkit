@@ -43,6 +43,7 @@ The steps of the calculation, in order, as its trace records them (worked exampl
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: station lists must match in length (at least 2 stations) and `chainages` must strictly increase (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -76,6 +77,7 @@ Source: Fundamentals of Transportation, Earthwork, Example 1 (Wikibooks). Licenc
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/quantities.earthwork.average_end_area/wikibooks-ex1.json`.
+Additional reference cases: `tests/reference/quantities.earthwork.average_end_area/wikibooks-solution.json`.
 
 ## Use it
 

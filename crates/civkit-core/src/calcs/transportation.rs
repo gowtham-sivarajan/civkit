@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex, GPT-6 Luna (gpt-6-luna), 2026-12-07.
+// Provenance: OpenAI Codex, GPT-6 Luna (gpt-6-luna), 2026-12-07 · last edited 2026-12-10 17:50 IST by Google Gemini (runtime model ID unavailable).
 
 //! Roadway geometry calculations.
 
@@ -250,5 +250,182 @@ impl Calculation for ParabolicVerticalCurve {
             .with("low_point_elevation", low_point.1)
             .with_list("elevations", elevations)
             .with_list("grades", grades))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{InputValue, Registry, Request};
+    use std::collections::BTreeMap;
+
+    fn call_curve(
+        vpc_sta: (f64, &str),
+        vpc_el: (f64, &str),
+        length: (f64, &str),
+        g1: f64,
+        g2: f64,
+        stations: (&[f64], &str),
+    ) -> Result<crate::Response, crate::ErrorEnvelope> {
+        let mut r = Registry::new();
+        r.register(Box::new(ParabolicVerticalCurve))
+            .expect("valid descriptor");
+        let q = |v: f64, u: &str| InputValue {
+            unit: Some(u.to_owned()),
+            ..InputValue::number(v)
+        };
+        let mut inputs = BTreeMap::new();
+        inputs.insert("vpc_station".into(), q(vpc_sta.0, vpc_sta.1));
+        inputs.insert("vpc_elevation".into(), q(vpc_el.0, vpc_el.1));
+        inputs.insert("curve_length".into(), q(length.0, length.1));
+        inputs.insert("grade_in".into(), InputValue::number(g1));
+        inputs.insert("grade_out".into(), InputValue::number(g2));
+        inputs.insert(
+            "stations".into(),
+            InputValue {
+                value: serde_json::json!(stations.0),
+                unit: Some(stations.1.to_owned()),
+                negative: None,
+            },
+        );
+        r.call(&Request {
+            id: "transportation.roadway.parabolic_vertical_curve".into(),
+            version: Some(1),
+            inputs,
+            output_units: Default::default(),
+        })
+    }
+
+    fn close(got: f64, expected: f64) {
+        let tol = 1e-11 * expected.abs().max(1.0);
+        assert!(
+            (got - expected).abs() <= tol,
+            "got {got}, expected {expected}"
+        );
+    }
+
+    #[test]
+    fn sag_and_equal_grade_curves_resolve_extrema_and_grades() {
+        // Sag curve: VPC (0, 100 m), L = 200 m, g1 = -0.02, g2 = +0.01 -> s* = 400/3 m, E = 100 - 4/3 = 296/3 m.
+        let sag = call_curve(
+            (0.0, "m"),
+            (100.0, "m"),
+            (200.0, "m"),
+            -0.02,
+            0.01,
+            (&[0.0, 100.0, 200.0], "m"),
+        )
+        .expect("sag curve");
+        close(
+            sag.outputs["low_point_station"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            400.0 / 3.0,
+        );
+        close(
+            sag.outputs["low_point_elevation"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            296.0 / 3.0,
+        );
+        close(
+            sag.outputs["vpt_elevation"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            99.0,
+        );
+        close(
+            sag.outputs["high_point_station"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            0.0,
+        );
+        assert_eq!(sag.trace.len(), 12);
+
+        // Equal grades (g1 == g2) act as straight grade without division by zero.
+        let straight = call_curve(
+            (100.0, "m"),
+            (50.0, "m"),
+            (100.0, "m"),
+            0.03,
+            0.03,
+            (&[100.0, 150.0, 200.0], "m"),
+        )
+        .expect("equal grades");
+        close(
+            straight.outputs["vpt_elevation"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            53.0,
+        );
+        let els = match &straight.outputs["elevations"].value {
+            crate::Number::List(v) => v.as_slice(),
+            _ => panic!("expected list"),
+        };
+        close(els[1], 51.5);
+    }
+
+    #[test]
+    fn station_bounds_ordering_and_unit_invariance() {
+        let out_range = call_curve(
+            (100.0, "m"),
+            (50.0, "m"),
+            (200.0, "m"),
+            0.02,
+            -0.01,
+            (&[100.0, 310.0], "m"),
+        )
+        .expect_err("station beyond VPT");
+        assert_eq!(out_range.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(out_range.0[0].input.as_deref(), Some("stations"));
+        assert_eq!(out_range.0[0].index, Some(1));
+
+        let duplicate = call_curve(
+            (100.0, "m"),
+            (50.0, "m"),
+            (200.0, "m"),
+            0.02,
+            -0.01,
+            (&[100.0, 150.0, 150.0], "m"),
+        )
+        .expect_err("non-increasing station");
+        assert_eq!(duplicate.0[0].code, ErrorCode::OutOfDomain);
+        assert_eq!(duplicate.0[0].input.as_deref(), Some("stations"));
+        assert_eq!(duplicate.0[0].index, Some(2));
+
+        let ft = 0.3048_f64;
+        let us = call_curve(
+            (11200.0, "ft"),
+            (121.0, "ft"),
+            (1600.0, "ft"),
+            0.0175,
+            -0.01,
+            (&[11200.0, 12000.0, 12800.0], "ft"),
+        )
+        .expect("ft");
+        let si = call_curve(
+            (11200.0 * ft, "m"),
+            (121.0 * ft, "m"),
+            (1600.0 * ft, "m"),
+            0.0175,
+            -0.01,
+            (&[11200.0 * ft, 12000.0 * ft, 12800.0 * ft], "m"),
+        )
+        .expect("m");
+        close(
+            us.outputs["high_point_elevation"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+            si.outputs["high_point_elevation"]
+                .value
+                .as_scalar()
+                .expect("scalar"),
+        );
     }
 }

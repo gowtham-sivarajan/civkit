@@ -1,4 +1,4 @@
-// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST
+// Provenance: Google Gemini (runtime model ID unavailable) · first drafted 2026-12-09 17:50 IST · last edited 2026-12-10 18:55 IST by Google Gemini (runtime model ID unavailable)
 
 //! Stage 4 beam: Euler–Bernoulli continuous multi-span beam (`structural.beam.continuous` v1, ADR 0020).
 
@@ -437,14 +437,23 @@ impl Calculation for ContinuousBeam {
             all_moment_samples.push(((k + 1) as f64, m_right));
 
             let b_k = l_k - a_k;
-            let v_left = (if w_k == 0.0 { 0.0 } else { 0.5 * w_k * l_k })
-                + (if p_k == 0.0 { 0.0 } else { p_k * (b_k / l_k) })
-                + (m_end_l + m_end_r) / l_k;
-            let v_right = (if w_k == 0.0 { 0.0 } else { w_k * l_k }) + p_k - v_left;
+            let v_w_half = if w_k == 0.0 { 0.0 } else { 0.5 * w_k * l_k };
+            let v_p_left = if p_k == 0.0 { 0.0 } else { p_k * (b_k / l_k) };
+            let v_p_right = if p_k == 0.0 { 0.0 } else { p_k * (a_k / l_k) };
+            let v_end = (m_end_l + m_end_r) / l_k;
+            let v_left = v_w_half + v_p_left + v_end;
+            let v_right = v_w_half + v_p_right - v_end;
             reactions[k] += v_left;
             reactions[k + 1] += v_right;
 
-            let v_left_internal = v_left - if a_k == 0.0 { p_k } else { 0.0 };
+            // Point loads at a_k = 0 or a_k = L_k transfer straight into the adjacent support.
+            let v_left_internal = v_w_half
+                + (if a_k == 0.0 || a_k >= l_k {
+                    0.0
+                } else {
+                    v_p_left
+                })
+                + v_end;
             let extrema = smooth_span_extrema(l_k, w_k, p_k, a_k, v_left_internal, m_left, m_right);
             span_shears.push(extrema.max_shear);
             span_pos_moments.push(extrema.max_pos_moment);
@@ -701,5 +710,33 @@ mod tests {
         assert_eq!(err.0[0].code, ErrorCode::OutOfDomain);
         assert_eq!(err.0[0].input.as_deref(), Some("point_load_positions"));
         assert_eq!(err.0[0].index, Some(1));
+    }
+
+    #[test]
+    fn extreme_point_load_at_support_preserves_reactions_shear_and_moment() {
+        let cases = [
+            ([1e18, 0.0], [0.0, 0.0], [1e18 + 18.0, 60.0, 18.0]),
+            ([1e18, 0.0], [4.0, 0.0], [18.0, 1e18 + 60.0, 18.0]),
+            ([0.0, 1e18], [0.0, 4.0], [18.0, 60.0, 1e18 + 18.0]),
+        ];
+        for (loads, positions, exp_reactions) in cases {
+            let r = call_cont(&ContReq {
+                left: PINNED,
+                right: PINNED,
+                lengths: &[4.0, 4.0],
+                second_moments: &[1e-4, 1e-4],
+                udls: &[12.0, 12.0],
+                point_loads: &loads,
+                positions: &positions,
+            })
+            .expect("extreme support point load");
+            close_slice(&list_out(&r, "support_reactions"), &exp_reactions);
+            close_slice(&list_out(&r, "support_moments"), &[0.0, -24.0, 0.0]);
+            close_slice(&list_out(&r, "span_maximum_shears"), &[30.0, 30.0]);
+            close_slice(
+                &list_out(&r, "span_maximum_positive_moments"),
+                &[13.5, 13.5],
+            );
+        }
     }
 }

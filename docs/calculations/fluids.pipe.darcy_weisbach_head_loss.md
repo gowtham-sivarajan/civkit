@@ -33,19 +33,22 @@ Calculates velocity, Reynolds number, Darcy friction factor, velocity head, stra
 
 ## Method
 
-The steps of the calculation, in order, as its trace records them (worked example below):
+The steps of the calculation, in order, showing all three Reynolds-number friction-factor regimes (`Re < 2,000`, `2,000 ≤ Re ≤ 4,000`, and `Re > 4,000`; each call records the regime of its flow):
 
 1. `V = Q / (πD²/4)`
 2. `Re = VD / ν`
-3. `f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)`
-4. `V² / (2g)`
-5. `h_f = f·(L/D)·V²/(2g)`
-6. `h_m = K·V²/(2g)`
-7. `h_L = h_f + h_m`
+3. `f = 64 / Re (laminar)`
+4. `f = cubic Moody interpolation (transitional)`
+5. `f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)`
+6. `V² / (2g)`
+7. `h_f = f·(L/D)·V²/(2g)`
+8. `h_m = K·V²/(2g)`
+9. `h_L = h_f + h_m`
 
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rule: `absolute_roughness` must be strictly smaller than `inside_diameter` (`ε < D`, `OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions

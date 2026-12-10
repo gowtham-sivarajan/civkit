@@ -56,6 +56,7 @@ The method shows both point-load branches. Each call records the branch for its 
 ## Validity and limits
 
 - Every input is checked against its mathematical domain (table above); a value outside it is an `OUT_OF_DOMAIN` error.
+- Coupled domain rules: `position <= span`; when `point_load > 0`, `point_load_position` is required and must satisfy `0 <= point_load_position <= span` (`OUT_OF_DOMAIN`).
 - Validity range: none is stated, because no reliable source for one has been established. The mathematical domain of every input is still enforced.
 
 ## Assumptions
@@ -98,6 +99,7 @@ Source: B. Dupen, Applied Strength of Materials for Engineering Technology (v.7,
 
 — in the Source column: a value the source does not give or that is not checked (see the case file).
 Case file: `tests/reference/structural.beam.simply_supported/dupen-ch11-ex3-combined.json`.
+Additional reference cases: `tests/reference/structural.beam.simply_supported/udoeyo-ex7-2.json`, `tests/reference/structural.beam.simply_supported/lord-ex11-1.json`, `tests/reference/structural.beam.simply_supported/lord-ex11-5.json`.
 
 ## Use it
 
