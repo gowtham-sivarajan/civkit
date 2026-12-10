@@ -945,7 +945,7 @@ tbody tr:last-child td {
 .apps-catalogue { display: grid; gap: .4rem; }
 .apps-catalogue button {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: .75rem;
   padding: .65rem .75rem;
@@ -957,6 +957,14 @@ tbody tr:last-child td {
   font-family: var(--mono);
   overflow-wrap: anywhere;
 }
+.apps-catalogue .calc-status {
+  font-size: .72rem;
+  padding: .18rem .5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.apps-catalogue .calc-status.ok { color: var(--green); background: #1c331d; }
+.apps-catalogue .calc-status.caution { color: var(--amber); background: #2d2414; }
 .apps-catalogue button:hover { background: #18241b; }
 .apps-catalogue p, #apps-drawings-status { color: var(--muted); }
 #apps-drawings-status:empty { display: none; }

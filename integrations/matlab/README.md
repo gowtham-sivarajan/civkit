@@ -1,6 +1,6 @@
 # CivKit for MATLAB
 
-> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST - last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-03 16:55 IST - last edited 2026-12-10 23:05 IST by Google Gemini (runtime model ID unavailable).
 
 The `+civkit` package exposes the CivKit calculation registry and read-only DXF analysis to MATLAB. It uses
 MATLAB's Python interface with the existing CivKit wheel.
@@ -87,5 +87,11 @@ and the CivKit 0.2.0 wheel.
   non-ASCII characters. Each DXF's bytes matched before and after analysis.
 - The example ran in MATLAB and displayed its result table and disclaimer. The adapter also loaded from a
   folder with spaces in its path. Python socket connections and DNS lookups were blocked during the checks.
+
+On 2026-12-10, `buildCivKitToolbox` rebuilt `dist/matlab/CivKit.mltbx` (and `CivKit-MATLAB-Windows-x64-offline.zip`
+was synced to the rebuilt `0.2.0` wheel). MATLAB R2026a `-batch` verification against `.venv` Python `3.14.10`
+(emitting MATLAB's unsupported-Python-3.14 warning) passed `civkit.list()` across all 15 built-in calculations,
+`examples/earthwork_and_dxf.m` (`C1` and `F3`), `P0-1`/`P1-1`/`P1-2` regression assertions, and `F1–F5` DXF JSON/CSV
+checks. Interactive MATLAB GUI app verification remains open.
 
 CivKit results support, and do not replace, the judgement of a qualified engineer.

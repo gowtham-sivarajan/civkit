@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-08 IST.
+// Provenance: OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), last edited 2026-12-10 22:55 IST by Google Gemini (runtime model ID unavailable).
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { pythonEditor } from "./python-editor-preview";
@@ -53,7 +53,7 @@ export function cadSetup(civil) {
   const dll = civil ? "CivKit.Civil3D.dll" : "CivKit.AutoCAD.dll";
   const setup = panel(`${name} setup & install`, `
     <div class="integration-form">
-      <p>This CivKit 0.2.0 candidate targets ${name} 2027 on Windows x64. Verification in Autodesk is pending.</p>
+      <p>This CivKit 0.2.0 candidate (refreshed 2026-12-10 against AutoCAD 2027 managed SDK and updated engine DLL) targets ${name} 2027 on Windows x64. Live Autodesk host verification remains pending.</p>
       <div class="host-actions">${action("cad-save", "Save plugin ZIP", "hidden")}</div>
       <ol>
         <li>Extract the ZIP to a folder already trusted by ${name}. Keep <code>civkit_ffi.dll</code> beside <code>${dll}</code>.</li>
@@ -363,7 +363,7 @@ export function renderMatlabPreview(container) {
     <section class="matlab-preview" aria-label="MATLAB CivKit workbench preview">
       <header class="matlab-preview-header">
         <h1 tabindex="-1">CivKit</h1>
-        <span>Engine 0.2.0 | Offline</span>
+        <span>Engine 0.2.0 | 15 calculations | Offline</span>
         <button type="button" disabled>Reconnect</button>
       </header>
       <div class="matlab-preview-tabs" role="group" aria-label="Workbench views">
@@ -373,7 +373,7 @@ export function renderMatlabPreview(container) {
       <div class="matlab-preview-pane" data-matlab-pane="calculations">
         <div class="matlab-preview-toolbar">
           <label for="matlab-preview-method">Calculation</label>
-          <select id="matlab-preview-method" disabled><option>Select a calculation</option></select>
+          <select id="matlab-preview-method" disabled><option>Loading calculations…</option></select>
           <button type="button" disabled>Run calculation</button>
         </div>
         <div class="matlab-preview-columns">
@@ -399,6 +399,16 @@ export function renderMatlabPreview(container) {
       </div>
       <footer><div>Ready</div><div>CivKit results support, and do not replace, the judgement of a qualified engineer.</div></footer>
     </section>`;
+  const methodSelect = container.querySelector("#matlab-preview-method");
+  invoke("calculations").then(descriptors => {
+    if (!container.isConnected || !methodSelect) return;
+    methodSelect.replaceChildren(...descriptors.map(d => {
+      const opt = document.createElement("option");
+      opt.value = d.id;
+      opt.textContent = d.title;
+      return opt;
+    }));
+  }).catch(() => {});
   for (const [buttonKey, paneKey] of [["matlabTab", "matlabPane"], ["matlabResult", "resultPane"]]) {
     const attribute = key => key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`);
     const buttons = container.querySelectorAll(`[data-${attribute(buttonKey)}]`);

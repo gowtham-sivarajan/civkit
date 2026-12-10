@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 23:21 IST.
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-10 22:50 IST by Google Gemini (runtime model ID unavailable).
 import { invoke } from "@tauri-apps/api/core";
 import workbench from "../../../integrations/vscode/ui/workbench.html?raw";
 import workbenchStyle from "../../../integrations/vscode/ui/workbench.css?raw";
@@ -62,7 +62,7 @@ async function populateVsCodePreview(shadow) {
     const response = JSON.parse(result.response);
     if (!calculation || !response.outputs) throw new Error("The Earthwork sample is unavailable.");
     preview.receive({
-      type: "catalog", version: response.civkit_version, calculations: [calculation], examples: [example],
+      type: "catalog", version: response.civkit_version, calculations: catalog, examples: examples.examples,
       disclaimer: "CivKit results support, and do not replace, the judgement of a qualified engineer.",
     });
     preview.showPreview({ request, response });

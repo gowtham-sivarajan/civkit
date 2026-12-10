@@ -1,6 +1,6 @@
 # MVP Scope — CivKit 0.1
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-24 23:41 IST (as part of README.md) · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Accepted (D-3, D-7). Calculation set fixed 2026-11-25 after task 0.8: five calculations in, two deferred.
 
@@ -58,7 +58,7 @@ temperature units · network features of any kind. General prismoidal earthwork 
 | Release | Adds | Status |
 |---|---|---|
 | 0.2.0 | `civkit-ffi`; AutoCAD 2027 plugin (read-only), reusing drawing analysis; Civil 3D extension | Released. Autodesk in-host verification deferred to a later CAD release; see [release notes](../docs/RELEASE_NOTES_v0.2.0.md). |
-| 0.3.0-alpha.1 | Tauri desktop app; SQLite history; eleven registered calculations (plus post-alpha Stages 1–4 beams as 12th–15th) | Alpha released with 11 calculations; working tree now holds 15 calculations, Desktop UI/Clippy/bundling fixes, and updated Autodesk 2027 CAD builds. Stable-release checks remain open; see [release notes](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md). |
+| 0.3.0-alpha.1 | Tauri desktop app; SQLite history; eleven registered calculations (plus post-alpha Stages 1–4 beams as 12th–15th) | Alpha released with 11 calculations; working tree holds 15 calculations (`P0-1`/`P1-1`/`P1-2` fixes applied 2026-12-10), updated Desktop UI (33 reference scenarios, human-review status badges, scoped trace/table hover, 15-calc previews), refreshed Autodesk 2027 CAD candidates, and verified MATLAB R2026a `-batch` suite. Human sign-off and live-host gates remain open ([SUNDAY_REVIEW_PACKET.md](SUNDAY_REVIEW_PACKET.md)); see [release notes](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md). |
 | 0.4+ | First design-code module (D-8); more domains and integrations |
 
 Definition of done for 0.1: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).

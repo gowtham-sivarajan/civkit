@@ -1,6 +1,6 @@
 # CivKit notebooks
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Disclaimer.** CivKit results support, and do not replace, the judgement of a qualified engineer.
 
@@ -19,8 +19,7 @@ are the engine's JSON, unchanged.
 The examples are the published cases CivKit is tested against (`tests/reference/`). Per-calculation reference pages
 are in [docs/calculations](../../docs/calculations/README.md).
 
-The notebooks are stored without outputs. `bindings/python/tests/test_notebooks.py` runs every code cell in order
-in each Python CI job, so they keep working as the package changes.
+The notebooks are stored without outputs. `bindings/python/tests/test_notebooks.py` (within the 68-test Python suite) runs every code cell across all five notebooks offline against the rebuilt 0.2.0 wheel so they keep working as the engine changes.
 
 On 2026-12-04, `jupyter nbconvert --execute` ran all three drawing-review code cells on Windows x64 with
 CPython 3.14.10 and the CivKit 0.2.0 wheel. The F3 report showed inch units, the three layer rows, four expected

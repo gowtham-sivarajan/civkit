@@ -1,10 +1,10 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST.
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-10 22:55 IST by Google Gemini (runtime model ID unavailable).
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "./window-chrome";
 import { open } from "@tauri-apps/plugin-dialog";
 import "./style.css";
-import { EARTHWORK, clearWorksheets, loadCalculations, openWorksheet, worksheetTitle } from "./worksheet";
+import { EARTHWORK, clearWorksheets, loadCalculations, openWorksheet, reviewMeta, worksheetTitle } from "./worksheet";
 import { integrationViews } from "./integrations";
 import { historyView } from "./history";
 import { planSvg } from "./site-plan";
@@ -178,16 +178,22 @@ async function renderAppsWork() {
   appsCalculations.setAttribute("aria-busy", "true");
   try {
     const descriptors = await loadCalculations();
+    byId("apps-calculations-title").textContent = `Calculations (${descriptors.length})`;
     const buttons = descriptors.map(descriptor => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.calculation = descriptor.id;
       const name = document.createElement("span");
       name.textContent = descriptor.id === EARTHWORK ? "Earthwork volume" : worksheetTitle(descriptor.title, descriptors);
+      const meta = reviewMeta(descriptor.id);
+      const tag = document.createElement("span");
+      tag.className = `calc-status ${meta.pillClass}`;
+      tag.textContent = meta.pillClass === "ok" ? "Reviewed" : "Pending review";
+      tag.title = meta.detail;
       const arrow = document.createElement("span");
       arrow.textContent = "›";
       arrow.setAttribute("aria-hidden", "true");
-      button.append(name, arrow);
+      button.append(name, tag, arrow);
       return button;
     });
     appsCalculations.replaceChildren(...buttons);

@@ -2,11 +2,9 @@
 
 **Engineering tools that work where engineers work.**
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 >
-> **Status:** Release 0.1 shipped the original seven calculations and `v0.3.0-alpha.1` shipped eleven. The working tree now has fifteen registered calculations — adding all four staged beam expansions from [planning/BEAM_TYPES_PROPOSAL.md](planning/BEAM_TYPES_PROPOSAL.md): Stage 1 `structural.beam.cantilever` (D-29), Stage 2 `structural.beam.overhanging` (D-30), Stage 3 `structural.beam.fixed_ended` (D-31), and Stage 4 `structural.beam.continuous` (D-32) — each tested against published reference cases; human engineering review remains pending for the 2026-12-07 calculation expansion and Stages 1–4 beam expansion (`C10–C20`). Calculations run from Rust, from the `civkit` Python package and from the `civkit-mcp` server for AI
-> assistants, with identical results. The Windows release MCP executable also passed a local stdio smoke check on
-> 2026-12-04; Codex client setup is per-machine. [MCP setup and verification](integrations/mcp/README.md).
+> **Status:** Release 0.1 shipped the original seven calculations and `v0.3.0-alpha.1` shipped eleven. The working tree now has fifteen registered calculations — adding all four staged beam expansions from [planning/BEAM_TYPES_PROPOSAL.md](planning/BEAM_TYPES_PROPOSAL.md): Stage 1 `structural.beam.cantilever` (D-29), Stage 2 `structural.beam.overhanging` (D-30), Stage 3 `structural.beam.fixed_ended` (D-31), and Stage 4 `structural.beam.continuous` (D-32) — each tested against published reference cases (`P0-1`/`P1-1`/`P1-2` numerical edge fixes and regression tests landed 2026-12-10; see [planning/SUNDAY_REVIEW_PACKET.md](planning/SUNDAY_REVIEW_PACKET.md)); human engineering review remains pending for the 2026-12-07 calculation expansion and Stages 1–4 beam expansion (`C10–C20`). Calculations run from Rust, from the `civkit` Python package and from the `civkit-mcp` server (`cargo test --locked -p civkit-mcp` passes all 13 `stdio.rs` tests locally including directory-junction containment; Codex client setup is per-machine). [MCP setup and verification](integrations/mcp/README.md).
 > [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0)
 > provides Python wheels and a source archive. [Release notes](docs/RELEASE_NOTES_v0.1.0.md).
 > **Phase 4** (drawing model and DXF) delivers release 0.1:
@@ -26,14 +24,14 @@
 >   networking disabled (both green in CI).
 >
 > **0.2.0 released:** Windows x64 AutoCAD 2027 and Civil 3D 2027 plugin packages are published (working-tree Release
-> DLL pairs also built cleanly against installed AutoCAD 2027 managed references and passed `CivKit.CadSmoke` F1–F5 on
-> 2026-12-09). Their live Autodesk in-host verification remains explicitly deferred to a later CAD release; these packages
+> DLL pairs were rebuilt cleanly against installed AutoCAD 2027 managed references with updated `civkit_ffi.dll` and passed `CivKit.CadSmoke` F1–F5 on
+> 2026-12-10). Their live Autodesk in-host verification remains explicitly deferred to a later CAD release; these packages
 > carry the `-unverified` suffix until host checks pass. [Release notes and downloads](docs/RELEASE_NOTES_v0.2.0.md).
 >
-> **0.3.0-alpha.1 released (post-alpha fixes in working tree):** Desktop installers are available for Windows x64,
-> macOS Intel and Apple Silicon, and Linux x64 (`v0.3.0-alpha.1` predates Stages 1–4 beam expansion and the 2026-12-09
-> Desktop/VS Code trace, dropdown, Clippy, and cross-platform bundling fixes). Refreshed installers, clean-machine and
-> offline acceptance, full accessibility checks, the signed Xcode test, and macOS package signing and notarization
+> **0.3.0-alpha.1 released (post-alpha UI, engine, and packaging updates in working tree):** Desktop installers are available for Windows x64,
+> macOS Intel and Apple Silicon, and Linux x64 (`v0.3.0-alpha.1` predates Stages 1–4 beam expansion, the 2026-12-10
+> `P0-1`/`P1-1`/`P1-2` numerical edge fixes, and the Desktop UI updates adding 33 reference scenarios, human-review status badges, scoped multi-span trace hover, and all-15-calc VS Code/MATLAB previews). Refreshed installers, clean-machine and
+> offline acceptance, full accessibility checks, live VS Code VSIX verification across all 15 calculations, the signed Xcode test, and macOS package signing and notarization
 > remain open for a later stable release. [Downloads and verification](docs/RELEASE_NOTES_v0.3.0-alpha.1.md).
 >
 > Exit criteria and release evidence: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -76,8 +74,11 @@ available in every interface with the same inputs, the same results and the same
 | `integrations/` — *interfaces* | [`mcp/`](integrations/mcp/README.md) | The MCP server: tools, protocol versions, client set-up. |
 | | [`jupyter/`](integrations/jupyter/README.md) | Example notebooks for the Python package. |
 | | [`matlab/`](integrations/matlab/README.md) | MATLAB wrapper, offline setup, and Live Editor example. |
+| | [`vscode/`](integrations/vscode/README.md) | Offline VS Code extension workbench and setup. |
+| | [`xcode/`](integrations/xcode/README.md) | macOS Xcode Source Editor extension bundle. |
 | | [`autocad/`](integrations/autocad/README.md) | AutoCAD and Civil 3D installation and in-host acceptance checks. |
-| `planning/` — *how we get there (changes often)* | [`MVP_SCOPE.md`](planning/MVP_SCOPE.md) | What is in and out of 0.1? |
+| `planning/` — *how we get there (changes often)* | [`SUNDAY_REVIEW_PACKET.md`](planning/SUNDAY_REVIEW_PACKET.md) | Bulk human engineering & release review packet (`C10–C20`, Dec 7 additions, docs, open decisions, host gates). |
+| | [`MVP_SCOPE.md`](planning/MVP_SCOPE.md) | What is in and out of 0.1? |
 | | [`IMPLEMENTATION_PLAN.md`](planning/IMPLEMENTATION_PLAN.md) | Tasks per phase, dependencies, risks. |
 | | [`ACCEPTANCE_CRITERIA.md`](planning/ACCEPTANCE_CRITERIA.md) | When is a phase, release or calculation "done"? |
 | | [`DECISIONS.md`](planning/DECISIONS.md) | Every decision and its status; records in `planning/decisions/`. |
@@ -114,7 +115,7 @@ CivKit/
 ├── Cargo.toml       Rust workspace
 ├── crates/          the engine — never depends on anything outside crates/
 ├── bindings/        python/ — the `civkit` Python package (PyO3; its own Cargo workspace)
-├── integrations/    mcp/, jupyter/, matlab/, autocad/, civil3d/
+├── integrations/    mcp/, jupyter/, matlab/, vscode/, xcode/, autocad/, civil3d/
 ├── tests/           reference cases (tests/reference/), Rust/Python/MCP parity (tests/parity/),
 │                    DXF fixtures (tests/fixtures/dxf/)
 ├── tools/           repository scripts: dependency rule, calculation-page generator

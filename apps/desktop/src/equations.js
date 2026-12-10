@@ -1,4 +1,4 @@
-// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited by Google Gemini (runtime model ID unavailable), 2026-12-10 18:00 IST.
+// Provenance: Claude Sonnet 5.5 (claude-sonnet-5-5) · first drafted 2026-11-28 08:06 IST · last edited by Google Gemini (runtime model ID unavailable), 2026-12-10 22:50 IST.
 // Equations as typeset maths. A small LaTeX subset is turned into MathML, which every Tauri webview draws natively
 // (no library, no network: the offline policy holds).
 //
@@ -270,6 +270,19 @@ const PROSE_TEX = {
   "E = √(M_N² + M_E²)": "E = \\sqrt{M_{N}^{2} + M_{E}^{2}}",
   "M_N": "M_{N}",
   "M_E": "M_{E}",
+  "V = L·(A₁ + 4Aₘ + A₂)/6": "V = \\frac{L\\,(A_{1} + 4A_{m} + A_{2})}{6}",
+  "E(s) = E_VPC + g₁·s + (g₂ − g₁)·s²/(2L)": "E(s) = E_{\\mathrm{VPC}} + g_{1}\\,s + \\frac{(g_{2} - g_{1})\\,s^{2}}{2L}",
+  "g(s) = g₁ + (g₂ − g₁)·s/L": "g(s) = g_{1} + \\frac{(g_{2} - g_{1})\\,s}{L}",
+  "L_total = overhang_left + main_span + overhang_right": "L_{\\mathrm{total}} = \\text{overhang\\_left} + \\text{main\\_span} + \\text{overhang\\_right}",
+  "0 ≤ a_k ≤ L_k": "0 \\le a_{k} \\le L_{k}",
+  "0 ≤ x ≤ L_total": "0 \\le x \\le L_{\\mathrm{total}}",
+  "0 ≤ a ≤ L_total": "0 \\le a \\le L_{\\mathrm{total}}",
+  "f = 64/Re": "f = \\frac{64}{Re}",
+  "Re = VD/ν": "Re = \\frac{VD}{\\nu}",
+  "h_L = h_f + h_m": "h_{L} = h_{f} + h_{m}",
+  "V²/(2g)": "\\frac{V^{2}}{2g}",
+  "M_FA": "M_{FA}",
+  "M_FB": "M_{FB}",
 };
 const PROSE_KEYS = Object.keys(PROSE_TEX).sort((a, b) => b.length - a.length);
 
@@ -295,8 +308,9 @@ function proseHtml(s) {
 function methodEquations(traces) {
   const seen = [];
   for (const trace of traces) for (const t of trace) {
+    if (t.choice !== undefined) continue;
     const { text } = splitStep(t.step);
-    if (TRACE_TEX[text] && !seen.includes(text) && text !== "method" && !/^Σ/.test(text)) seen.push(text);
+    if (TRACE_TEX[text] && !seen.includes(text) && text !== "method" && text !== "left_support" && text !== "right_support" && !/^Σ/.test(text)) seen.push(text);
   }
   return seen;
 }

@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST.
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-10 22:55 IST by Google Gemini (runtime model ID unavailable).
 // Worksheet form and trace presentation adapted from the approved desktop prototype.
 import { invoke } from "@tauri-apps/api/core";
 import CivKitMath from "./equations";
@@ -143,12 +143,58 @@ function notice(text) {
 
 const RUNS = reference.examples;
 const runsFor = (id) => RUNS.filter((r) => r.request.id === id);
+const HUMAN_REVIEWED_IDS = new Set([
+  "quantities.earthwork.average_end_area",
+  "fluids.open_channel.manning_trapezoidal",
+  "surveying.traverse.compass_rule",
+  "surveying.levelling.height_of_instrument",
+  "surveying.levelling.rise_and_fall",
+  "surveying.levelling.closure_adjustment",
+]);
+
+export function reviewMeta(id) {
+  if (HUMAN_REVIEWED_IDS.has(id)) {
+    return {
+      pillClass: "ok",
+      badge: "Human-reviewed",
+      detail: "Human engineering review completed 2026-11-29 (C1–C9)",
+    };
+  }
+  if (id === "structural.beam.simply_supported") {
+    return {
+      pillClass: "caution",
+      badge: "C6–C8 reviewed · C10 pending",
+      detail: "Reactions, deflection & slope reviewed 2026-11-29; C10 maxima pending Sunday human review",
+    };
+  }
+  return {
+    pillClass: "caution",
+    badge: "Pending human review",
+    detail: "Automated reference checks pass; awaiting Sunday human engineering review",
+  };
+}
+
 const SCENARIO_LABEL = {
   "c1-edited": "C1 edited: 100 m area 19 → 25 m²",
   "c1-us-units": "C1 in feet, volumes in yd³",
   "err-not-increasing": "Error: repeated chainage",
   "err-wrong-unit": "Error: area entered in m",
   "err-missing-method": "Error: no method, negative area",
+  "manning_normal_depth:hds4-ex4-2-inverse": "HDS-4 Ex.4.2 inverse",
+  "prismoidal:usda-lagoon-example-1": "USDA Lagoon Ex.1",
+  "vertical_curve:fhwa-hif-22034-ex3-3": "FHWA Ex.3.3–3.4",
+  "pipe_head_loss:usda-neh-example-4-7": "USDA NEH Ex.4-7",
+  "simply_supported:dupen-ch11-ex3-combined": "C10 · Dupen Ch.11 Ex.3",
+  "cantilever:udoeyo-ex4-2": "C11 · Udoeyo Ex.4.2",
+  "cantilever:udoeyo-ex7-11": "C12 · Udoeyo Ex.7.11",
+  "overhanging:udoeyo-ex4-4": "C13 · Udoeyo Ex.4.4",
+  "overhanging:tip-deflection": "C14 · Tip deflection",
+  "fixed_ended:udoeyo-ex11-1-udl": "C15 · Udoeyo Ex.11.1 UDL",
+  "fixed_ended:udoeyo-ex11-3-offcenter": "C16 · Udoeyo Ex.11.3 point",
+  "fixed_ended:mit-ocw-combined": "C17 · MIT 2.080J combined",
+  "continuous:udoeyo-ex10-4": "C18 · Udoeyo Ex.10.4",
+  "continuous:udoeyo-ex11-1": "C19 · Udoeyo Ex.11.1",
+  "continuous:udoeyo-ex12-2": "C20 · Udoeyo Ex.12.2",
 };
 const isError = (resp) => !!(resp.error || resp.errors);
 const errorsOf = (resp) => (resp.errors ? resp.errors : resp.error ? [resp.error] : []);
@@ -243,12 +289,17 @@ function renderCalc(id) {
   const isEarthwork = id === EARTHWORK;
   const domains = {};
   for (const c of CAT) (domains[c.id.split(".")[0]] ??= []).push(c);
+  const review = reviewMeta(id);
+  const currentRun = runsFor(id).find((r) => r.key === st.scenario);
   main.innerHTML = `
     <div class="page-head">
       <div class="grow">
         <p class="eyebrow">Calculations / ${esc(id.split(".")[0])}</p>
         <h1 id="h-calc" tabindex="-1">${esc(isEarthwork ? "Earthwork volume" : worksheetTitle(d.title))}</h1>
-        <p class="sub">${isEarthwork ? "Average end area" : esc(d.title)}${st.scenario?.includes("wikibooks-ex1") ? " · Reference case C1" : ""}</p>
+        <div class="sub-meta">
+          <p class="sub">${isEarthwork ? "Average end area" : esc(d.title)}${currentRun && !currentRun.refused ? ` · ${esc(scenarioLabel(currentRun))}` : ""}</p>
+          <span class="pill ${review.pillClass}" title="${esc(review.detail)}">${esc(review.badge)}</span>
+        </div>
       </div>
       ${isEarthwork ? '<button class="btn" id="edit-areas" type="button" aria-haspopup="dialog">Edit areas</button>' : ""}
     </div>
@@ -484,7 +535,8 @@ function renderFields(d, st) {
     }
     const e = errFor(i.name);
     const desc = prose(i.description);
-    const hint = [i.required ? "required" : "optional", domainHint(i)].filter(Boolean).join(" · ");
+    const reqLabel = i.required ? "required" : /required when /i.test(i.description) ? "conditional" : "optional";
+    const hint = [reqLabel, domainHint(i)].filter(Boolean).join(" · ");
     if (i.kind === "choice") {
       html += `<div class="field"><div><span class="label" id="lb-${i.name}">${esc(words(i.name))}</span><div class="desc">${desc}</div><div class="hint">${esc(hint)}${i.required && !i.default ? " · no default" : ""}</div></div>
         <div class="seg" role="radiogroup" aria-labelledby="lb-${i.name}" id="in-${i.name}" ${e.length ? 'aria-invalid="true"' : ""}>
@@ -593,7 +645,7 @@ function renderResult(d, st) {
         : `<p class="meta" style="margin:0">None for this result.</p>`}
       ${lists.length ? listTable(d, r, lists) : ""}
       <details open><summary>Trace (SI) <span class="count">${traceItems.length} steps</span></summary>
-        <ol class="trace">${traceItems.map((t) => `<li ${t.item ? `data-item="${t.item.index}"` : ""}><span class="step">${CivKitMath.traceStepHtml(t.step)}</span>
+        <ol class="trace">${traceItems.map((t) => `<li ${t.item ? `data-item="${esc(`${t.item.label || "item"}:${t.item.index}`)}"` : ""}><span class="step">${CivKitMath.traceStepHtml(t.step)}</span>
           <span class="val">${t.choice !== undefined ? `<span class="choice">${esc(words(t.choice))}</span>` : `<span title="${esc(full(t.value))}">${num(t.value)}</span> ${esc(unitText(t.unit))}`}</span></li>`).join("")}</ol>
       </details>
       <details><summary>Assumptions <span class="count">${resp.assumptions.length}</span></summary><ul class="plain">${resp.assumptions.map((a) => `<li>${prose(a)}</li>`).join("")}</ul></details>
@@ -628,7 +680,8 @@ function resultPill(d, st) {
 const staleBanner = (text) => `<div class="state-banner stale">${ICON.calc}<div><strong>Previous result</strong>${esc(text)}</div></div>`;
 function provenance(d, r) {
   const v = r.response.civkit_version;
-  return `<div class="prov"><span>${esc(d.id)} v${d.version}</span><span>engine ${esc(v)}</span>${r.saved ? "<span>Saved result</span>" : ""}${r.run ? `<span title="${esc(r.run.title || "")}">sample: ${esc(r.run.source || r.run.key)}</span>` : ""}</div>`;
+  const review = reviewMeta(d.id);
+  return `<div class="prov"><span>${esc(d.id)} v${d.version}</span><span>engine ${esc(v)}</span><span>${esc(review.badge)}</span>${r.saved ? "<span>Saved result</span>" : ""}${r.run ? `<span title="${esc(r.run.title || "")}">sample: ${esc(r.run.source || r.run.key)}</span>` : ""}</div>`;
 }
 function listTable(d, r, lists) {
   const groups = new Map();
@@ -652,7 +705,7 @@ function listTable(d, r, lists) {
     return `<h3 class="mt">By ${esc(len.item || "item")}</h3>
       <div style="overflow-x:auto"><table class="data"><thead><tr><th scope="col">${esc(len.item || "#")}${keyCol ? `<span class="unit-h">${esc(words(keyCol.name))}</span>` : ""}</th>
         ${cols.map((o) => `<th scope="col">${esc(words(o.name))}<span class="unit-h">${esc(unitText(r.response.outputs[o.name].unit))}</span></th>`).join("")}</tr></thead>
-      <tbody>${Array.from({ length: n }, (_, k) => `<tr data-item="${k}"><td>${k + 1}${keyCol ? ` <span class="meta">${esc(label(k))}</span>` : ""}</td>
+      <tbody>${Array.from({ length: n }, (_, k) => `<tr data-item="${esc(`${len.item || "item"}:${k}`)}"><td>${k + 1}${keyCol ? ` <span class="meta">${esc(label(k))}</span>` : ""}</td>
         ${cols.map((o) => { const v = r.response.outputs[o.name].value[k]; return `<td class="${v === null ? "dim" : ""}" title="${esc(full(v))}">${num(v)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }).join("");
 }

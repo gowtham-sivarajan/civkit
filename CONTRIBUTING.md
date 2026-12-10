@@ -1,6 +1,6 @@
 # Contributing to CivKit
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited 2026-12-10 18:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:29 IST (setup and git sections from HANDOFF.md, 2026-11-24 23:41 IST) · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** [CivKit 0.1.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.1.0),
 > [0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0), and

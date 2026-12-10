@@ -1,6 +1,6 @@
 # Reference cases
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 11:00 IST · last edited 2026-11-25 23:47 IST by Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 11:00 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable)
 
 A reference case is a published worked example turned into a test. It has a known input, a cited method, and an independently verified expected result ([ENGINEERING_STANDARDS.md](../../docs/ENGINEERING_STANDARDS.md)).
 Every registered calculation must have at least one; CI fails otherwise.
@@ -56,7 +56,6 @@ The folder name must equal the calculation ID in the request.
 | `verification` | Required. Say how the result was re-derived (hand calculation, script, second source) and record any erratum. |
 
 Source errata are recorded, never silently "fixed" into the expected values.
-Collected cases waiting for their calculations (C1–C9) are listed in [REFERENCE_CASES.md](../../planning/REFERENCE_CASES.md).
-They move here in Phase 2.
+All 31 current `.json` files in `tests/reference/` cover every built-in calculation (`C1–C20` and the 2026-12-07 additions = 28 engineering fixtures plus 3 `math.demo.weighted_mean` format fixtures). `C1–C9` carry completed human engineering review (2026-11-29); `C10–C20` and the 2026-12-07 additions remain queued for human review in [REFERENCE_CASES.md](../../planning/REFERENCE_CASES.md) and [SUNDAY_REVIEW_PACKET.md](../../planning/SUNDAY_REVIEW_PACKET.md).
 
 The `math.demo.weighted_mean/` cases demonstrate the format. They exercise the registry with the template calculation and are not engineering results.

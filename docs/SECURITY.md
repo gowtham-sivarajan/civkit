@@ -1,6 +1,6 @@
 # Security
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited by OpenAI Codex (GPT-6.2 Sol, gpt-6.2-sol), 2026-12-07.
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 ## 1. Reporting a vulnerability
 
@@ -34,11 +34,11 @@ CivKit runs locally and has no server, so the main risks come from **untrusted i
 
 ## 4. Supply chain
 
-- Lockfiles (`Cargo.lock`, Python and npm lockfiles) are committed.
-- `cargo-audit` (RustSec advisories) and `cargo-deny` (advisories, licences, bans and sources) run in CI against both
-  the root and Python workspace lockfiles; `pip-audit` and `npm audit` cover their respective dependencies.
+- Lockfiles (`Cargo.lock`, Python, Desktop `apps/desktop/src-tauri/Cargo.lock`, and npm lockfiles) are committed.
+- `cargo-audit` (RustSec advisories) runs in CI against the root workspace `Cargo.lock`, `bindings/python/Cargo.lock`, and `apps/desktop/src-tauri/Cargo.lock`; `cargo-deny` (advisories, licences, bans and sources) checks both Rust workspaces; `pip-audit` and `npm audit` cover their respective dependencies.
+- Engine rustdoc builds enforce `RUSTDOCFLAGS="-D warnings"` (`cargo doc --locked --no-deps --workspace`) in CI alongside Clippy `-D warnings`.
 - Keep dependencies few; every new dependency is justified in its pull request.
-- GitHub Actions pinned to commit SHAs.
+- GitHub Actions (`ci.yml`, `codeql.yml`, etc.) are pinned to commit SHAs, with CodeQL covering Rust, Python, and JavaScript/TypeScript.
 - Releases publish SHA-256 checksums.
 
 ## 5. Privacy

@@ -1,6 +1,6 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
 > each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**

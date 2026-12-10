@@ -1,13 +1,15 @@
 # CivKit desktop
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
-**Status: 0.3.0-alpha.1 released (post-alpha UI, Clippy, bundling, and Stages 1–4 beam fixes in working tree).**
+**Status: 0.3.0-alpha.1 released (post-alpha engine/UI/bundling updates and Stages 1–4 beams in working tree).**
 
 The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines (15 registered
 calculations in the working tree, adding `structural.beam.{cantilever,overhanging,fixed_ended,continuous}` v1 alongside
-full Darcy–Weisbach and beam equation traces, grouped multi-span output tables, and updated domain unit dropdowns). The
-checked-in `Cargo.toml` / `package.json` manifest version stays `0.3.0-alpha.1` until the installer refresh.
+full Darcy–Weisbach and beam equation traces, 33 bundled reference scenarios including `C17` and `C19`, transparent
+human-review status badges distinguishing `C1–C9` from pending `C10–C20`/Dec 7 calculations, scoped multi-span table/trace
+hover highlighting, conditional input hints, all-15-calc VS Code and MATLAB previews, and updated domain unit dropdowns). The
+checked-in `Cargo.toml` / `package.json` manifest version stays `0.3.0-alpha.1` until the stable release bump.
 
 ## Build and check
 
@@ -61,7 +63,7 @@ the final `-- --locked`. Linux AppImage builds also need `patchelf`.
 Test packages should be installed on a clean system and checked offline. Run a worksheet, import a DXF,
 save its CSV with the native picker, and restart CivKit to reopen both history entries. Public macOS
 distribution also requires Developer ID signing and notarization.
-The current installer run passed four desktop tests on each platform. Clean-machine install, end-to-end offline,
+The earlier installer tag and current CI runs execute desktop native unit tests on each platform (`cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --features custom-protocol`: 6 passed on Windows). Clean-machine install, end-to-end offline,
 and accessibility acceptance remain open before a stable release.
 
 ## Python editors

@@ -1,6 +1,6 @@
 # Offline Policy
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:28 IST · last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 00:28 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Draft. Turns the proposal's local-first principles into rules that can be checked.
 

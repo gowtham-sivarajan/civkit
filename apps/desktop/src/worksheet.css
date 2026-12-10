@@ -33,7 +33,8 @@
 h1 { font: 700 2.25rem/1.15 var(--mono); margin: 0; letter-spacing: -0.5px; }
 h2 { font: 700 1.25rem/1.3 var(--mono); margin: 0; }
 h3 { font: 700 0.75rem var(--mono); letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-2); margin: 0 0 10px; }
-.sub { color: var(--text-2); margin: 6px 0 0; }
+.sub { color: var(--text-2); margin: 0; }
+.sub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
 .meta { color: var(--meta); font-size: 0.8125rem; }
 .page-head { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 22px; }
 .page-head .grow { flex: 1; min-width: 0; }

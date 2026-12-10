@@ -1,6 +1,6 @@
 # CivKit Python for VS Code
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 Install the extension with **Extensions → … → Install from VSIX…** and choose
 `CivKit-VSCode.vsix`. Install the CivKit wheel into a local Python environment.
@@ -23,7 +23,7 @@ In CivKit Desktop, open **Apps → Python → VS Code setup & install** to save 
    and can open an untitled Python script that reproduces the run. Editing the inputs marks the previous
    result stale and disables its handoff actions until recalculation.
 
-Open **Apps → Python → Preview VS Code** in CivKit Desktop to see a read-only Earthwork worksheet.
+Open **Apps → Python → Preview VS Code** in CivKit Desktop to inspect a read-only preview across the catalog.
 
 You can also select a CivKit JSON request in the editor and run **CivKit:
 Calculate Selected JSON**. It opens a separate Markdown result with the full
@@ -40,7 +40,8 @@ and warnings field. Duplicate chainages displayed `OUT_OF_DOMAIN` and cleared th
 **Calculate Selected JSON** opened the 5,200 m³ result with the engineering disclaimer as a separate Markdown
 document beside the unchanged source.
 
-On 2026-12-09, `ui/workbench.js` was updated to cover all 15 registered calculation titles (including
-`cantilever`, `overhanging`, `fixed_ended`, and `continuous` beams), the `spans` group title, and missing domain
-units (`m^3`, `m/s`, `m^2/s`, `m^3/s`, `N*m`). Repackaging `CivKit-VSCode.vsix` via `tools/package_python_editors.py`
-and re-verifying the updated Workbench inside live VS Code with the rebuilt 15-calculation Python wheel remain open.
+On 2026-12-10, `ui/workbench.js` (conditional input labels) and bundled `reference-examples.json` (33 scenarios covering
+all 28 engineering fixtures including `C17` and `C19`) were updated alongside all 15 built-in calculations (`cantilever`,
+`overhanging`, `fixed_ended`, and `continuous` beams), `P0-1`/`P1-1`/`P1-2` engine fixes, and domain units.
+`dist/python-editors/CivKit-VSCode.vsix` was repackaged via `tools/package_python_editors.py`. Re-verifying the
+updated VSIX interactively inside live VS Code across all 15 calculations remains open.

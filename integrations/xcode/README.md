@@ -1,14 +1,15 @@
 # CivKit Python for Xcode
 
-> **Provenance:** last edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07.
+> **Provenance:** last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 This source package contains a macOS app that embeds a native XcodeKit Source
 Editor extension. It requires Xcode on macOS 13 or later. Install the CivKit
 wheel in the local Python environment where you run your scripts.
 
-The released universal [macOS desktop alpha](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md) includes the source archive.
+The released universal [macOS desktop alpha](../../docs/RELEASE_NOTES_v0.3.0-alpha.1.md) includes the source archive
+(and `dist/python-editors/CivKit-Xcode-source.zip` was refreshed locally on 2026-12-10).
 In CivKit Desktop, open **Apps → Python → Xcode setup & install** to save a copy. The extension requires
-a signed Xcode build and its in-host check remains pending.
+a signed Xcode build on macOS hardware and its in-host check remains pending.
 
 1. Open `CivKitEditor.xcodeproj` in Xcode. In **Signing & Capabilities**,
    select your development team for both targets. Use an available bundle ID

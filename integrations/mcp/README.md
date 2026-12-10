@@ -1,6 +1,6 @@
 # civkit-mcp
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) — first drafted 2026-11-27 00:24 IST — last edited 2026-12-04 19:23 IST by OpenAI Codex (GPT-6, runtime model ID unavailable)
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) — first drafted 2026-11-27 00:24 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable)
 
 CivKit's calculations as [MCP](https://modelcontextprotocol.io) tools, over **stdio only** (D-13,
 [ADR 0013](../../planning/decisions/0013-mcp-sdk-and-surface.md)). The server opens no socket, reads nothing from the
@@ -67,12 +67,11 @@ the calculation catalog. The `target/release` executable is a local build artifa
 `cargo build --release -p civkit-mcp` if it is missing or stale. Add `--drawing-root` and an allowed directory path to
 `args` only when you want `drawing.analyze` to read DXF files from that directory.
 
-**Local executable check (2026-12-04):** the Windows release executable completed the 2025-11-25 `initialize`
-handshake, returned `tools/list`, and answered `civkit_list` over stdio. This verifies the binary and protocol
-response. `cargo test --offline -p civkit-mcp` passed 12 of 13 tests in this runner; the remaining path-safety test
-could not create its required directory junction (`Access is denied`) before reaching the assertion. A standalone
-junction check confirmed the same host restriction. The Codex client connection is verified only after the server
-appears in a restarted Codex session.
+**Local executable check (2026-12-10):** the Windows release `civkit-mcp.exe` was rebuilt with all 15 built-in calculation
+tools, the 3 generic tools (`civkit_list`, `civkit_describe`, `civkit_call`), and conditional `drawing.analyze`,
+including the `P0-1`/`P1-1`/`P1-2` calculation fixes. `cargo test --locked -p civkit-mcp` passed all 13 of 13 `stdio.rs`
+tests locally (including the Windows directory-junction path-containment test). Live Codex/IDE MCP client session
+verification remains per-machine.
 
 ## Tests
 

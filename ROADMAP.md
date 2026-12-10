@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 What gets built, in what order. Task breakdown: [planning/IMPLEMENTATION_PLAN.md](planning/IMPLEMENTATION_PLAN.md).
 Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTANCE_CRITERIA.md).
@@ -42,17 +42,17 @@ Exit criteria for each phase: [planning/ACCEPTANCE_CRITERIA.md](planning/ACCEPTA
 
 ## Path to 0.2
 
-1. **Done.** Built the native C ABI and both Windows x64 plugins (also compiled locally against installed Autodesk AutoCAD 2027 managed references on 2026-12-09 with zero warnings). The Rust fixture parity tests and Windows managed interop smoke test passed on F1–F5.
-2. **Done.** Published the two Windows x64 ZIPs with their SHA-256 checksums in [release 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0); working-tree candidate `-unverified` archives reflect the 2026-12-09 build.
+1. **Done.** Built the native C ABI and both Windows x64 plugins (rebuilt cleanly against installed Autodesk AutoCAD 2027 managed references with the 2026-12-10 P0/P1 engine fixes and zero warnings). The Rust fixture parity tests and Windows managed interop smoke test passed on F1–F5.
+2. **Done.** Published the two Windows x64 ZIPs with their SHA-256 checksums in [release 0.2.0](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.2.0); working-tree candidate `-unverified` archives reflect the 2026-12-10 build.
 3. **Deferred to a later CAD release.** AutoCAD 2027 and Civil 3D 2027 live in-host verification remains unperformed.
    The [manual checklist](integrations/autocad/README.md#in-host-acceptance-checklist) keeps host items open; the candidate packages stay explicitly marked `-unverified`.
 
 ## Path to 0.3
 
-1. **Implemented (15 calculations + post-alpha UI/clippy/bundling fixes).** The desktop app has registry-generated forms (15 calculations after Stages 1–4 of [beam expansion](planning/BEAM_TYPES_PROPOSAL.md): `cantilever` D-29, `overhanging` D-30, `fixed_ended` D-31, and `continuous` D-32), SQLite history, DXF review, CSV export, complete equation traces and unit dropdowns, Clippy-clean Tauri Rust backend, cross-platform integration staging, and local integration setup.
+1. **Implemented (15 calculations + P0/P1 engine fixes + refreshed Desktop UI and packaging).** The desktop app has registry-generated forms (15 calculations after Stages 1–4 of [beam expansion](planning/BEAM_TYPES_PROPOSAL.md): `cantilever` D-29, `overhanging` D-30, `fixed_ended` D-31, and `continuous` D-32), 33 reference scenarios (including `C17` and `C19`), human-review status badges (`C1–C9` vs pending review), SQLite history, DXF review, CSV export, complete equation traces with scoped multi-span hover highlighting and unit dropdowns, all-15-calc VS Code/MATLAB previews, Clippy-clean Tauri Rust backend, cross-platform integration staging, and verified MATLAB R2026a `-batch` support.
 2. **Alpha released as 0.3.0-alpha.1 (pre-beam-expansion).** CI passed on Windows x64, macOS Intel and Apple Silicon, and Linux x64.
    [Installer downloads and architecture coverage](docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-3. **Remaining checks and roadmap.** Refresh desktop installers to include all 15 calculations and UI/bundling fixes, complete human engineering review (2026-12-07 calculations + `C10–C20` beams), verify clean installs and offline workflow, finish accessibility and editor host checks, then sign and notarize the macOS package. [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
+3. **Remaining checks and roadmap.** Complete bulk human engineering review (`C10–C20`, Dec 7 additions, and open decisions in [planning/SUNDAY_REVIEW_PACKET.md](planning/SUNDAY_REVIEW_PACKET.md)), distribute refreshed installers carrying all 15 calculations and UI updates, verify clean installs and offline workflow, finish accessibility and live VS Code VSIX checks, then sign and notarize the macOS package before tagging `0.3.0` (defer `0.4` calculation families until `0.3.0` sign-off closes). [Desktop acceptance criteria](planning/ACCEPTANCE_CRITERIA.md#phase-6--desktop-app)
 
 ## Changes from the original proposal
 

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-09 20:06 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Living document — tasks are ticked as they finish. Exit criteria: [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
 
@@ -153,19 +153,17 @@ Gate status (ADR 0015 X1–X6, ADR 0016 A1–A9) is kept in [ACCEPTANCE_CRITERIA
 
 ## Phase 6 — Desktop app
 
-**0.3.0-alpha.1 released; post-alpha working tree fixes landed 2026-12-09.** Tauri 2 hosts all 15 registry-generated calculation forms (including `cantilever`, `overhanging`, `fixed_ended`, and `continuous`), SQLite history, and the DXF plan and report workspace. Post-alpha local fixes completed equation traces (including Darcy–Weisbach and Stages 1–4 beams), grouped multi-span output tables in `worksheet.js`, unit-dropdown coverage across Desktop and VS Code (`m^2/s`, `m^3/s`, `N*m`, `m^3`, `m/s`), Desktop `src-tauri` Clippy cleanliness, and cross-platform wheel/MCP bundling support in `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml`. The earlier [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the alpha Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage packages.
+**0.3.0-alpha.1 released; post-alpha engine, UI, and bundling updates landed 2026-12-10.** Tauri 2 hosts all 15 registry-generated calculation forms (including `cantilever`, `overhanging`, `fixed_ended`, and `continuous`), SQLite history, and the DXF plan and report workspace. Post-alpha work completed `P0-1`/`P1-1`/`P1-2` engine numerical fixes, Desktop `worksheet.js` / `reference-examples.json` updates (33 reference scenarios including `C17` and `C19`, transparent human-review status badges distinguishing `C1–C9` from pending `C10–C20`/Dec 7 additions, scoped multi-span trace/table hover highlighting, conditional hints, all-15-calc VS Code & MATLAB previews, complete `PROSE_TEX`/equation traces and domain unit dropdowns), Desktop `src-tauri` Clippy/test cleanliness (`6 passed` locally), cross-platform wheel/MCP bundling support in `tools/package_desktop_integrations.py`, and CI hardening (`RUSTDOCFLAGS=-D warnings`, Desktop `cargo audit`, SHA-pinned CodeQL with JS/TS). The earlier [installer run](https://github.com/gowtham-sivarajan/civkit/actions/runs/47790699364) built the alpha Windows x64 setup, universal macOS DMG, and Linux x64 DEB and AppImage packages, and `0bbf64d` passed CI, Python, Desktop installers, CodeQL Advanced, and Fuzz workflows.
 
-The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) tracks clean installs, offline and content
-security policy checks, accessibility, editor host verification, and macOS signing.
+The [acceptance checklist](ACCEPTANCE_CRITERIA.md#phase-6--desktop-app) and bulk dossier ([SUNDAY_REVIEW_PACKET.md](SUNDAY_REVIEW_PACKET.md)) track human engineering review (`C10–C20` and Dec 7 additions), clean installs, offline and content
+security policy checks, accessibility, live VS Code 15-calc VSIX verification, and macOS signing.
 [Desktop alpha downloads](../docs/RELEASE_NOTES_v0.3.0-alpha.1.md)
-
-## Phase 7 - Expansion and community
 
 ### MATLAB interface
 
 The [MATLAB adapter](../integrations/matlab/README.md) uses the Python package for registry discovery,
 calculations, DXF reports, and CSV schedules. The integration directory includes a Live Editor example
-and the Windows host verification record.
+and Windows host verification records (2026-12-03 CPython 3.12.14 parity and 2026-12-10 R2026a `-batch` verification across all 15 built-in calculations, `P0/P1` regressions, and `F1–F5`).
 
 ## Risks
 

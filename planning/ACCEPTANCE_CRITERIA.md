@@ -1,6 +1,6 @@
 # Acceptance Criteria
 
-> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-10 19:05 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-24 23:41 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 > **Status:** Draft. The single source of truth for "done". [ROADMAP.md](../ROADMAP.md) and
 > [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) point here.
@@ -68,9 +68,9 @@
   Windows x64 packages, SHA-256 checksums, and an explicit unverified-host notice.
 - [x] Both CAD release plugin pairs (`CivKit.AutoCAD.dll`, `CivKit.Civil3D.dll`, and `civkit_ffi.dll`) compiled in
   Release x64 against installed Autodesk AutoCAD 2027 managed references with zero warnings and errors and passed
-  `CivKit.CadSmoke` on F1–F5 locally on 2026-12-09 (compiled with VS 2026 Roslyn `csc.exe` on `.NET 10.0.12` because
-  the `.NET 10 SDK` is absent on this machine; candidate archives in `release-candidates/v0.2.0-unverified/` refreshed
-  while keeping their `-unverified` suffix).
+  `CivKit.CadSmoke` on F1–F5 locally on 2026-12-10 (compiled with VS 2026 Roslyn `csc.exe` on `.NET 10.0.12` because
+  the `.NET 10 SDK` is absent on this machine, paired with P0/P1-fixed `target/release/civkit_ffi.dll`; candidate
+  archives in `release-candidates/v0.2.0-unverified/` refreshed while keeping their `-unverified` suffix).
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
@@ -78,7 +78,7 @@ The two unchecked live host items above remain deferred and are not represented 
 
 ### Phase 6 — Desktop app → **0.3.0-alpha.1 released (post-alpha fixes in working tree)**
 
-- [x] Registry-generated forms cover all fifteen calculations (eleven in `0.3.0-alpha.1` plus Stages 1–4 beams `cantilever`, `overhanging`, `fixed_ended`, and `continuous` added 2026-12-09). SQLite history reopens saved work and retains drawing CSV schedules. Desktop Rust `src-tauri` passes `cargo clippy --all-targets -- -D warnings`, `equations.js` renders all 15 equation traces cleanly, `worksheet.js` separates multi-span continuous support/span tables cleanly, and unit dropdowns cover every domain unit across Desktop and VS Code.
+- [x] Registry-generated forms cover all fifteen calculations (`0.3.0-alpha.1` plus Stages 1–4 beams `cantilever`, `overhanging`, `fixed_ended`, and `continuous` added 2026-12-09 and `P0-1`/`P1-1`/`P1-2` engine fixes landed 2026-12-10). SQLite history reopens saved work and retains drawing CSV schedules. Desktop Rust `src-tauri` passes `cargo clippy --all-targets -- -D warnings` and `cargo test --locked --features custom-protocol` (6 passed), `equations.js` renders all 15 equation traces and calculation prose cleanly, `worksheet.js` surfaces all 33 reference scenarios (including `C17` & `C19`), transparent human-review status badges (`C1–C9` vs pending review), conditional input hints, and scoped multi-span hover highlighting, VS Code & MATLAB previews expose all 15 calculations, and unit dropdowns cover every domain unit across Desktop and VS Code.
 - [x] Desktop build and four native tests passed per platform for the `0.3.0-alpha.1` tag. [Installer CI](https://github.com/gowtham-sivarajan/civkit/actions/runs/47809002767)
   uploaded Windows x64 setup, a universal macOS DMG, and Linux x64 DEB and AppImage packages with SHA-256 checksums; `tools/package_desktop_integrations.py` and `.github/workflows/desktop-installers.yml` now support cross-platform wheel/MCP bundling (refreshed installers still to be built).
 - [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)

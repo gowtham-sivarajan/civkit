@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 23:15 IST.
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-10 22:50 IST by Google Gemini (runtime model ID unavailable).
 const earthwork = "quantities.earthwork.average_end_area";
 const closure = "surveying.levelling.closure_adjustment";
 const titles = {
@@ -390,7 +390,8 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
     const scalar = node("div", undefined, { className: "fields" });
     for (const spec of descriptor.inputs.filter(item => item.kind !== "list")) {
       const input = field(spec);
-      const labelText = label(spec.name) + (spec.required ? "" : " (optional)");
+      const reqHint = spec.required ? "" : /required when /i.test(spec.description) ? " (conditional)" : " (optional)";
+      const labelText = label(spec.name) + reqHint;
       const header = node("label", labelText, { htmlFor: input.id });
       const line = node("div", undefined, { className: "field-line" });
       line.append(input);

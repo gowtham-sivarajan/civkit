@@ -64,11 +64,23 @@
         "id": "fluids.open_channel.manning_normal_depth",
         "version": 1,
         "inputs": {
-          "bottom_width": { "value": 1.5, "unit": "m" },
-          "side_slope": { "value": 2 },
-          "target_discharge": { "value": 2.96, "unit": "m^3/s" },
-          "manning_n": { "value": 0.013 },
-          "bed_slope": { "value": 0.002 }
+          "bottom_width": {
+            "value": 1.5,
+            "unit": "m"
+          },
+          "side_slope": {
+            "value": 2
+          },
+          "target_discharge": {
+            "value": 2.96,
+            "unit": "m^3/s"
+          },
+          "manning_n": {
+            "value": 0.013
+          },
+          "bed_slope": {
+            "value": 0.002
+          }
         }
       },
       "title": "Normal depth from the rounded discharge in FHWA HDS-4 Example 4.2",
@@ -171,12 +183,35 @@
         "id": "quantities.earthwork.prismoidal",
         "version": 1,
         "inputs": {
-          "lengths": { "value": [8], "unit": "ft" },
-          "start_areas": { "value": [2600], "unit": "ft^2" },
-          "midpoint_areas": { "value": [5696], "unit": "ft^2" },
-          "end_areas": { "value": [9944], "unit": "ft^2" }
+          "lengths": {
+            "value": [
+              8
+            ],
+            "unit": "ft"
+          },
+          "start_areas": {
+            "value": [
+              2600
+            ],
+            "unit": "ft^2"
+          },
+          "midpoint_areas": {
+            "value": [
+              5696
+            ],
+            "unit": "ft^2"
+          },
+          "end_areas": {
+            "value": [
+              9944
+            ],
+            "unit": "ft^2"
+          }
         },
-        "output_units": { "segment_volumes": "ft^3", "total_volume": "ft^3" }
+        "output_units": {
+          "segment_volumes": "ft^3",
+          "total_volume": "ft^3"
+        }
       },
       "title": "Lagoon volume by the prismoidal formula (USDA Agricultural Waste Management Field Handbook, Example 1)",
       "source": "tests/reference/quantities.earthwork.prismoidal/usda-lagoon-example-1.json",
@@ -188,14 +223,50 @@
         "id": "transportation.roadway.parabolic_vertical_curve",
         "version": 1,
         "inputs": {
-          "vpc_station": { "value": 11200, "unit": "ft" },
-          "vpc_elevation": { "value": 121, "unit": "ft" },
-          "curve_length": { "value": 1600, "unit": "ft" },
-          "grade_in": { "value": 0.0175 },
-          "grade_out": { "value": -0.01 },
-          "stations": { "value": [11200, 11360, 11520, 11680, 11840, 12000, 12160, 12320, 12480, 12640, 12800], "unit": "ft" }
+          "vpc_station": {
+            "value": 11200,
+            "unit": "ft"
+          },
+          "vpc_elevation": {
+            "value": 121,
+            "unit": "ft"
+          },
+          "curve_length": {
+            "value": 1600,
+            "unit": "ft"
+          },
+          "grade_in": {
+            "value": 0.0175
+          },
+          "grade_out": {
+            "value": -0.01
+          },
+          "stations": {
+            "value": [
+              11200,
+              11360,
+              11520,
+              11680,
+              11840,
+              12000,
+              12160,
+              12320,
+              12480,
+              12640,
+              12800
+            ],
+            "unit": "ft"
+          }
         },
-        "output_units": { "vpt_station": "ft", "vpt_elevation": "ft", "high_point_station": "ft", "high_point_elevation": "ft", "low_point_station": "ft", "low_point_elevation": "ft", "elevations": "ft" }
+        "output_units": {
+          "vpt_station": "ft",
+          "vpt_elevation": "ft",
+          "high_point_station": "ft",
+          "high_point_elevation": "ft",
+          "low_point_station": "ft",
+          "low_point_elevation": "ft",
+          "elevations": "ft"
+        }
       },
       "title": "Tenth-point profile and high point (FHWA Bridge Geometry Manual, Examples 3.3–3.4)",
       "source": "tests/reference/transportation.roadway.parabolic_vertical_curve/fhwa-hif-22034-ex3-3.json",
@@ -207,14 +278,37 @@
         "id": "fluids.pipe.darcy_weisbach_head_loss",
         "version": 1,
         "inputs": {
-          "flow_rate": { "value": 0.2, "unit": "ft^3/s" },
-          "inside_diameter": { "value": 0.3, "unit": "ft" },
-          "pipe_length": { "value": 1000, "unit": "ft" },
-          "absolute_roughness": { "value": 0.002, "unit": "in" },
-          "kinematic_viscosity": { "value": 1.13e-5, "unit": "ft^2/s" },
-          "minor_loss_coefficient": { "value": 0 }
+          "flow_rate": {
+            "value": 0.2,
+            "unit": "ft^3/s"
+          },
+          "inside_diameter": {
+            "value": 0.3,
+            "unit": "ft"
+          },
+          "pipe_length": {
+            "value": 1000,
+            "unit": "ft"
+          },
+          "absolute_roughness": {
+            "value": 0.002,
+            "unit": "in"
+          },
+          "kinematic_viscosity": {
+            "value": 1.13e-05,
+            "unit": "ft^2/s"
+          },
+          "minor_loss_coefficient": {
+            "value": 0
+          }
         },
-        "output_units": { "velocity": "ft/s", "velocity_head": "ft", "friction_head_loss": "ft", "minor_head_loss": "ft", "total_head_loss": "ft" }
+        "output_units": {
+          "velocity": "ft/s",
+          "velocity_head": "ft",
+          "friction_head_loss": "ft",
+          "minor_head_loss": "ft",
+          "total_head_loss": "ft"
+        }
       },
       "title": "Straight-pipe head loss, no fittings (USDA NRCS National Engineering Handbook, Example 4-7)",
       "source": "tests/reference/fluids.pipe.darcy_weisbach_head_loss/usda-neh-example-4-7.json",
@@ -344,13 +438,34 @@
         "id": "structural.beam.simply_supported",
         "version": 1,
         "inputs": {
-          "span": { "value": 12, "unit": "ft" },
-          "udl": { "value": 0.01, "unit": "kip/ft" },
-          "point_load": { "value": 6, "unit": "kip" },
-          "point_load_position": { "value": 4, "unit": "ft" },
-          "elastic_modulus": { "value": 29000, "unit": "ksi" },
-          "second_moment": { "value": 100, "unit": "in^4" },
-          "position": { "value": 4, "unit": "ft" }
+          "span": {
+            "value": 12,
+            "unit": "ft"
+          },
+          "udl": {
+            "value": 0.01,
+            "unit": "kip/ft"
+          },
+          "point_load": {
+            "value": 6,
+            "unit": "kip"
+          },
+          "point_load_position": {
+            "value": 4,
+            "unit": "ft"
+          },
+          "elastic_modulus": {
+            "value": 29000,
+            "unit": "ksi"
+          },
+          "second_moment": {
+            "value": 100,
+            "unit": "in^4"
+          },
+          "position": {
+            "value": 4,
+            "unit": "ft"
+          }
         },
         "output_units": {
           "reaction_a": "kip",
@@ -373,12 +488,30 @@
         "id": "structural.beam.cantilever",
         "version": 1,
         "inputs": {
-          "span": { "value": 12, "unit": "ft" },
-          "point_load": { "value": 3, "unit": "kip" },
-          "point_load_position": { "value": 12, "unit": "ft" },
-          "elastic_modulus": { "value": 29000, "unit": "ksi" },
-          "second_moment": { "value": 280, "unit": "in^4" },
-          "position": { "value": 12, "unit": "ft" }
+          "span": {
+            "value": 12,
+            "unit": "ft"
+          },
+          "point_load": {
+            "value": 3,
+            "unit": "kip"
+          },
+          "point_load_position": {
+            "value": 12,
+            "unit": "ft"
+          },
+          "elastic_modulus": {
+            "value": 29000,
+            "unit": "ksi"
+          },
+          "second_moment": {
+            "value": 280,
+            "unit": "in^4"
+          },
+          "position": {
+            "value": 12,
+            "unit": "ft"
+          }
         },
         "output_units": {
           "reaction_a": "kip",
@@ -399,11 +532,26 @@
         "id": "structural.beam.cantilever",
         "version": 1,
         "inputs": {
-          "span": { "value": 5, "unit": "m" },
-          "udl": { "value": 20, "unit": "kN/m" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "second_moment": { "value": 100000000, "unit": "mm^4" },
-          "position": { "value": 5, "unit": "m" }
+          "span": {
+            "value": 5,
+            "unit": "m"
+          },
+          "udl": {
+            "value": 20,
+            "unit": "kN/m"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 100000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 5,
+            "unit": "m"
+          }
         },
         "output_units": {
           "reaction_a": "kN",
@@ -870,15 +1018,42 @@
         "id": "structural.beam.overhanging",
         "version": 1,
         "inputs": {
-          "main_span": { "value": 6, "unit": "ft" },
-          "overhang_right": { "value": 2, "unit": "ft" },
-          "udl": { "value": 8, "unit": "kip/ft" },
-          "point_load": { "value": 14, "unit": "kip" },
-          "point_load_position": { "value": 3, "unit": "ft" },
-          "overhang_right_point_load": { "value": 10, "unit": "kip" },
-          "elastic_modulus": { "value": 29000, "unit": "ksi" },
-          "second_moment": { "value": 800, "unit": "in^4" },
-          "position": { "value": 6, "unit": "ft" }
+          "main_span": {
+            "value": 6,
+            "unit": "ft"
+          },
+          "overhang_right": {
+            "value": 2,
+            "unit": "ft"
+          },
+          "udl": {
+            "value": 8,
+            "unit": "kip/ft"
+          },
+          "point_load": {
+            "value": 14,
+            "unit": "kip"
+          },
+          "point_load_position": {
+            "value": 3,
+            "unit": "ft"
+          },
+          "overhang_right_point_load": {
+            "value": 10,
+            "unit": "kip"
+          },
+          "elastic_modulus": {
+            "value": 29000,
+            "unit": "ksi"
+          },
+          "second_moment": {
+            "value": 800,
+            "unit": "in^4"
+          },
+          "position": {
+            "value": 6,
+            "unit": "ft"
+          }
         },
         "output_units": {
           "reaction_a": "kip",
@@ -902,12 +1077,30 @@
         "id": "structural.beam.overhanging",
         "version": 1,
         "inputs": {
-          "main_span": { "value": 6, "unit": "m" },
-          "overhang_right": { "value": 2, "unit": "m" },
-          "overhang_right_point_load": { "value": 30, "unit": "kN" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "second_moment": { "value": 150000000, "unit": "mm^4" },
-          "position": { "value": 8, "unit": "m" }
+          "main_span": {
+            "value": 6,
+            "unit": "m"
+          },
+          "overhang_right": {
+            "value": 2,
+            "unit": "m"
+          },
+          "overhang_right_point_load": {
+            "value": 30,
+            "unit": "kN"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 150000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 8,
+            "unit": "m"
+          }
         },
         "output_units": {
           "reaction_a": "kN",
@@ -930,11 +1123,26 @@
         "id": "structural.beam.fixed_ended",
         "version": 1,
         "inputs": {
-          "span": { "value": 4, "unit": "m" },
-          "udl": { "value": 65, "unit": "kN/m" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "second_moment": { "value": 100000000, "unit": "mm^4" },
-          "position": { "value": 2, "unit": "m" }
+          "span": {
+            "value": 4,
+            "unit": "m"
+          },
+          "udl": {
+            "value": 65,
+            "unit": "kN/m"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 100000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 2,
+            "unit": "m"
+          }
         },
         "output_units": {
           "reaction_a": "kN",
@@ -958,12 +1166,30 @@
         "id": "structural.beam.fixed_ended",
         "version": 1,
         "inputs": {
-          "span": { "value": 6, "unit": "m" },
-          "point_load": { "value": 250, "unit": "kN" },
-          "point_load_position": { "value": 2, "unit": "m" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "second_moment": { "value": 200000000, "unit": "mm^4" },
-          "position": { "value": 2, "unit": "m" }
+          "span": {
+            "value": 6,
+            "unit": "m"
+          },
+          "point_load": {
+            "value": 250,
+            "unit": "kN"
+          },
+          "point_load_position": {
+            "value": 2,
+            "unit": "m"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 200000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 2,
+            "unit": "m"
+          }
         },
         "output_units": {
           "reaction_a": "kN",
@@ -982,19 +1208,107 @@
       "refused": false
     },
     {
+      "key": "fixed_ended:mit-ocw-combined",
+      "request": {
+        "id": "structural.beam.fixed_ended",
+        "version": 1,
+        "inputs": {
+          "span": {
+            "value": 6,
+            "unit": "m"
+          },
+          "udl": {
+            "value": 20,
+            "unit": "kN/m"
+          },
+          "point_load": {
+            "value": 120,
+            "unit": "kN"
+          },
+          "point_load_position": {
+            "value": 3,
+            "unit": "m"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "second_moment": {
+            "value": 200000000,
+            "unit": "mm^4"
+          },
+          "position": {
+            "value": 3,
+            "unit": "m"
+          }
+        },
+        "output_units": {
+          "reaction_a": "kN",
+          "reaction_b": "kN",
+          "reaction_moment_a": "kN*m",
+          "reaction_moment_b": "kN*m",
+          "deflection": "mm",
+          "maximum_shear": "kN",
+          "maximum_positive_bending_moment": "kN*m",
+          "maximum_bending_moment": "kN*m",
+          "maximum_bending_moment_position": "m"
+        }
+      },
+      "title": "Clamped beam under superimposed UDL and central point load (MIT OCW 2.080J Lecture 5 + Udoeyo Ex 11.3 FEM)",
+      "source": "tests/reference/structural.beam.fixed_ended/mit-ocw-combined.json",
+      "refused": false
+    },
+    {
       "key": "continuous:udoeyo-ex10-4",
       "request": {
         "id": "structural.beam.continuous",
         "version": 1,
         "inputs": {
-          "left_support": { "value": "pinned" },
-          "right_support": { "value": "pinned" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "lengths": { "value": [5, 5], "unit": "m" },
-          "second_moments": { "value": [100000000, 100000000], "unit": "mm^4" },
-          "udls": { "value": [20, 20], "unit": "kN/m" },
-          "point_loads": { "value": [0, 0], "unit": "kN" },
-          "point_load_positions": { "value": [0, 0], "unit": "m" }
+          "left_support": {
+            "value": "pinned"
+          },
+          "right_support": {
+            "value": "pinned"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "lengths": {
+            "value": [
+              5,
+              5
+            ],
+            "unit": "m"
+          },
+          "second_moments": {
+            "value": [
+              100000000,
+              100000000
+            ],
+            "unit": "mm^4"
+          },
+          "udls": {
+            "value": [
+              20,
+              20
+            ],
+            "unit": "kN/m"
+          },
+          "point_loads": {
+            "value": [
+              0,
+              0
+            ],
+            "unit": "kN"
+          },
+          "point_load_positions": {
+            "value": [
+              0,
+              0
+            ],
+            "unit": "m"
+          }
         },
         "output_units": {
           "support_reactions": "kN",
@@ -1010,19 +1324,121 @@
       "refused": false
     },
     {
+      "key": "continuous:udoeyo-ex11-1",
+      "request": {
+        "id": "structural.beam.continuous",
+        "version": 1,
+        "inputs": {
+          "left_support": {
+            "value": "fixed"
+          },
+          "right_support": {
+            "value": "fixed"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "lengths": {
+            "value": [
+              4,
+              4
+            ],
+            "unit": "m"
+          },
+          "second_moments": {
+            "value": [
+              100000000,
+              100000000
+            ],
+            "unit": "mm^4"
+          },
+          "udls": {
+            "value": [
+              65,
+              35
+            ],
+            "unit": "kN/m"
+          },
+          "point_loads": {
+            "value": [
+              0,
+              0
+            ],
+            "unit": "kN"
+          },
+          "point_load_positions": {
+            "value": [
+              0,
+              0
+            ],
+            "unit": "m"
+          }
+        },
+        "output_units": {
+          "support_reactions": "kN",
+          "support_moments": "kN*m",
+          "span_maximum_shears": "kN",
+          "span_maximum_positive_moments": "kN*m",
+          "maximum_shear": "kN",
+          "maximum_bending_moment": "kN*m"
+        }
+      },
+      "title": "Two-span fixed-outer continuous beam with unequal UDLs (Udoeyo Example 11.1)",
+      "source": "tests/reference/structural.beam.continuous/udoeyo-ex11-1.json",
+      "refused": false
+    },
+    {
       "key": "continuous:udoeyo-ex12-2",
       "request": {
         "id": "structural.beam.continuous",
         "version": 1,
         "inputs": {
-          "left_support": { "value": "pinned" },
-          "right_support": { "value": "pinned" },
-          "elastic_modulus": { "value": 200, "unit": "GPa" },
-          "lengths": { "value": [3, 3], "unit": "m" },
-          "second_moments": { "value": [150000000, 100000000], "unit": "mm^4" },
-          "udls": { "value": [20, 0], "unit": "kN/m" },
-          "point_loads": { "value": [0, 20], "unit": "kN" },
-          "point_load_positions": { "value": [0, 1.5], "unit": "m" }
+          "left_support": {
+            "value": "pinned"
+          },
+          "right_support": {
+            "value": "pinned"
+          },
+          "elastic_modulus": {
+            "value": 200,
+            "unit": "GPa"
+          },
+          "lengths": {
+            "value": [
+              3,
+              3
+            ],
+            "unit": "m"
+          },
+          "second_moments": {
+            "value": [
+              150000000,
+              100000000
+            ],
+            "unit": "mm^4"
+          },
+          "udls": {
+            "value": [
+              20,
+              0
+            ],
+            "unit": "kN/m"
+          },
+          "point_loads": {
+            "value": [
+              0,
+              20
+            ],
+            "unit": "kN"
+          },
+          "point_load_positions": {
+            "value": [
+              0,
+              1.5
+            ],
+            "unit": "m"
+          }
         },
         "output_units": {
           "support_reactions": "kN",
@@ -1077,27 +1493,57 @@
     ],
     "fluids.open_channel.manning_normal_depth": [
       [
-        { "step": "solve Manning's equation for y such that Q(y) = Q_target" },
-        { "step": "A = (B + z·y)·y" },
-        { "step": "P = B + 2·y·√(1 + z²)" },
-        { "step": "R = A / P" },
-        { "step": "V = (1/n)·R^(2/3)·S^(1/2)" },
-        { "step": "Q = V·A" }
+        {
+          "step": "solve Manning's equation for y such that Q(y) = Q_target"
+        },
+        {
+          "step": "A = (B + z·y)·y"
+        },
+        {
+          "step": "P = B + 2·y·√(1 + z²)"
+        },
+        {
+          "step": "R = A / P"
+        },
+        {
+          "step": "V = (1/n)·R^(2/3)·S^(1/2)"
+        },
+        {
+          "step": "Q = V·A"
+        }
       ]
     ],
     "fluids.pipe.darcy_weisbach_head_loss": [
       [
-        { "step": "V = Q / (πD²/4)" },
-        { "step": "Re = VD / ν" },
-        { "step": "f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)" },
-        { "step": "V² / (2g)" },
-        { "step": "h_f = f·(L/D)·V²/(2g)" },
-        { "step": "h_m = K·V²/(2g)" },
-        { "step": "h_L = h_f + h_m" }
+        {
+          "step": "V = Q / (πD²/4)"
+        },
+        {
+          "step": "Re = VD / ν"
+        },
+        {
+          "step": "f = 0.25 / [log10(ε/(3.7D) + 5.74/Re^0.9)]² (Swamee–Jain)"
+        },
+        {
+          "step": "V² / (2g)"
+        },
+        {
+          "step": "h_f = f·(L/D)·V²/(2g)"
+        },
+        {
+          "step": "h_m = K·V²/(2g)"
+        },
+        {
+          "step": "h_L = h_f + h_m"
+        }
       ],
       [
-        { "step": "f = 64 / Re (laminar)" },
-        { "step": "f = cubic Moody interpolation (transitional)" }
+        {
+          "step": "f = 64 / Re (laminar)"
+        },
+        {
+          "step": "f = cubic Moody interpolation (transitional)"
+        }
       ]
     ],
     "quantities.earthwork.average_end_area": [
@@ -1244,96 +1690,472 @@
     ],
     "quantities.earthwork.prismoidal": [
       [
-        { "step": "segment 1: V = L·(A₁ + 4Aₘ + A₂)/6" },
-        { "step": "ΣV" }
+        {
+          "step": "segment 1: V = L·(A₁ + 4Aₘ + A₂)/6"
+        },
+        {
+          "step": "ΣV"
+        }
       ]
     ],
     "transportation.roadway.parabolic_vertical_curve": [
       [
-        { "step": "station 1: E(s) = E_VPC + g₁·s + (g₂ − g₁)·s²/(2L)" },
-        { "step": "station 1: g(s) = g₁ + (g₂ − g₁)·s/L" },
-        { "step": "station VPT = station VPC + L" },
-        { "step": "elevation VPT = elevation VPC + L·(g₁ + g₂)/2" }
+        {
+          "step": "station 1: E(s) = E_VPC + g₁·s + (g₂ − g₁)·s²/(2L)"
+        },
+        {
+          "step": "station 1: g(s) = g₁ + (g₂ − g₁)·s/L"
+        },
+        {
+          "step": "station VPT = station VPC + L"
+        },
+        {
+          "step": "elevation VPT = elevation VPC + L·(g₁ + g₂)/2"
+        }
       ]
     ],
     "structural.beam.overhanging": [
       [
-        { "step": "L_total = overhang_left + main_span + overhang_right" },
-        { "step": "R_B = ΣM_A(loads) / L" },
-        { "step": "R_A = ΣF_down − R_B" },
-        { "step": "EI = E·I" },
-        { "step": "y = (C₁·x + C₂ + EI·y_part(x)) / EI" },
-        { "step": "|V|_max = max(|V(x)|)" },
-        { "step": "x_V" },
-        { "step": "M_pos,max = max(0, M(x))" },
-        { "step": "M_neg,max = min(0, M(x))" },
-        { "step": "M_max = M(x_M) at greatest |M|" },
-        { "step": "x_M" }
+        {
+          "step": "L_total = overhang_left + main_span + overhang_right"
+        },
+        {
+          "step": "R_B = ΣM_A(loads) / L"
+        },
+        {
+          "step": "R_A = ΣF_down − R_B"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y = (C₁·x + C₂ + EI·y_part(x)) / EI"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_neg,max = min(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
+      ],
+      [
+        {
+          "step": "L_total = overhang_left + main_span + overhang_right"
+        },
+        {
+          "step": "R_B = ΣM_A(loads) / L"
+        },
+        {
+          "step": "R_A = ΣF_down − R_B"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y = (C₁·x + C₂ + EI·y_part(x)) / EI"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_neg,max = min(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
       ]
     ],
     "structural.beam.fixed_ended": [
       [
-        { "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a" },
-        { "step": "M_FB = w·L²/12 + P·a²·b/L²" },
-        { "step": "R_A = w·L/2 + P·b²·(3a + b)/L³" },
-        { "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³" },
-        { "step": "EI = E·I" },
-        { "step": "y_w = −w·x²·(L − x)² / (24·EI)" },
-        { "step": "y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a" },
-        { "step": "y = y_w + y_P" },
-        { "step": "|V|_max = max(|V(x)|)" },
-        { "step": "x_V" },
-        { "step": "M_pos,max = max(0, M(x))" },
-        { "step": "M_max = M(x_M) at greatest |M|" },
-        { "step": "x_M" }
+        {
+          "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a"
+        },
+        {
+          "step": "M_FB = w·L²/12 + P·a²·b/L²"
+        },
+        {
+          "step": "R_A = w·L/2 + P·b²·(3a + b)/L³"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(L − x)² / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
       ],
       [
-        { "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a" },
-        { "step": "M_FB = w·L²/12 + P·a²·b/L²" },
-        { "step": "R_A = w·L/2 + P·b²·(3a + b)/L³" },
-        { "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³" },
-        { "step": "EI = E·I" },
-        { "step": "y_w = −w·x²·(L − x)² / (24·EI)" },
-        { "step": "y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a" },
-        { "step": "y = y_w + y_P" }
+        {
+          "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a"
+        },
+        {
+          "step": "M_FB = w·L²/12 + P·a²·b/L²"
+        },
+        {
+          "step": "R_A = w·L/2 + P·b²·(3a + b)/L³"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(L − x)² / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
+      ],
+      [
+        {
+          "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a"
+        },
+        {
+          "step": "M_FB = w·L²/12 + P·a²·b/L²"
+        },
+        {
+          "step": "R_A = w·L/2 + P·b²·(3a + b)/L³"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(L − x)² / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·b²·x²·(3a·L − (3a + b)·x) / (6·L³·EI), x ≤ a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
+      ],
+      [
+        {
+          "step": "M_FA = w·L²/12 + P·a·b²/L², b = L − a"
+        },
+        {
+          "step": "M_FB = w·L²/12 + P·a²·b/L²"
+        },
+        {
+          "step": "R_A = w·L/2 + P·b²·(3a + b)/L³"
+        },
+        {
+          "step": "R_B = w·L/2 + P·a²·(a + 3b)/L³"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(L − x)² / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·a²·(L − x)²·(3b·L − (3b + a)·(L − x)) / (6·L³·EI), x > a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "|V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "x_V"
+        },
+        {
+          "step": "M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "M_max = M(x_M) at greatest |M|"
+        },
+        {
+          "step": "x_M"
+        }
       ]
     ],
     "structural.beam.continuous": [
       [
-        { "step": "support 1: R = support vertical reaction" },
-        { "step": "support 1: M = support bending moment" },
-        { "step": "span 1: |V|_max = max(|V(x)|)" },
-        { "step": "span 1: M_pos,max = max(0, M(x))" },
-        { "step": "|V|_max = max_k |V_k|_max" },
-        { "step": "M_max = signed extreme bending moment" }
+        {
+          "step": "left_support"
+        },
+        {
+          "step": "right_support"
+        },
+        {
+          "step": "support 1: R = support vertical reaction"
+        },
+        {
+          "step": "support 1: M = support bending moment"
+        },
+        {
+          "step": "support 2: R = support vertical reaction"
+        },
+        {
+          "step": "support 2: M = support bending moment"
+        },
+        {
+          "step": "support 3: R = support vertical reaction"
+        },
+        {
+          "step": "support 3: M = support bending moment"
+        },
+        {
+          "step": "span 1: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 1: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "span 2: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 2: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "|V|_max = max_k |V_k|_max"
+        },
+        {
+          "step": "M_max = signed extreme bending moment"
+        }
+      ],
+      [
+        {
+          "step": "left_support"
+        },
+        {
+          "step": "right_support"
+        },
+        {
+          "step": "support 1: R = support vertical reaction"
+        },
+        {
+          "step": "support 1: M = support bending moment"
+        },
+        {
+          "step": "support 2: R = support vertical reaction"
+        },
+        {
+          "step": "support 2: M = support bending moment"
+        },
+        {
+          "step": "support 3: R = support vertical reaction"
+        },
+        {
+          "step": "support 3: M = support bending moment"
+        },
+        {
+          "step": "span 1: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 1: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "span 2: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 2: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "|V|_max = max_k |V_k|_max"
+        },
+        {
+          "step": "M_max = signed extreme bending moment"
+        }
+      ],
+      [
+        {
+          "step": "left_support"
+        },
+        {
+          "step": "right_support"
+        },
+        {
+          "step": "support 1: R = support vertical reaction"
+        },
+        {
+          "step": "support 1: M = support bending moment"
+        },
+        {
+          "step": "support 2: R = support vertical reaction"
+        },
+        {
+          "step": "support 2: M = support bending moment"
+        },
+        {
+          "step": "support 3: R = support vertical reaction"
+        },
+        {
+          "step": "support 3: M = support bending moment"
+        },
+        {
+          "step": "span 1: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 1: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "span 2: |V|_max = max(|V(x)|)"
+        },
+        {
+          "step": "span 2: M_pos,max = max(0, M(x))"
+        },
+        {
+          "step": "|V|_max = max_k |V_k|_max"
+        },
+        {
+          "step": "M_max = signed extreme bending moment"
+        }
       ]
     ],
     "structural.beam.cantilever": [
       [
-        { "step": "R_A = w·L + P" },
-        { "step": "M_A = w·L²/2 + P·a" },
-        { "step": "EI = E·I" },
-        { "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)" },
-        { "step": "y_P = −P·x²·(3a − x) / (6·EI), x ≤ a" },
-        { "step": "y = y_w + y_P" },
-        { "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))" },
-        { "step": "V_A+ = R_A − P when a = 0, otherwise R_A" },
-        { "step": "|V|_max = |V_A+|" },
-        { "step": "M_max = −(w·L²/2 + P·a)" },
-        { "step": "x_M = 0" }
+        {
+          "step": "R_A = w·L + P"
+        },
+        {
+          "step": "M_A = w·L²/2 + P·a"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·x²·(3a − x) / (6·EI), x ≤ a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))"
+        },
+        {
+          "step": "V_A+ = R_A − P when a = 0, otherwise R_A"
+        },
+        {
+          "step": "|V|_max = |V_A+|"
+        },
+        {
+          "step": "M_max = −(w·L²/2 + P·a)"
+        },
+        {
+          "step": "x_M = 0"
+        }
       ],
       [
-        { "step": "R_A = w·L + P" },
-        { "step": "M_A = w·L²/2 + P·a" },
-        { "step": "EI = E·I" },
-        { "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)" },
-        { "step": "y_P = −P·a²·(3x − a) / (6·EI), x > a" },
-        { "step": "y = y_w + y_P" },
-        { "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))" },
-        { "step": "V_A+ = R_A − P when a = 0, otherwise R_A" },
-        { "step": "|V|_max = |V_A+|" },
-        { "step": "M_max = −(w·L²/2 + P·a)" },
-        { "step": "x_M = 0" }
+        {
+          "step": "R_A = w·L + P"
+        },
+        {
+          "step": "M_A = w·L²/2 + P·a"
+        },
+        {
+          "step": "EI = E·I"
+        },
+        {
+          "step": "y_w = −w·x²·(x² − 4L·x + 6L²) / (24·EI)"
+        },
+        {
+          "step": "y_P = −P·a²·(3x − a) / (6·EI), x > a"
+        },
+        {
+          "step": "y = y_w + y_P"
+        },
+        {
+          "step": "θ_B = −(w·L³/(6·EI) + P·a²/(2·EI))"
+        },
+        {
+          "step": "V_A+ = R_A − P when a = 0, otherwise R_A"
+        },
+        {
+          "step": "|V|_max = |V_A+|"
+        },
+        {
+          "step": "M_max = −(w·L²/2 + P·a)"
+        },
+        {
+          "step": "x_M = 0"
+        }
       ]
     ],
     "structural.beam.simply_supported": [
