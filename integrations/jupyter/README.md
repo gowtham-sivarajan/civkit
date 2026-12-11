@@ -1,6 +1,6 @@
 # CivKit notebooks
 
-> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) · first drafted 2026-11-27 11:21 IST · last edited 2026-12-11 IST.
 
 > **Disclaimer.** CivKit results support, and do not replace, the judgement of a qualified engineer.
 
@@ -21,6 +21,4 @@ are in [docs/calculations](../../docs/calculations/README.md).
 
 The notebooks are stored without outputs. `bindings/python/tests/test_notebooks.py` (within the 68-test Python suite) runs every code cell across all five notebooks offline against the rebuilt 0.2.0 wheel so they keep working as the engine changes.
 
-On 2026-12-04, `jupyter nbconvert --execute` ran all three drawing-review code cells on Windows x64 with
-CPython 3.14.10 and the CivKit 0.2.0 wheel. The F3 report showed inch units, the three layer rows, four expected
-cautions, and the engineering disclaimer. The JSON serialization and the three-row CSV preview also succeeded.
+On 2026-12-11, `nbconvert.preprocessors.ExecutePreprocessor` executed all code cells across all five notebooks (`01_getting_started.ipynb` 18 cells, `02_surveying.ipynb` 8 cells, `03_beam_and_earthwork.ipynb` 14 cells, `04_drawing_review.ipynb` 6 cells, and `05_roadway_profile.ipynb` 4 cells) against the rebuilt `0.2.0` wheel on Windows x64 (`Python 3.14.10`), alongside `civkit_idle`'s startup and shell-restart import hook test (`15` built-in calculations).

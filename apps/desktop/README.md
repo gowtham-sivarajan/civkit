@@ -1,6 +1,6 @@
 # CivKit desktop
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-11 IST.
 
 **Status: 0.3.0-alpha.1 released (post-alpha engine/UI/bundling updates and Stages 1–4 beams in working tree).**
 
@@ -22,6 +22,7 @@ Run from `apps/desktop`:
 
 ```powershell
 npm ci
+npm test
 npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
@@ -63,8 +64,7 @@ the final `-- --locked`. Linux AppImage builds also need `patchelf`.
 Test packages should be installed on a clean system and checked offline. Run a worksheet, import a DXF,
 save its CSV with the native picker, and restart CivKit to reopen both history entries. Public macOS
 distribution also requires Developer ID signing and notarization.
-The earlier installer tag and current CI runs execute desktop native unit tests on each platform (`cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --features custom-protocol`: 6 passed on Windows). Clean-machine install, end-to-end offline,
-and accessibility acceptance remain open before a stable release.
+On 2026-12-11, isolated-profile Windows x64 WebView2 CDP verification on the compiled `civkit-desktop.exe` exercised all 15 calculation forms, `F3` DXF analysis, CSV export (`BUILDING`), SQLite restart persistence and UI reopen of both calculation and drawing history, strict CSP with zero non-local network requests, keyboard `Tab` focus traversal, 216 visible controls with non-empty accessible names across five screens, 3 text sizes (`16px`–`20px`), `data-motion="off"`, and emulated `forced-colors`/`prefers-reduced-motion`. Clean-machine multi-OS installs (macOS/Linux), native file-picker UI, and screen-reader (NVDA/VoiceOver) verification remain open before a stable release.
 
 ## Python editors
 

@@ -1,6 +1,6 @@
 # Security
 
-> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First drafted by Claude Opus 5.5 (claude-opus-5-5), 2026-11-25 00:29 IST; last edited 2026-12-11 IST.
 
 ## 1. Reporting a vulnerability
 
@@ -35,7 +35,7 @@ CivKit runs locally and has no server, so the main risks come from **untrusted i
 ## 4. Supply chain
 
 - Lockfiles (`Cargo.lock`, Python, Desktop `apps/desktop/src-tauri/Cargo.lock`, and npm lockfiles) are committed.
-- `cargo-audit` (RustSec advisories) runs in CI against the root workspace `Cargo.lock`, `bindings/python/Cargo.lock`, and `apps/desktop/src-tauri/Cargo.lock`; `cargo-deny` (advisories, licences, bans and sources) checks both Rust workspaces; `pip-audit` and `npm audit` cover their respective dependencies.
+- `cargo-audit` (RustSec advisories) runs in CI against the root workspace `Cargo.lock`, `bindings/python/Cargo.lock`, and `apps/desktop/src-tauri/Cargo.lock`; `cargo-deny` (advisories, licences, bans and sources) checks both Rust workspaces; `npm audit --omit=dev` runs in CI against `apps/desktop/package-lock.json`; and CI verifies `bindings/python/pyproject.toml` declares zero runtime Python dependencies (`dependencies = []`).
 - Engine rustdoc builds enforce `RUSTDOCFLAGS="-D warnings"` (`cargo doc --locked --no-deps --workspace`) in CI alongside Clippy `-D warnings`.
 - Keep dependencies few; every new dependency is justified in its pull request.
 - GitHub Actions (`ci.yml`, `codeql.yml`, etc.) are pinned to commit SHAs, with CodeQL covering Rust, Python, and JavaScript/TypeScript.

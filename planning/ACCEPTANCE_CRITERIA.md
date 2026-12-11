@@ -68,9 +68,12 @@
   Windows x64 packages, SHA-256 checksums, and an explicit unverified-host notice.
 - [x] Both CAD release plugin pairs (`CivKit.AutoCAD.dll`, `CivKit.Civil3D.dll`, and `civkit_ffi.dll`) compiled in
   Release x64 against installed Autodesk AutoCAD 2027 managed references with zero warnings and errors and passed
-  `CivKit.CadSmoke` on F1–F5 locally on 2026-12-10 (compiled with VS 2026 Roslyn `csc.exe` on `.NET 10.0.12` because
-  the `.NET 10 SDK` is absent on this machine, paired with P0/P1-fixed `target/release/civkit_ffi.dll`; candidate
-  archives in `release-candidates/v0.2.0-unverified/` refreshed while keeping their `-unverified` suffix).
+  `CivKit.CadSmoke` on F1–F5 locally on 2026-12-11 (rebuilt `civkit_ffi.dll` carrying P0/P1 engine fixes alongside
+  VS 2026 Roslyn `csc.exe` on `.NET 10.0.12`; `release-candidates/v0.2.0-unverified/` refreshed while keeping its
+  `-unverified` suffix). Scripted AutoCAD 2027 Core Console (`accoreconsole.exe`) checks also passed on F1–F4, native
+  `MINSERT`, unsaved 10-unit geometry, error paths, missing native DLL diagnostic, `SECURELOAD=1` + `TRUSTEDPATHS`, and
+  `CadSnapshots` cleanup (recording F5 `AcDbBlockReference` vs native `AcDbMInsertBlock` serialization differences);
+  interactive AutoCAD GUI dialogs, network-disabled checks, and Civil 3D 2027 remain open.
 - [ ] Plugin loads in AutoCAD 2027, runs read-only analysis on the open drawing, matches DXF results for the same drawing.
 - [ ] [Manual in-host test checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) completed and recorded, including Civil 3D 2027.
 
@@ -84,12 +87,12 @@ The two unchecked live host items above remain deferred and are not represented 
 - [x] Published [CivKit 0.3.0-alpha.1](https://github.com/gowtham-sivarajan/civkit/releases/tag/v0.3.0-alpha.1)
   with permanent Windows, macOS, and Linux installer downloads.
 - [ ] On clean Windows, macOS, and Linux installs (with refreshed installers carrying all fifteen calculations and UI fixes), run all fifteen forms offline, review a DXF, save and reopen its CSV,
-  and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets.
-- [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md).
+  and reopen the calculation and drawing history after restarting. Verify the content security policy and local assets. *(2026-12-11 Windows x64 WebView2 CDP isolated-profile verification passed all 15 forms, `F3` DXF + CSV export, SQLite restart reopen, strict CSP, and zero external requests on `civkit-desktop.exe`; clean-machine macOS/Linux installs and native OS file-picker interaction remain open.)*
+- [ ] Finish keyboard, text scaling, reduced-motion, and screen-reader checks. See [Accessibility](../ACCESSIBILITY.md). *(2026-12-11 Windows WebView2 CDP audit passed keyboard `Tab` focus traversal, 216 accessible-named controls, 3 text sizes `16px–20px`, reduced-motion toggle, and `forced-colors` emulation; NVDA and VoiceOver audio screen-reader verification remain open.)*
 - [x] Complete the initial live VS Code walkthrough. *Windows x64, VS Code 1.149.0 and the CivKit 0.2.0 wheel, 2026-12-04.
   The packaged VSIX loaded the Earthwork worksheet, ran the reference case and an edited request, showed a validation
   error, and returned a separate Markdown result for selected JSON. [VS Code verification](../integrations/vscode/README.md).*
-- [ ] Run live VS Code extension verification over all fifteen calculations using `dist/python-editors/CivKit-VSCode.vsix` (rebuilt 2026-12-10 after P0/P1 engine fixes; bundles all 15 built-in calculations).
+- [ ] Run live VS Code extension verification over all fifteen calculations using `dist/python-editors/CivKit-VSCode.vsix` (rebuilt 2026-12-11 after P0/P1 engine fixes; bundles all 15 built-in calculations). *(2026-12-11: installed `0.1.1` VSIX passed `Code.exe` Extension Host activation/commands, bundled `engine.py` across all 15 calcs/33 scenarios, and headless Chromium CDP DOM testing on `ui/workbench.html`/`ui/workbench.js`; native OS Python file-picker click inside interactive VS Code remains manual.)*
 - [ ] Build, sign, and test the Xcode source editor extension in Xcode on macOS.
 - [ ] Sign and notarize the public macOS release package.
 

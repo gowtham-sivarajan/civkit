@@ -1,6 +1,6 @@
 # CivKit for AutoCAD and Civil 3D 2027
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07 — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-07 — last edited 2026-12-11 IST.
 
 CivKit measures the active drawing, checks its units, and exports the engine's drawing report or quantity schedule. The
 commands are read-only with respect to the drawing. Unsaved geometry is included. The release target is 64-bit Windows,
@@ -102,3 +102,13 @@ Record the host version, plugin commit, date, fixture, pass/fail and any DXF ser
   command and that the operation directories under `CadSnapshots` have been removed.
 - [ ] In Civil 3D 2027, load `CivKit.Civil3D.dll` and repeat analysis and both exports on a fixture copy. Include a
   drawing with a Civil object and verify the report describes unsupported content where applicable.
+
+### Scripted AutoCAD 2027 Core Console observation (2026-12-11)
+
+Full interactive AutoCAD 2027 GUI (`acad.exe` dialogs), network-disabled firewall validation, and Civil 3D 2027 remain open, so all six checklist items above stay unchecked. On 2026-12-11, the rebuilt `CivKit.AutoCAD.dll` + `civkit_ffi.dll` (now containing `0bbf64d` `P0-1`/`P1-1`/`P1-2` engine fixes) passed scripted checks inside installed Autodesk AutoCAD 2027 Core Console (`accoreconsole.exe`, `X.60.0.0`):
+
+- **`SECURELOAD = 1` + `TRUSTEDPATHS`:** plugin loaded cleanly via `_NETLOAD` without disabling secure loading.
+- **Fixtures `F1–F4` (`CIVKITANALYZE`, `CIVKITREPORT`, `CIVKITSCHEDULE`):** exported JSON reports matched the standalone engine, and exported CSV schedules were byte-identical to `civkit.drawing.schedule_csv`.
+- **Fixture `F5` (`f5_blocks_inserts.dxf`) serialization difference:** AutoCAD imported the fixture's `AcDbBlockReference` entry with array codes `70=3, 71=1, 44=2.5` as a 1×1 insert rather than a 3-column array (`PARKING` reported `11` bays / `150 m²` vs standalone engine `13` bays / `175 m²`). Creating a native AutoCAD `MINSERT` (`100=AcDbMInsertBlock`, `70=3`) round-tripped identically between `CivKit.AutoCAD.dll` (`Database.DxfOut` AC1032) and the standalone DXF engine.
+- **Unsaved geometry & read-only guarantee:** adding an unsaved 10-unit `LINE` on `CIVKIT_UNSAVED` (`OSMODE 0`) reported `length = 10` without changing the opened fixture's SHA-256 hash.
+- **Error paths & cleanup:** cancelling (`Esc` / `*Cancel*`) left zero output files; writing to an existing path or an ACL read-only folder left existing files untouched and removed temporary staging files; loading `CivKit.AutoCAD.dll` without `civkit_ffi.dll` produced the exact native-DLL diagnostic; and `%LOCALAPPDATA%\CivKit\CadSnapshots` contained zero leftover directories afterwards.

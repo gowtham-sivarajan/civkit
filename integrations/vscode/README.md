@@ -1,6 +1,6 @@
 # CivKit Python for VS Code
 
-> **Provenance:** First edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
+> **Provenance:** First edited by OpenAI Codex (GPT-6, runtime model ID unavailable), 2026-12-04 23:28 IST — last edited 2026-12-11 IST.
 
 Install the extension with **Extensions → … → Install from VSIX…** and choose
 `CivKit-VSCode.vsix`. Install the CivKit wheel into a local Python environment.
@@ -40,8 +40,9 @@ and warnings field. Duplicate chainages displayed `OUT_OF_DOMAIN` and cleared th
 **Calculate Selected JSON** opened the 5,200 m³ result with the engineering disclaimer as a separate Markdown
 document beside the unchanged source.
 
-On 2026-12-10, `ui/workbench.js` (conditional input labels) and bundled `reference-examples.json` (33 scenarios covering
-all 28 engineering fixtures including `C17` and `C19`) were updated alongside all 15 built-in calculations (`cantilever`,
-`overhanging`, `fixed_ended`, and `continuous` beams), `P0-1`/`P1-1`/`P1-2` engine fixes, and domain units.
-`dist/python-editors/CivKit-VSCode.vsix` was repackaged via `tools/package_python_editors.py`. Re-verifying the
-updated VSIX interactively inside live VS Code across all 15 calculations remains open.
+On 2026-12-11, `dist/python-editors/CivKit-VSCode.vsix` (`0.1.1`) was rebuilt after `P0-1`/`P1-1`/`P1-2`, installed locally into VS Code (`civkit.civkit-python@0.1.1`), and checked as follows:
+
+- Real VS Code Electron Extension Host (`Code.exe --extensionTestsPath`) activated `civkit.civkit-python@0.1.1`, confirmed all three registered commands, opened the Workbench Webview (`civkit.workbench`), and verified `civkit.calculateSelection` error handling cleanly without a saved interpreter.
+- The packaged VSIX's `engine.py` executed all 15 built-in calculations and all 33 scenarios from its bundled `reference-examples.json` against the `.venv` `0.2.0` wheel (`python -I -X utf8`).
+- Headless Chromium (`msedge.exe` CDP) drove the packaged VSIX's `ui/workbench.html` + `ui/workbench.js` connected to `engine.py` across all 15 built-in calculations (`Load example`, `Calculate`, scalar/table/trace outputs, disclaimers, Markdown and Python handoff messages, edit-induced `Inputs changed · recalculate` stale state with disabled handoff controls, `Paste rows`, and `OUT_OF_DOMAIN` error handling).
+- Interactive clicking of the native OS `Select Python` file picker inside a live VS Code window remains manual.
