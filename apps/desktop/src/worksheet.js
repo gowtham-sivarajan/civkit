@@ -9,7 +9,7 @@ const main = document.getElementById("worksheet-screen");
 const $ = (selector, root = main) => root.querySelector(selector);
 let catalogue;
 let CAT = [];
-let byId = {};
+let byId = new Map();
 let reportActivity = () => ({ finish() {} });
 let reportValue = () => {};
 export const EARTHWORK = "quantities.earthwork.average_end_area";
@@ -20,7 +20,7 @@ export function loadCalculations() {
 }
 
 export function clearWorksheets() {
-  for (const id of Object.keys(calcState)) delete calcState[id];
+  calcState.clear();
   delete main.dataset.calculation;
   main.replaceChildren();
   worksheetRequest++;
@@ -35,13 +35,13 @@ export async function openWorksheet(id = EARTHWORK, { reset = false, beginWork, 
   try {
     CAT = await loadCalculations();
     if (request !== worksheetRequest) return;
-    byId = Object.fromEntries(CAT.map(descriptor => [descriptor.id, descriptor]));
+    byId = new Map(CAT.map(descriptor => [descriptor.id, descriptor]));
     if (reset) {
-      delete calcState[id];
+      calcState.delete(id);
       reportValue(id, null);
     }
     if (saved) {
-      const descriptor = byId[id];
+      const descriptor = byId.get(id);
       if (!descriptor || descriptor.version !== saved.response.version) {
         delete main.dataset.calculation;
         reportValue(id, calculationValue("Saved calculation", saved.response));
@@ -50,13 +50,13 @@ export async function openWorksheet(id = EARTHWORK, { reset = false, beginWork, 
         main.querySelector("h1").focus();
         return;
       }
-      calcState[id] = {
+      calcState.set(id, {
         form: formFromRequest(descriptor, saved.request),
         result: { request: saved.request, response: saved.response, saved: true },
         scenario: null,
-      };
+      });
     }
-    renderCalc(byId[id] ? id : EARTHWORK);
+    renderCalc(byId.has(id) ? id : EARTHWORK);
     if (!main.hidden) main.querySelector("h1")?.focus();
   } catch (error) {
     if (request === worksheetRequest) main.textContent = `Could not load calculations. ${String(error)}`;
@@ -205,7 +205,7 @@ function scenarioLabel(run) {
 }
 
 // ---------- calculation state (in memory only) ----------
-const calcState = {}; // id -> { form, result: {run|null, request, response}, scenario }
+const calcState = new Map(); // id -> { form, result: {run|null, request, response}, scenario }
 
 function blankForm(d) {
   const form = { scalar: {}, choice: {}, groups: {}, outUnits: {} };
@@ -226,8 +226,9 @@ function blankForm(d) {
 }
 function formFromRequest(d, req) {
   const form = blankForm(d);
+  const reqInputs = req.inputs && typeof req.inputs === "object" ? req.inputs : {};
   for (const i of d.inputs) {
-    const v = req.inputs[i.name];
+    const v = Object.hasOwn(reqInputs, i.name) ? reqInputs[i.name] : undefined;
     if (i.kind === "choice") form.choice[i.name] = v ? v.value : null;
     else if (i.kind === "list") {
       const g = form.groups[i.group || i.name];
@@ -271,24 +272,28 @@ function canon(x) {
 const sameRequest = (a, b) => JSON.stringify(canon({ i: a.inputs, o: a.output_units || {} })) === JSON.stringify(canon({ i: b.inputs, o: b.output_units || {} }));
 
 function stateFor(id) {
-  if (!calcState[id]) {
-    const d = byId[id];
+  if (!calcState.has(id)) {
+    const d = byId.get(id);
     const first = runsFor(id).find((r) => !r.refused);
-    calcState[id] = first
+    calcState.set(id, first
       ? { form: formFromRequest(d, first.request), result: null, scenario: first.key, initial: true }
-      : { form: blankForm(d), result: null, scenario: null };
+      : { form: blankForm(d), result: null, scenario: null });
   }
-  return calcState[id];
+  return calcState.get(id);
 }
 
 function renderCalc(id) {
-  const d = byId[id];
+  const d = byId.get(id);
   if (!d) return;
   const st = stateFor(id);
   main.dataset.calculation = id;
   const isEarthwork = id === EARTHWORK;
-  const domains = {};
-  for (const c of CAT) (domains[c.id.split(".")[0]] ??= []).push(c);
+  const domains = new Map();
+  for (const c of CAT) {
+    const dom = c.id.split(".")[0];
+    if (!domains.has(dom)) domains.set(dom, []);
+    domains.get(dom).push(c);
+  }
   const review = reviewMeta(id);
   const currentRun = runsFor(id).find((r) => r.key === st.scenario);
   main.innerHTML = `
@@ -305,7 +310,7 @@ function renderCalc(id) {
     </div>
     <div class="calc-layout">
       <aside class="panel catalogue" aria-label="Calculations">
-        <nav>${Object.entries(domains).map(([dom, list]) => `<div class="domain">${esc(dom)}</div>` + list.map((c) =>
+        <nav>${[...domains.entries()].map(([dom, list]) => `<div class="domain">${esc(dom)}</div>` + list.map((c) =>
           `<a href="#calc/${encodeURIComponent(c.id)}" data-worksheet="${esc(c.id)}" ${c.id === id ? 'aria-current="page"' : ""}>${esc(worksheetTitle(c.title))}</a>`).join("")).join("")}</nav>
       </aside>
       <section class="panel" aria-labelledby="h-inputs">
@@ -378,7 +383,7 @@ function renderCalc(id) {
     }
     let failure;
     try {
-      if (calcState[id] !== st || st.pending !== submission) return;
+      if (calcState.get(id) !== st || st.pending !== submission) return;
       st.pending = undefined;
       st.result = { run, request: req, response };
       st.scenario = run?.key ?? null;
@@ -424,7 +429,7 @@ export function worksheetTitle(t, descriptors = CAT) {
 
 function fieldErrors(st) {
   const r = st.result;
-  if (!r || !r.response || !isError(r.response) || !sameRequest(r.request, requestFromForm(byId[r.request.id], st.form))) return [];
+  if (!r || !r.response || !isError(r.response) || !sameRequest(r.request, requestFromForm(byId.get(r.request.id), st.form))) return [];
   return errorsOf(r.response);
 }
 

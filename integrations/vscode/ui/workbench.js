@@ -60,6 +60,19 @@ const defaultUnit = input => input.display_unit || input.si_unit || "";
 const orderedOutputs = (descriptor, response) => descriptor.outputs
   .filter(output => Object.hasOwn(response.outputs, output.name))
   .map(output => ({ ...response.outputs[output.name], name: output.name }));
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const isSafeKey = key => typeof key === "string" && key.length > 0 && !FORBIDDEN_KEYS.has(key);
+const ownValue = (obj, key) => (obj && typeof obj === "object" && isSafeKey(key) && Object.hasOwn(obj, key) ? obj[key] : undefined);
+
+/** Build a prototype-less row object keyed only by safe field names. */
+function buildRow(specs, valueFor) {
+  const row = Object.create(null);
+  for (let index = 0; index < specs.length; index++) {
+    const spec = specs[index];
+    if (isSafeKey(spec?.name)) row[spec.name] = valueFor(spec, index);
+  }
+  return row;
+}
 
 function node(tag, text, props = {}) {
   const element = Object.assign(document.createElement(tag), props);
@@ -68,32 +81,36 @@ function node(tag, text, props = {}) {
 }
 
 function groupsFor(descriptor) {
-  const groups = new Map((descriptor.groups || []).map(group => [group.name, { ...group, specs: [] }]));
-  for (const spec of descriptor.inputs.filter(input => input.kind === "list")) {
+  const groups = new Map((descriptor.groups || [])
+    .filter(group => isSafeKey(group?.name))
+    .map(group => [group.name, { ...group, specs: [] }]));
+  for (const spec of (descriptor.inputs || []).filter(input => input?.kind === "list" && isSafeKey(input.name))) {
     const name = spec.group || spec.name;
+    if (!isSafeKey(name)) continue;
     if (!groups.has(name)) groups.set(name, { name, item: "row", min_len: 1, specs: [] });
     groups.get(name).specs.push(spec);
   }
   return [...groups.values()].filter(group => group.specs.length);
 }
 
-function blankDraft(descriptor, request) {
-  const inputs = request?.inputs || {};
-  const values = {};
-  const units = {};
-  for (const spec of descriptor.inputs) {
+export function blankDraft(descriptor, request) {
+  const inputs = request?.inputs;
+  const values = Object.create(null);
+  const units = Object.create(null);
+  for (const spec of descriptor.inputs || []) {
+    if (!isSafeKey(spec?.name)) continue;
+    const existing = ownValue(inputs, spec.name);
     if (spec.kind !== "list") {
       // The engine expects the method to be explicit. Other required choices start empty.
-      values[spec.name] = String(inputs[spec.name]?.value ?? (descriptor.id === earthwork && spec.name === "method" ? "average_end_area" : ""));
+      values[spec.name] = String(existing?.value ?? (descriptor.id === earthwork && spec.name === "method" ? "average_end_area" : ""));
     }
-    units[spec.name] = inputs[spec.name]?.unit ?? defaultUnit(spec);
+    units[spec.name] = existing?.unit ?? defaultUnit(spec);
   }
-  const rows = {};
+  const rows = Object.create(null);
   for (const { name, specs, min_len } of groupsFor(descriptor)) {
-    const length = Math.max(min_len ?? 1, ...specs.map(spec => inputs[spec.name]?.value?.length || 0));
-    rows[name] = Array.from({ length }, (_, index) => Object.fromEntries(
-      specs.map(spec => [spec.name, String(inputs[spec.name]?.value?.[index] ?? "")]),
-    ));
+    const length = Math.max(min_len ?? 1, ...specs.map(spec => ownValue(inputs, spec.name)?.value?.length || 0));
+    rows[name] = Array.from({ length }, (_, index) =>
+      buildRow(specs, spec => String(ownValue(inputs, spec.name)?.value?.[index] ?? "")));
   }
   return { values, units, rows, result: null };
 }
@@ -105,11 +122,11 @@ function readValue(spec, text, unit) {
   return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ? Number(value) : NaN;
 }
 
-function buildRequest(descriptor, draft) {
-  const inputs = {};
+export function buildRequest(descriptor, draft) {
+  const inputs = Object.create(null);
   const errors = [];
   function valueFor(spec, text, index) {
-    const value = readValue(spec, text, draft.units[spec.name]);
+    const value = readValue(spec, text, ownValue(draft.units, spec.name));
     if (value === undefined && (spec.required || index !== undefined)) {
       errors.push({ input: spec.name, index, message: "Enter " + (spec.kind === "choice" ? "a choice." : "a value.") });
     } else if (typeof value === "number" && !Number.isFinite(value)) {
@@ -118,18 +135,20 @@ function buildRequest(descriptor, draft) {
     return value;
   }
   function assign(spec, value) {
-    inputs[spec.name] = { value };
-    if (draft.units[spec.name]) inputs[spec.name].unit = draft.units[spec.name];
+    if (spec.name === "__proto__" || spec.name === "constructor" || spec.name === "prototype" || !isSafeKey(spec.name)) return;
+    const unit = ownValue(draft.units, spec.name);
+    inputs[spec.name] = unit ? { value, unit } : { value };
   }
-  for (const spec of descriptor.inputs.filter(input => input.kind !== "list")) {
-    const value = valueFor(spec, draft.values[spec.name]);
+  for (const spec of (descriptor.inputs || []).filter(input => input?.kind !== "list")) {
+    if (!isSafeKey(spec?.name)) continue;
+    const value = valueFor(spec, ownValue(draft.values, spec.name) ?? "");
     if (value !== undefined) assign(spec, value);
   }
   for (const group of groupsFor(descriptor)) {
-    const rows = draft.rows[group.name];
+    const rows = ownValue(draft.rows, group.name) || [];
     for (const spec of group.specs) {
-      if (!spec.required && rows.every(row => !row[spec.name].trim())) continue;
-      assign(spec, rows.map((row, index) => valueFor(spec, row[spec.name], index)));
+      if (!spec.required && rows.every(row => !String(ownValue(row, spec.name) ?? "").trim())) continue;
+      assign(spec, rows.map((row, index) => valueFor(spec, String(ownValue(row, spec.name) ?? ""), index)));
     }
   }
   return { request: { id: descriptor.id, version: descriptor.version, inputs }, errors };
@@ -363,7 +382,7 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
     const actions = node("div", undefined, { className: "actions" });
     const add = node("button", "+ Add " + group.item, { type: "button" });
     add.addEventListener("click", () => {
-      rows.push(Object.fromEntries(group.specs.map(spec => [spec.name, ""])));
+      rows.push(buildRow(group.specs, () => ""));
       renderInputs();
       edited();
       fields.get(fieldKey(group.specs[0].name, rows.length - 1))?.input.focus();
@@ -388,7 +407,7 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
     byId("validation-summary").hidden = true;
     const groups = groupsFor(descriptor);
     const scalar = node("div", undefined, { className: "fields" });
-    for (const spec of descriptor.inputs.filter(item => item.kind !== "list")) {
+    for (const spec of (descriptor.inputs || []).filter(item => item?.kind !== "list" && isSafeKey(item.name))) {
       const input = field(spec);
       const reqHint = spec.required ? "" : /required when /i.test(spec.description) ? " (conditional)" : " (optional)";
       const labelText = label(spec.name) + reqHint;
@@ -541,7 +560,9 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
       error.hidden = false;
       return;
     }
-    draft.rows[group.name] = rows.map(row => Object.fromEntries(group.specs.map((spec, index) => [spec.name, row[index]])));
+    if (isSafeKey(group.name)) {
+      draft.rows[group.name] = rows.map(row => buildRow(group.specs, (_, index) => row[index]));
+    }
     pasteDialog.close();
     renderInputs();
     edited();
@@ -584,6 +605,7 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
   });
 
   function receive(data) {
+    if (!data || typeof data !== "object") return;
     if (data.type === "interpreter") {
       if (interpreter === data.interpreter) {
         if (!interpreter) { connecting = false; setBusy(); }
@@ -608,8 +630,8 @@ export function mountWorkbench(root, send, { preview = false, orb } = {}) {
       setBusy();
     } else if (data.type === "catalog") {
       const previous = method.value;
-      catalog = data.calculations;
-      examples = data.examples || [];
+      catalog = Array.isArray(data.calculations) ? data.calculations : [];
+      examples = Array.isArray(data.examples) ? data.examples : [];
       connecting = false;
       showEngineError();
       connection.textContent = preview ? "Python · Preview" : "CivKit " + data.version + " · Ready";
