@@ -1,6 +1,6 @@
 # Beam type expansion — roadmap and status
 
-> **Provenance:** First drafted 2026-12-07 by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`) · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable)
+> **Provenance:** First drafted 2026-12-07 by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`) · last edited 2026-12-09 18:06 IST by Google Gemini (runtime model ID unavailable) · review update 2026-12-16
 
 This tracks structural beam expansion beyond `structural.beam.simply_supported`. Each type requires qualifying openly
 licensed worked examples, an explicit sign-convention decision record, and an accepted descriptor before
@@ -17,12 +17,12 @@ implementation (D-18, D-20, D-24).
      `maximum_bending_moment_position` (`m`).
    - Verified against open reference cases `C11` (`S5` Udoeyo Example 7.11) and `C12` (`S5` Udoeyo Example 4.2) and
      cross-checked against `S4` StrengthBook Appendix B.2 closed forms; unit and branch-continuity tests pass.
-   - Human code and engineering review remain pending.
+   - Human code and engineering review: reviewed OK 2026-12-16.
 
 2. **Stage 2 — Overhanging simply supported beam (`structural.beam.overhanging` v1): ✅ Implemented (2026-12-09, [ADR 0018](decisions/0018-overhanging-beam.md), D-30).**
    - Statically determinate single main span `[x_A, x_B]` with pin at `A` (`x = L_L`), roller at `B` (`x = L_L + L_m`),
      and optional left/right cantilevers (`overhang_left`, `overhang_right`, total length `L_total = L_L + L_m + L_R`).
-   - Supports full-length UDL `w`, main-span point load `P` at `a ∈ [0, L_m]` from `A`, plus optional left/right
+   - Supports full-length UDL `w`, point load `P` at `a ∈ [0, L_total]` measured from the left free end, plus optional left/right
      tip point loads `P_L` (requires `overhang_left > 0`) and `P_R` (requires `overhang_right > 0`).
    - Returns uplift-capable `reaction_a` and `reaction_b`, `deflection` (upward `+`), `maximum_shear` & station,
      `maximum_positive_bending_moment`, `maximum_negative_bending_moment`, signed `maximum_bending_moment`, and
@@ -48,7 +48,7 @@ implementation (D-18, D-20, D-24).
      signed `maximum_bending_moment`.
    - Verified against `C18` (`S5` Ex 10.4), `C19` (`S5` Ex 11.1), and `C20` (`S5` Ex 12.2). Plane frames remain out of
      scope.
-   - *(Human code and engineering review remain pending across Stages 1–4 `C11–C20`.)*
+   - *(Human code and engineering review across Stages 1–4 `C11–C20`: reviewed OK 2026-12-16. Overhanging support-load cancellation defect `N-1` fixed with regression tests.)*
 
 ## Design guardrails
 

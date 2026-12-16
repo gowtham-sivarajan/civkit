@@ -2,14 +2,14 @@
 
 > **Provenance:** First edited by OpenAI Codex (GPT-6.2 Sol, `gpt-6.2-sol`), 2026-12-08 — last edited 2026-12-11 IST.
 
-**Status: 0.3.0-alpha.1 released (post-alpha engine/UI/bundling updates and Stages 1–4 beams in working tree).**
+**Status: 0.3.0 package manifests aligned for the pending stable release (`v0.3.0-alpha.1` remains the published alpha).**
 
 The v0.3 desktop app uses the Tauri 2 shell and the repository's Rust drawing and calculation engines (15 registered
 calculations in the working tree, adding `structural.beam.{cantilever,overhanging,fixed_ended,continuous}` v1 alongside
 full Darcy–Weisbach and beam equation traces, 33 bundled reference scenarios including `C17` and `C19`, transparent
-human-review status badges distinguishing `C1–C9` from pending `C10–C20`/Dec 7 calculations, scoped multi-span table/trace
+human-review status badges for all 15 reviewed calculations, scoped multi-span table/trace
 hover highlighting, conditional input hints, all-15-calc VS Code and MATLAB previews, and updated domain unit dropdowns). The
-checked-in `Cargo.toml` / `package.json` manifest version stays `0.3.0-alpha.1` until the stable release bump.
+checked-in `Cargo.toml` / `package.json` manifests now carry `0.3.0` for the pending stable release; rebuilt installers and live host checks remain open.
 
 ## Build and check
 

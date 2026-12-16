@@ -5,7 +5,7 @@ version = 4
 
 [[package]]
 name = "civkit-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-geometry",
  "civkit-units",
@@ -15,18 +15,18 @@ dependencies = [
 
 [[package]]
 name = "civkit-drawing"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-geometry",
 ]
 
 [[package]]
 name = "civkit-geometry"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "civkit-python"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-core",
  "civkit-drawing",
@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "civkit-units"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
 ]

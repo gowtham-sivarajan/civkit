@@ -143,7 +143,7 @@ function notice(text) {
 
 const RUNS = reference.examples;
 const runsFor = (id) => RUNS.filter((r) => r.request.id === id);
-const HUMAN_REVIEWED_IDS = new Set([
+const LEGACY_REVIEWED_IDS = new Set([
   "quantities.earthwork.average_end_area",
   "fluids.open_channel.manning_trapezoidal",
   "surveying.traverse.compass_rule",
@@ -151,9 +151,28 @@ const HUMAN_REVIEWED_IDS = new Set([
   "surveying.levelling.rise_and_fall",
   "surveying.levelling.closure_adjustment",
 ]);
+const HUMAN_REVIEWED_IDS = new Set([
+  ...LEGACY_REVIEWED_IDS,
+  "structural.beam.simply_supported",
+  "fluids.open_channel.manning_normal_depth",
+  "quantities.earthwork.prismoidal",
+  "transportation.roadway.parabolic_vertical_curve",
+  "fluids.pipe.darcy_weisbach_head_loss",
+  "structural.beam.cantilever",
+  "structural.beam.overhanging",
+  "structural.beam.fixed_ended",
+  "structural.beam.continuous",
+]);
 
 export function reviewMeta(id) {
-  if (HUMAN_REVIEWED_IDS.has(id)) {
+  if (!HUMAN_REVIEWED_IDS.has(id)) {
+    return {
+      pillClass: "caution",
+      badge: "Pending human review",
+      detail: "Automated reference checks pass; awaiting human engineering review",
+    };
+  }
+  if (LEGACY_REVIEWED_IDS.has(id)) {
     return {
       pillClass: "ok",
       badge: "Human-reviewed",
@@ -162,15 +181,22 @@ export function reviewMeta(id) {
   }
   if (id === "structural.beam.simply_supported") {
     return {
-      pillClass: "caution",
-      badge: "C6–C8 reviewed · C10 pending",
-      detail: "Reactions, deflection & slope reviewed 2026-11-29; C10 maxima pending Sunday human review",
+      pillClass: "ok",
+      badge: "Human-reviewed",
+      detail: "C6–C8 reviewed 2026-11-29; C10 maxima reviewed 2026-12-16",
+    };
+  }
+  if (id === "structural.beam.overhanging") {
+    return {
+      pillClass: "ok",
+      badge: "Human-reviewed",
+      detail: "Human engineering review completed 2026-12-16; N-1 support-load fix applied",
     };
   }
   return {
-    pillClass: "caution",
-    badge: "Pending human review",
-    detail: "Automated reference checks pass; awaiting Sunday human engineering review",
+    pillClass: "ok",
+    badge: "Human-reviewed",
+    detail: "Human engineering review completed 2026-12-16",
   };
 }
 

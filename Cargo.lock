@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "civkit-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-geometry",
  "civkit-units",
@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "civkit-drawing"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cap",
  "civkit-geometry",
@@ -86,7 +86,7 @@ dependencies = [
 
 [[package]]
 name = "civkit-ffi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-core",
  "civkit-drawing",
@@ -95,14 +95,14 @@ dependencies = [
 
 [[package]]
 name = "civkit-geometry"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "proptest",
 ]
 
 [[package]]
 name = "civkit-mcp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "civkit-core",
  "civkit-drawing",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "civkit-units"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "proptest",
  "serde",

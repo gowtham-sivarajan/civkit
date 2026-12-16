@@ -1,6 +1,6 @@
 # Reference Cases (Phase 0 collection)
 
-> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable). Human engineering review covers C1–C9 only.
+> **Provenance:** Claude Opus 5.5 (`claude-opus-5-5`) · first drafted 2026-11-25 09:50 IST · last edited 2026-12-16. Human engineering review covers C1–C20 and the 2026-12-07 additions.
 
 > **Status:** Task 0.8. Worked examples collected from open sources ([REFERENCE_SOURCES.md](REFERENCE_SOURCES.md)),
 > each **re-derived independently** by script (Claude Opus 5.5, 2026-11-25). **Human engineering review of C1–C9: completed by Sivaram Kandasamy (2026-11-29).**
@@ -257,7 +257,7 @@ Second search (2026-11-25 09:56 IST) checked FHWA NHI-06-088 ch. 2 (formulas onl
 (has examples, no licence). None qualifies under D-18. See REFERENCE_SOURCES.md §3.
 
 **Human engineering review of C1–C9:** completed by Sivaram Kandasamy (2026-11-29).
-**Pending human engineering review:** 2026-12-07 calculation expansion (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, C10 beam maxima) and 2026-12-09 Stages 1–4 beam expansion (`C11–C20`).
+**Human engineering review of the 2026-12-07 calculation expansion** (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, C10 beam maxima) **and 2026-12-09 Stages 1–4 beam expansion** (`C11–C20`): **reviewed OK on 2026-12-16**. The overhanging support-load numerical cancellation defect (`N-1`) was fixed in the same review, with regression tests.
 
 **Review-record update attribution:** GPT-6 Luna, under supervision of Sivaram Kandasamy, 2026-11-29 19:43 IST.
 

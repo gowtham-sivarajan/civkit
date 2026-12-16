@@ -382,40 +382,71 @@ impl Calculation for OverhangingBeam {
             Some("m"),
         );
 
-        // Equilibrium about A (ΣM_A = 0): compute R_B directly avoiding catastrophic subtraction.
+        // A point load directly on a support transfers into that support and does not load the beam.
+        let p_at_a = if p != 0.0 && a == x_a { p } else { 0.0 };
+        let p_at_b = if p != 0.0 && a == x_b { p } else { 0.0 };
+        let p_beam = p - p_at_a - p_at_b;
+
+        // Equilibrium about A and B for beam loads only. Computing both reactions
+        // directly avoids catastrophic subtraction when a point load is very large.
         let total_udl = if w == 0.0 { 0.0 } else { w * l_total };
         let udl_moment_a = if w == 0.0 {
             0.0
         } else {
             total_udl * (0.5 * l_total - x_a)
         };
-        let p_l_moment = if p_l == 0.0 { 0.0 } else { p_l * (-x_a) };
-        let p_moment = if p == 0.0 { 0.0 } else { p * (a - x_a) };
-        let p_r_moment = if p_r == 0.0 {
+        let udl_moment_b = if w == 0.0 {
+            0.0
+        } else {
+            total_udl * (x_b - 0.5 * l_total)
+        };
+        let p_l_moment_a = if p_l == 0.0 { 0.0 } else { p_l * (-x_a) };
+        let p_beam_moment_a = if p_beam == 0.0 {
+            0.0
+        } else {
+            p_beam * (a - x_a)
+        };
+        let p_r_moment_a = if p_r == 0.0 {
             0.0
         } else {
             p_r * (l_total - x_a)
         };
-        let reaction_b = clean_zero((udl_moment_a + p_l_moment + p_moment + p_r_moment) / l);
-        let reaction_a = clean_zero((total_udl + p_l + p + p_r) - reaction_b);
+        let p_l_moment_b = if p_l == 0.0 { 0.0 } else { p_l * x_b };
+        let p_beam_moment_b = if p_beam == 0.0 {
+            0.0
+        } else {
+            p_beam * (x_b - a)
+        };
+        let p_r_moment_b = if p_r == 0.0 {
+            0.0
+        } else {
+            p_r * (x_b - l_total)
+        };
+        let reaction_b_beam =
+            clean_zero((udl_moment_a + p_l_moment_a + p_beam_moment_a + p_r_moment_a) / l);
+        let reaction_a_beam =
+            clean_zero((udl_moment_b + p_l_moment_b + p_beam_moment_b + p_r_moment_b) / l);
+        let reaction_b = clean_zero(reaction_b_beam + p_at_b);
+        let reaction_a = clean_zero(reaction_a_beam + p_at_a);
 
         ctx.step("R_B = ΣM_A(loads) / L", reaction_b, Some("N"));
         ctx.step("R_A = ΣF_down − R_B", reaction_a, Some("N"));
         ctx.step("EI = E·I", ei, Some("N*m^2"));
 
         // Singularity vertical force list (downward positive; upward reactions negative).
+        // Support point loads are excluded so the small beam response cannot cancel against them.
         let mut forces = Vec::with_capacity(5);
         if p_l != 0.0 {
             forces.push((0.0, p_l));
         }
-        if reaction_a != 0.0 {
-            forces.push((x_a, -reaction_a));
+        if reaction_a_beam != 0.0 {
+            forces.push((x_a, -reaction_a_beam));
         }
-        if p != 0.0 {
-            forces.push((a, p));
+        if p_beam != 0.0 {
+            forces.push((a, p_beam));
         }
-        if reaction_b != 0.0 {
-            forces.push((x_b, -reaction_b));
+        if reaction_b_beam != 0.0 {
+            forces.push((x_b, -reaction_b_beam));
         }
         if p_r != 0.0 {
             forces.push((l_total, p_r));
@@ -437,7 +468,7 @@ impl Calculation for OverhangingBeam {
         if x_b > 0.0 && x_b < l_total {
             bps.push(x_b);
         }
-        if p != 0.0 && a > 0.0 && a < l_total {
+        if p_beam != 0.0 && a > 0.0 && a < l_total {
             bps.push(a);
         }
         bps.sort_by(f64::total_cmp);
@@ -718,5 +749,73 @@ mod tests {
         ])
         .expect("right tip load on overhang");
         assert_eq!(val(&tip_only, "maximum_positive_bending_moment"), 0.0);
+    }
+
+    #[test]
+    fn extreme_point_load_at_support_preserves_udl_reactions_shear_moment_and_deflection() {
+        let ei = 200e9 * 1.5e-4;
+        let expected_deflection = -148.5 / ei;
+        for (a, huge_reaction_a) in [(0.0, true), (6.0, false)] {
+            // a = 0 m is support A (no left overhang); a = 6 m is support B.
+            let r = call_overhang(&[
+                ("main_span", 6.0, "m"),
+                ("overhang_right", 2.0, "m"),
+                ("udl", 12.0, "N/m"),
+                ("point_load", 1e18, "N"),
+                ("point_load_position", a, "m"),
+                ("elastic_modulus", 200.0, "GPa"),
+                ("second_moment", 1.5e8, "mm^4"),
+                ("position", 3.0, "m"),
+            ])
+            .expect("extreme support load");
+            // The support load transfers directly into its support. The UDL response on
+            // the 6 m main span and 2 m overhang must stay exact and must not cancel away.
+            if huge_reaction_a {
+                close(val(&r, "reaction_b"), 64.0);
+                assert!((val(&r, "reaction_a") - 1e18).abs() <= 128.0);
+            } else {
+                close(val(&r, "reaction_a"), 32.0);
+                assert!((val(&r, "reaction_b") - 1e18).abs() <= 128.0);
+            }
+            close(val(&r, "maximum_shear"), 40.0);
+            close(val(&r, "maximum_shear_position"), 6.0);
+            close(val(&r, "maximum_positive_bending_moment"), 128.0 / 3.0);
+            close(val(&r, "maximum_negative_bending_moment"), -24.0);
+            close(val(&r, "maximum_bending_moment"), 128.0 / 3.0);
+            close(val(&r, "maximum_bending_moment_position"), 8.0 / 3.0);
+            close(val(&r, "deflection"), expected_deflection);
+        }
+    }
+
+    #[test]
+    fn extreme_point_load_at_either_support_with_left_overhang_preserves_udl_response() {
+        for (a, huge_reaction_a) in [(2.0, true), (8.0, false)] {
+            // Supports are at x_A = 2 m and x_B = 8 m on a 10 m double-overhang beam.
+            let r = call_overhang(&[
+                ("overhang_left", 2.0, "m"),
+                ("main_span", 6.0, "m"),
+                ("overhang_right", 2.0, "m"),
+                ("udl", 12.0, "N/m"),
+                ("point_load", 1e18, "N"),
+                ("point_load_position", a, "m"),
+                ("elastic_modulus", 200.0, "GPa"),
+                ("second_moment", 1.5e8, "mm^4"),
+                ("position", 5.0, "m"),
+            ])
+            .expect("extreme support load with left overhang");
+            if huge_reaction_a {
+                close(val(&r, "reaction_b"), 60.0);
+                assert!((val(&r, "reaction_a") - 1e18).abs() <= 128.0);
+            } else {
+                close(val(&r, "reaction_a"), 60.0);
+                assert!((val(&r, "reaction_b") - 1e18).abs() <= 128.0);
+            }
+            close(val(&r, "maximum_shear"), 36.0);
+            close(val(&r, "maximum_shear_position"), 2.0);
+            close(val(&r, "maximum_positive_bending_moment"), 30.0);
+            close(val(&r, "maximum_negative_bending_moment"), -24.0);
+            close(val(&r, "maximum_bending_moment"), 30.0);
+            close(val(&r, "maximum_bending_moment_position"), 5.0);
+        }
     }
 }

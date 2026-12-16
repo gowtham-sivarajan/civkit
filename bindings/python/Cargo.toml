@@ -6,7 +6,7 @@
 [package]
 name = "civkit-python"
 description = "CivKit for Python: the thin Rust layer (civkit._civkit)"
-version = "0.2.0"                # equals the engine's version; civkit.__version__ comes from civkit-core
+version = "0.3.0"                # equals the engine's version; civkit.__version__ comes from civkit-core
 edition = "2024"
 rust-version = "1.98"
 license = "Apache-2.0"

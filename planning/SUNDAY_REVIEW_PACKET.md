@@ -3,16 +3,16 @@
 > **Provenance:** First drafted by Google Gemini (runtime model ID unavailable), 2026-12-10 19:05 IST — last edited 2026-12-10 23:00 IST by Google Gemini (runtime model ID unavailable).
 
 **Baseline commit:** `59c307e` -> pre-Sunday hardening commit `0bbf64d` (`CI`, `Python`, `Desktop installers`, `CodeQL Advanced`, and `Fuzz` workflows all passed on GitHub) -> current Desktop UI & documentation refresh on `main`.
-**Review status:** Prepared for bulk human sign-off on Sunday. **AI verification is not human engineering approval.** `C1–C9` remain the only human-approved calculations (Sivaram Kandasamy, 2026-11-29); `C10–C20`, December 7 calculations, `D-8` / `D-9` / `D-21`, and unrun host checks remain open until signed off below.
+**Review status (updated 2026-12-16):** Human engineering review of `C10–C20` and the December 7 calculations is complete: reviewed OK, with overhanging finding `N-1` fixed and regression-tested. `D-8`, `D-9`, and `D-21` are accepted; package manifests are aligned to `0.3.0`; `0.4` new calculation families remain deferred. **AI verification is not human engineering approval.** Live-host checks that were not run remain open and are not marked as passed.
 
 ---
 
 ## Quick Sign-Off Summary for Sunday's Session
 
-1. **Part A — Calculation Engineering Reviews:** Review and sign off the 9 calculation scopes added/modified on Dec 7 and Dec 9 (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, `simply_supported` `C10`, `cantilever` `C11–C12`, `overhanging` `C13–C14`, `fixed_ended` `C15–C17`, `continuous` `C18–C20`), then update [REFERENCE_CASES.md](REFERENCE_CASES.md).
-2. **Part B — Documentation Audit:** Spot-check regenerated calculation docs under [docs/calculations/](../docs/calculations/README.md) against the code and reference cases.
-3. **Part C — Open Governance & Release Decisions:** Decide `D-8`, `D-9`, `D-21` in [DECISIONS.md](DECISIONS.md), confirm version alignment before tagging `0.3.0`, and approve the stabilization-before-0.4 recommendation.
-4. **Part D — Live-Host Verification:** Execute manual tests for AutoCAD 2027, Civil 3D 2027, Desktop clean-machine / Accessibility, rebuilt VS Code VSIX, and macOS/Xcode when hardware/hosts are available, then update [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+1. **Part A — Calculation Engineering Reviews:** **Reviewed OK 2026-12-16** for all 9 calculation scopes added/modified on Dec 7 and Dec 9 (`manning_normal_depth`, `prismoidal`, `parabolic_vertical_curve`, `darcy_weisbach_head_loss`, `simply_supported` `C10`, `cantilever` `C11–C12`, `overhanging` `C13–C14`, `fixed_ended` `C15–C17`, `continuous` `C18–C20`); overhanging finding `N-1` fixed and regression-tested. [REFERENCE_CASES.md](REFERENCE_CASES.md) updated.
+2. **Part B — Documentation Audit:** **Reviewed OK 2026-12-16** for all 15 generated pages and README. The generator check was not re-run in the review environment because the `civkit` Python module was unavailable.
+3. **Part C — Open Governance & Release Decisions:** `D-8`, `D-9`, and `D-21` are accepted in [DECISIONS.md](DECISIONS.md) (ADRs 0021–0023); package manifests are aligned to `0.3.0`; `0.4` new calculation families remain deferred.
+4. **Part D — Live-Host Verification:** Checks not yet run remain open: AutoCAD 2027 interactive GUI, Civil 3D 2027, Desktop clean-machine / accessibility, rebuilt VS Code VSIX, and macOS/Xcode. Update [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) only when those checks actually pass.
 
 ---
 
@@ -29,8 +29,8 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
   - *Defect found:* When $Q(1.0\text{ m})$ underflowed IEEE-754 `f64` to `0.0` (e.g., `B = 1e100 m, z = 1, n = 1e300, S = 1e-50`), `manning_discharge(...)` returned `None`, causing `.is_none_or(|q| q >= target)` to break bracketing at `high = 1.0` and silently return `normal_depth = 1.0 m`. Separately, unreachable huge targets overflowed `area` at `y ~ 1.34e154 m` and returned the overflow cliff depth instead of `OutOfDomain`.
   - *Fix verified:* Replaced `Option<f64>` with `DischargeSample::{Finite(f64), Underflow, Overflow}` so bracketing continues doubling through underflow and bisection advances `low = middle` on underflow, plus post-bisection guard `|discharge - target| <= 1e-6 * target` (`ErrorCode::OutOfDomain`). Covered by `normal_depth_handles_underflow_at_initial_guess_without_collapsing_to_one` and live MATLAB round-trip.
 - **Reviewer Checkpoints:**
-  - [ ] Confirm monotonicity assumption ($y > 0$ on open trapezoidal/rectangular/triangular channels; does not model surcharge or circular closed conduit roof effects).
-  - [ ] Confirm bisection relative tolerance ($10^{-12}$) and unrepresentable-discharge cutoff (`1e-6 * target`) are acceptable engineering bounds.
+  - [x] Confirm monotonicity assumption ($y > 0$ on open trapezoidal/rectangular/triangular channels; does not model surcharge or circular closed conduit roof effects). **Reviewed OK 2026-12-16.**
+  - [x] Confirm bisection relative tolerance ($10^{-12}$) and unrepresentable-discharge cutoff (`1e-6 * target`) are acceptable engineering bounds. **Reviewed OK 2026-12-16.**
 
 ### 2. `quantities.earthwork.prismoidal` (v1) — Dec 7 Addition
 - **Implementation:** [crates/civkit-core/src/calcs/quantities.rs](../crates/civkit-core/src/calcs/quantities.rs) (`PrismoidalVolume`)
@@ -39,8 +39,8 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 - **Governing Model & Units:** Segment volume $V_i = \frac{L_i}{6}(A_{1,i} + 4 A_{m,i} + A_{2,i})$ summed over aligned lists (`lengths`, `start_areas`, `midpoint_areas`, `end_areas`) with non-negative areas (`>= 0`) and strictly positive segment lengths (`> 0`). Trace records per-segment volumes (`item` indexed) and total volume.
 - **AI Verification:** Tested against analytical truncated pyramid frusta, multi-segment totals, zero-area edge cases, mismatching list lengths (`OutOfDomain`), index reporting, and SI/US customary unit invariance (`ft` vs `m`).
 - **Reviewer Checkpoints:**
-  - [ ] Confirm standalone explicit midpoint area contract ($A_m$ supplied independently, distinct from `average_end_area`'s `method` choice).
-  - [ ] Confirm reference fixture values match USDA Appendix 10A Example 1.
+  - [x] Confirm standalone explicit midpoint area contract ($A_m$ supplied independently, distinct from `average_end_area`'s `method` choice). **Reviewed OK 2026-12-16.**
+  - [x] Confirm reference fixture values match USDA Appendix 10A Example 1. **Reviewed OK 2026-12-16.**
 
 ### 3. `transportation.roadway.parabolic_vertical_curve` (v1) — Dec 7 Addition
 - **Implementation:** [crates/civkit-core/src/calcs/transportation.rs](../crates/civkit-core/src/calcs/transportation.rs) (`ParabolicVerticalCurve`)
@@ -50,7 +50,7 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
   $E(s) = E_{\text{VPC}} + g_1 \cdot s + \frac{(g_2 - g_1) \cdot s^2}{2 L}$, $g(s) = g_1 + \frac{(g_2 - g_1) \cdot s}{L}$. Returns `vpt_station`, `vpt_elevation`, `high_point_station`, `high_point_elevation`, `low_point_station`, `low_point_elevation`, `elevations`, and `grades` (highest and lowest points select endpoints and, when tangent grades change sign, the interior zero-grade turning point).
 - **AI Verification:** Added tests covering sag & equal-grade curves, turning-point extrema, strictly increasing stations bounded to `[vpc_station, vpc_station + curve_length]`, and unit invariance.
 - **Reviewer Checkpoints:**
-  - [ ] Confirm symmetric equal-tangent parabola assumption, decimal grade convention, and endpoint fallback when no interior extremum occurs.
+  - [x] Confirm symmetric equal-tangent parabola assumption, decimal grade convention, and endpoint fallback when no interior extremum occurs. **Reviewed OK 2026-12-16.**
 
 ### 4. `fluids.pipe.darcy_weisbach_head_loss` (v1) — Dec 7 Addition
 - **Implementation:** [crates/civkit-core/src/calcs/fluids.rs](../crates/civkit-core/src/calcs/fluids.rs) (`DarcyWeisbachSinglePipe`)
@@ -64,7 +64,7 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
   - Friction head loss $h_f = f (L/D) V^2 / (2 g)$, minor head loss $h_m = K V^2 / (2 g)$, total $h_L = h_f + h_m$ with $g = 9.80665\text{ m/s}^2$.
 - **AI Verification:** Tested all 3 flow regimes (laminar, cubic Moody transitional, Swamee–Jain turbulent), continuity across `Re = 2,000` and `4,000` boundaries, coupled `absolute_roughness < inside_diameter` domain guard, and US/SI unit invariance. Docs updated to show all 3 regime formulas explicitly.
 - **Reviewer Checkpoints:**
-  - [ ] Confirm Reynolds regime boundaries (`2,000` / `4,000`), EPANET cubic Moody transition, Swamee–Jain turbulent closure vs Colebrook–White, and standard gravity (`9.80665 m/s^2`).
+  - [x] Confirm Reynolds regime boundaries (`2,000` / `4,000`), EPANET cubic Moody transition, Swamee–Jain turbulent closure vs Colebrook–White, and standard gravity (`9.80665 m/s^2`). **Reviewed OK 2026-12-16.**
 
 ### 5. `structural.beam.simply_supported` (`C10`, v1) — Dec 7 Addition
 - **Implementation:** [crates/civkit-core/src/calcs/structural.rs](../crates/civkit-core/src/calcs/structural.rs) (`SimplySupportedBeam`)
@@ -74,7 +74,7 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
   - *Defect found:* When point load `P` sits directly on a support (`a = 0` or `a = L`), `shear_a = reaction_a - P`, `shear_b = -reaction_b + P`, and zero-shear moment root `(reaction_a - P) / w` subtracted large `P` from `reaction_a` (`R_w + P - P`), losing interior UDL shear and zero-shear moment location when `P >> w L` (e.g., `P = 1e18 N`).
   - *Fix verified:* Computed interior UDL + interior-load shear and `right_root = (0.5 * w * L - r_p_right) / w` directly without `P - P` subtraction. Verified by `simply_supported_end_point_load_has_no_shear_or_moment_cancellation` and live MATLAB.
 - **Reviewer Checkpoints:**
-  - [ ] Confirm `C10` combined UDL + off-center point load maxima (`maximum_shear`, `maximum_shear_position`, `maximum_bending_moment`, `maximum_bending_moment_position`) against Dupen Ch. 11 Example 3.
+  - [x] Confirm `C10` combined UDL + off-center point load maxima (`maximum_shear`, `maximum_shear_position`, `maximum_bending_moment`, `maximum_bending_moment_position`) against Dupen Ch. 11 Example 3. **Reviewed OK 2026-12-16.**
 
 ### 6. `structural.beam.cantilever` (`C11–C12`, v1) — Dec 9 Stage 1
 - **Implementation:** [crates/civkit-core/src/calcs/structural.rs](../crates/civkit-core/src/calcs/structural.rs) (`CantileverBeam`)
@@ -85,7 +85,7 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 - **Sign Conventions:** Fixed at $A$ ($x = 0$), free at $B$ ($x = L$). Downward loads ($w, P \ge 0$), upward `reaction_a`, CCW resisting `reaction_moment_a`, downward `deflection < 0`, CW free-end slope `< 0`, hogging bending moment reported as negative (`-M_max`) with greatest $|M|$ at $x = 0$.
 - **AI Verification:** Includes extreme `P = 1e18 N` at fixed wall `a = 0` (`cantilever_end_point_load_has_no_shear_cancellation`) and combined edge-case tests.
 - **Reviewer Checkpoints:**
-  - [ ] Approve sign convention (CCW positive holding `reaction_moment_a`, negative internal hogging `maximum_bending_moment`) and `C11–C12` reference outputs.
+  - [x] Approve sign convention (CCW positive holding `reaction_moment_a`, negative internal hogging `maximum_bending_moment`) and `C11–C12` reference outputs. **Reviewed OK 2026-12-16.**
 
 ### 7. `structural.beam.overhanging` (`C13–C14`, v1) — Dec 9 Stage 2
 - **Implementation:** [crates/civkit-core/src/calcs/structural/overhanging.rs](../crates/civkit-core/src/calcs/structural/overhanging.rs) (`OverhangingBeam`)
@@ -96,8 +96,11 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 - **Pre-Sunday Fix (`P1-2`) Applied & Tested:**
   - *Defect found:* Floating-point residual accumulation in `moment_at_station(l_total, ...)` produced tiny positive rounding noise (`~1e-11 N·m`) at free outer ends on pure overhang-tip load regimes, causing `maximum_positive_bending_moment` to report `~1e-11` instead of `0.0`.
   - *Fix verified:* Clamped free/pinned outer endpoints `s == 0.0` and `s.total_cmp(&l_total).is_eq()` to `0.0` (valid under no-applied-end-couple contract). Covered by `pure_tip_load_reports_exact_zero_maximum_positive_bending_moment` and live MATLAB.
+- **Review Finding (`N-1`) Fixed & Tested (2026-12-16):**
+  - *Defect found:* A point load placed directly on support A or B could cancel against a very large reaction, corrupting the small UDL response. For example, `main_span = 6 m`, `overhang_right = 2 m`, `udl = 12 N/m`, and `point_load = 1e18 N` at support B produced `reaction_a = 128 N` instead of `32 N`, maximum shear `128 N` instead of `40 N`, and maximum moment `552 N·m` instead of `42.6667 N·m`.
+  - *Fix verified by review and arithmetic replication:* Support point loads now transfer directly into their support and are excluded from beam `forces`. Both reactions are computed directly from equilibrium about A and B for beam loads only. Regression tests cover point loads at both supports with and without a left overhang (`extreme_point_load_at_support_preserves_udl_reactions_shear_moment_and_deflection` and `extreme_point_load_at_either_support_with_left_overhang_preserves_udl_response`).
 - **Reviewer Checkpoints:**
-  - [ ] Confirm dual-zero overhang rejection message (`both overhang_left and overhang_right are 0`), uplift-capable pin/roller reaction reporting, singularity deflection integration, and `C13–C14` fixtures.
+  - [x] Confirm dual-zero overhang rejection message (`both overhang_left and overhang_right are 0`), uplift-capable pin/roller reaction reporting, singularity deflection integration, and `C13–C14` fixtures. **Reviewed OK after N-1 fix, 2026-12-16.**
 
 ### 8. `structural.beam.fixed_ended` (`C15–C17`, v1) — Dec 9 Stage 3
 - **Implementation:** [crates/civkit-core/src/calcs/structural/fixed_ended.rs](../crates/civkit-core/src/calcs/structural/fixed_ended.rs) (`FixedEndedBeam`)
@@ -109,7 +112,7 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 - **Pre-Sunday Fix (`P0-1`) Applied & Tested:**
   - *Defect found & fixed:* Replaced `v_a_plus = reaction_a - if a == 0.0 { p } else { 0.0 }` with direct exclusion when `a = 0` or `a = L`, eliminating `1e18 - 1e18` interior shear cancellation (`extreme_point_load_at_either_fixed_wall_preserves_interior_shear_and_moment` + live MATLAB).
 - **Reviewer Checkpoints:**
-  - [ ] Confirm reaction moment sign conventions (`reaction_moment_a` CCW, `reaction_moment_b` CW) vs signed internal `maximum_bending_moment` / `maximum_positive_bending_moment`, and sign off `C15–C17`.
+  - [x] Confirm reaction moment sign conventions (`reaction_moment_a` CCW, `reaction_moment_b` CW) vs signed internal `maximum_bending_moment` / `maximum_positive_bending_moment`, and sign off `C15–C17`. **Reviewed OK 2026-12-16.**
 
 ### 9. `structural.beam.continuous` (`C18–C20`, v1) — Dec 9 Stage 4
 - **Implementation:** [crates/civkit-core/src/calcs/structural/continuous.rs](../crates/civkit-core/src/calcs/structural/continuous.rs) (`ContinuousBeam`)
@@ -122,22 +125,22 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 - **Pre-Sunday Fix (`P0-1`) Applied & Tested:**
   - *Defect found & fixed:* Computed span right shear `v_right = v_w_half + v_p_right - v_end` and `v_left_internal` directly without subtracting `v_left` from `w L + P` or subtracting `P`, preventing catastrophic reaction loss on adjacent supports (`reactions[k+1]`) and zeroed interior span shear when large point loads (`1e18 N`) sit on an end or intermediate support (`extreme_point_load_at_support_preserves_reactions_shear_and_moment` + live MATLAB).
 - **Reviewer Checkpoints:**
-  - [ ] Confirm slope-deflection tridiagonal matrix formulation, outer-support pinned/fixed stiffness reduction, negative internal support moment sign convention, and `C18–C20` fixtures.
+  - [x] Confirm slope-deflection tridiagonal matrix formulation, outer-support pinned/fixed stiffness reduction, negative internal support moment sign convention, and `C18–C20` fixtures. **Reviewed OK 2026-12-16.**
 
 ### Sign-Off Record Table (For Sunday Reviewer Completion)
 
 | Calculation Scope | Reference Cases | Current Status | Sunday Reviewer Initials & Date |
 |---|---|---|---|
 | `C1–C9` (Existing v0.1 core) | `C1–C9` | Approved (Sivaram Kandasamy, 2026-11-29) | *(Completed)* |
-| `fluids.open_channel.manning_normal_depth` | `hds4-ex4-2-inverse` (`S2`) + `P1-1` fix | **Pending Human Review** | _______________________ |
-| `quantities.earthwork.prismoidal` | `usda-lagoon-example-1` (`S15`) | **Pending Human Review** | _______________________ |
-| `transportation.roadway.parabolic_vertical_curve` | `fhwa-hif-22034-ex3-3` (`S16`) | **Pending Human Review** | _______________________ |
-| `fluids.pipe.darcy_weisbach_head_loss` | `usda-neh-example-4-7` (`S17`) | **Pending Human Review** | _______________________ |
-| `structural.beam.simply_supported` (`C10`) | `dupen-ch11-ex3-combined` (`S19`) + `P0-1` fix | **Pending Human Review** | _______________________ |
-| `structural.beam.cantilever` (`C11–C12`) | `udoeyo-ex4-2`, `udoeyo-ex7-11` (`S5`) | **Pending Human Review** | _______________________ |
-| `structural.beam.overhanging` (`C13–C14`) | `udoeyo-ex4-4` (`S5`), `overhang-tip-deflection` (`S4`) + `P1-2` fix | **Pending Human Review** | _______________________ |
-| `structural.beam.fixed_ended` (`C15–C17`) | `udoeyo-ex11-1-udl`, `udoeyo-ex11-3-offcenter`, `mit-ocw-combined` (`S5`, `S20`) + `P0-1` fix | **Pending Human Review** | _______________________ |
-| `structural.beam.continuous` (`C18–C20`) | `udoeyo-ex10-4`, `udoeyo-ex11-1`, `udoeyo-ex12-2` (`S5`) + `P0-1` fix | **Pending Human Review** | _______________________ |
+| `fluids.open_channel.manning_normal_depth` | `hds4-ex4-2-inverse` (`S2`) + `P1-1` fix | **Reviewed OK** | OK · 2026-12-16 |
+| `quantities.earthwork.prismoidal` | `usda-lagoon-example-1` (`S15`) | **Reviewed OK** | OK · 2026-12-16 |
+| `transportation.roadway.parabolic_vertical_curve` | `fhwa-hif-22034-ex3-3` (`S16`) | **Reviewed OK** | OK · 2026-12-16 |
+| `fluids.pipe.darcy_weisbach_head_loss` | `usda-neh-example-4-7` (`S17`) | **Reviewed OK** | OK · 2026-12-16 |
+| `structural.beam.simply_supported` (`C10`) | `dupen-ch11-ex3-combined` (`S19`) + `P0-1` fix | **Reviewed OK** | OK · 2026-12-16 |
+| `structural.beam.cantilever` (`C11–C12`) | `udoeyo-ex4-2`, `udoeyo-ex7-11` (`S5`) | **Reviewed OK** | OK · 2026-12-16 |
+| `structural.beam.overhanging` (`C13–C14`) | `udoeyo-ex4-4` (`S5`), `overhang-tip-deflection` (`S4`) + `P1-2` + `N-1` fix | **Reviewed OK after N-1 fix** | OK · 2026-12-16 |
+| `structural.beam.fixed_ended` (`C15–C17`) | `udoeyo-ex11-1-udl`, `udoeyo-ex11-3-offcenter`, `mit-ocw-combined` (`S5`, `S20`) + `P0-1` fix | **Reviewed OK** | OK · 2026-12-16 |
+| `structural.beam.continuous` (`C18–C20`) | `udoeyo-ex10-4`, `udoeyo-ex11-1`, `udoeyo-ex12-2` (`S5`) + `P0-1` fix | **Reviewed OK** | OK · 2026-12-16 |
 
 ---
 
@@ -163,17 +166,19 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
   - [surveying.traverse.compass_rule.md](../docs/calculations/surveying.traverse.compass_rule.md)
   - [transportation.roadway.parabolic_vertical_curve.md](../docs/calculations/transportation.roadway.parabolic_vertical_curve.md)
 
+**Human docs review 2026-12-16:** all 15 generated calculation pages and `docs/calculations/README.md` match the implementation, descriptors, and reference examples by manual review. The `tools/gen_calc_docs.py --check` command could not be run in the review environment because the `civkit` Python module was not installed; the historical exit-0 record above is not replaced by a local run.
+
 ---
 
 ## Part C — Open Policy & Release Decisions (`DECISIONS.md`)
 
-1. **Proposed Decisions awaiting human confirmation in [DECISIONS.md](DECISIONS.md):**
-   - **D-8 (`P1`, Proposed):** First design code after 0.1 (`IS 456` / `IS 800`, one code at a time) — decide whether design-code modules stay deferred until after `0.3.0` hardening.
-   - **D-9 (`P1`, Proposed):** Supported AutoCAD versions (`AutoCAD 2027` only on `.NET 10` to start; add `2025`/`2026` on `.NET 8` only if users request it).
-   - **D-21 (`P2`, Proposed):** General SI prefixes (`mN`, `µm`) and Unicode superscripts (`m²`, `s⁻¹`) in unit strings — confirm deferral until dedicated unambiguous grammar spec & fuzzing.
-2. **Release Version & Tag Readiness Observation:**
-   - Current workspace manifests: Core & Python wheel (`Cargo.toml`, `bindings/python/Cargo.toml`, `bindings/python/pyproject.toml`) = **`0.2.0`**; Desktop app (`apps/desktop/package.json`, `apps/desktop/src-tauri/Cargo.toml`) = **`0.3.0-alpha.1`**; VS Code extension (`integrations/vscode/package.json`) = **`0.1.1`**.
-   - **Recommended Next Milestone:** Harden and publish **`0.3.0` stable** once Sunday human engineering sign-off (`C10–C20` + Dec 7 calcs) and required live-host verification complete, aligning package versions consistently before creating any release tag. Defer **0.4** new calculation families until `0.3.0` sign-off and integration gates are closed.
+1. **Decisions confirmed 2026-12-16 ([DECISIONS.md](DECISIONS.md)):**
+   - **D-8 (`P1`, Accepted — [ADR 0021](decisions/0021-design-code-deferral.md)):** Keep design-code modules deferred until after `0.3.0` hardening and sign-off. Choose the first code from user demand and an openly usable reference basis; one code at a time.
+   - **D-9 (`P1`, Accepted — [ADR 0022](decisions/0022-autocad-2027-baseline.md)):** Support AutoCAD 2027 and Civil 3D 2027 on Windows x64 with .NET 10 for the current release line. Add 2025/2026 (.NET 8) only after user demand and with a separate build and host-test matrix. CAD packages remain `-unverified` until live host checks pass.
+   - **D-21 (`P2`, Accepted — deferred — [ADR 0023](decisions/0023-defer-general-si-prefixes.md)):** Keep general SI-prefix and Unicode unit parsing deferred beyond `0.3.0` until an unambiguous grammar specification and fuzz coverage exist. `0.3.0` keeps the fixed unit list in API_DESIGN §7.1.
+2. **Release Version & Tag Readiness Update (2026-12-16):**
+   - Current workspace manifests are aligned to **`0.3.0`**: `Cargo.toml`, `bindings/python/Cargo.toml`, `apps/desktop/package.json`, `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json`, and `integrations/vscode/package.json`, with lockfiles refreshed. `apps/desktop/src/integration-tools.js` displays `Engine 0.3.0`.
+   - **Next Milestone:** Publish **`0.3.0` stable** after rebuilt artifacts and required live-host verification complete. Defer **`0.4`** new calculation families until `0.3.0` sign-off and integration gates are closed.
 
 ---
 
@@ -181,14 +186,16 @@ All engineering units are converted to SI internals at intake (`m`, `m^2`, `m^3`
 
 | Integration | Pre-Sunday Verified Locally / CI | Remains Unverified / Required Host Action |
 |---|---|---|
-| **Rust Engine & FFI** | `cargo fmt`, `clippy -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc`, `cargo test --locked --workspace`, `check_dependency_rule.py`, Release `civkit_ffi.dll` & `call_json` (`2026-12-10`) | Human sign-off on Part A (`C10–C20` & Dec 7 calcs) |
-| **Python (`0.2.0`)** | Rebuilt `abi3` wheel installed in `.venv`, `gen_stub.py --check`, `bindings/python/tests` (`68 ok`), `tests/parity` (`9 ok`) (`2026-12-10`) | None on Python API surface once calculations approved |
+| **Rust Engine & FFI** | `cargo fmt`, `clippy -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc`, `cargo test --locked --workspace`, `check_dependency_rule.py`, Release `civkit_ffi.dll` & `call_json` (`2026-12-10`); human sign-off on Part A completed 2026-12-16 | Rebuild and rerun workspace/FFI checks on `0.3.0`; live host checks remain open |
+| **Python (`0.2.0` verified; `0.3.0` aligned)** | Rebuilt `abi3` wheel installed in `.venv`, `gen_stub.py --check`, `bindings/python/tests` (`68 ok`), `tests/parity` (`9 ok`) (`2026-12-10`) | Rebuild and retest the `0.3.0` wheel once the toolchain is available; live host checks remain open |
 | **MCP** | `civkit-mcp` compiles & passes `cargo test` (`13` stdio tests incl. junction/path tests), rebuilt Release EXE (`2026-12-10`) | Live client smoke (Claude Desktop / IDE MCP client) if needed for release sign-off |
 | **MATLAB R2026a** | Rebuilt `dist/matlab/CivKit.mltbx` + synced `CivKit-MATLAB-Windows-x64-offline.zip`; **MATLAB R2026a `-batch` live check passed** on `15` calcs, `P0/P1` regressions, and DXF `F1–F5` (`2026-12-10`, Python `3.14` unsupported-version warning noted per MATLAB compat table) | Interactive GUI smoke of `CivKit` App launcher / Live Editor inside desktop MATLAB session |
 | **VS Code (`0.1.1`)** | Rebuilt `dist/python-editors/CivKit-VSCode.vsix` from rebuilt wheel (`2026-12-10`) | **Manual Live Host Test:** Install rebuilt VSIX in VS Code, run **CivKit: Select Python Interpreter** -> `.venv`, test **CivKit: Open Workbench** & JSON selection calculate over all **15** calculations |
 | **Desktop (`0.3.0-alpha.1`)** | Vite build (`equations.js` trace/prose updates, `worksheet.js` 33 scenarios including `C17`/`C19`, human-review status badges, scoped multi-span trace hover, conditional hints, all-15-calc VS Code & MATLAB previews), `src-tauri` `clippy` & `cargo test` (`6 ok`), local Windows NSIS build (`CivKit_0.3.0-alpha.1_x64-setup.exe`), CI builds Windows/macOS/Linux bundles on push | **Manual Clean-Machine & A11y Test:** Run refreshed Win/macOS/Linux installers on clean OS VMs offline, run all 15 forms, DXF + CSV save/reopen, and complete [ACCESSIBILITY.md](../ACCESSIBILITY.md) keyboard/scaling/screen-reader checks |
 | **AutoCAD 2027 & Civil 3D 2027** | Compiled Release `.NET 10` DLLs cleanly (`-warnaserror`) against `AutoCAD 2027` SDK (`AcCoreMgd`, `AcDbMgd`, `AcMgd`) + fresh `civkit_ffi.dll`; `CivKit.CadSmoke.dll` passed `F1–F5`; refreshed [release-candidates/v0.2.0-unverified/](../release-candidates/v0.2.0-unverified/README.md) ZIPs + SHA-256 | **Manual Live Host Test:** Follow [integrations/autocad/README.md#in-host-acceptance-checklist](../integrations/autocad/README.md#in-host-acceptance-checklist) (`NETLOAD` `CivKit.AutoCAD.dll` in AutoCAD 2027 & `CivKit.Civil3D.dll` in Civil 3D 2027 on `F1–F5` + unsaved edits + CSV export + offline check) |
 | **macOS / Xcode** | Rebuilt source bundle `dist/python-editors/CivKit-Xcode-source.zip` (`2026-12-10`) | **Blocked on macOS Hardware/Apple ID:** Build, sign, test Xcode Source Editor extension; sign & notarize public macOS `.dmg` |
+
+**Version note (2026-12-16):** The Pre-Sunday verification records above were run on the earlier package versions (`0.2.0`, `0.3.0-alpha.1`, `0.1.1`). The manifests now carry `0.3.0`; rebuilt 0.3.0 artifacts and live host re-tests remain open and are not claimed as completed.
 
 ---
 
