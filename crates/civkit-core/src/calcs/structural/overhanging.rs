@@ -355,6 +355,24 @@ fn moment_at_station(x: f64, w: f64, forces: &[(f64, f64)]) -> f64 {
     clean_zero(m)
 }
 
+/// Internal bending moment `M(x)` (sagging positive) from the right free end (`x >= x_b`),
+/// avoiding reaction cancellation on the right overhang and at support B.
+fn moment_from_right(x: f64, w: f64, l_total: f64, p_beam: f64, a: f64, p_r: f64) -> f64 {
+    let d_end = l_total - x;
+    let mut m = if w == 0.0 || d_end == 0.0 {
+        0.0
+    } else {
+        -0.5 * w * d_end * d_end
+    };
+    if p_r != 0.0 && d_end > 0.0 {
+        m -= p_r * d_end;
+    }
+    if p_beam != 0.0 && a > x {
+        m -= p_beam * (a - x);
+    }
+    clean_zero(m)
+}
+
 impl Calculation for OverhangingBeam {
     fn descriptor(&self) -> &Descriptor {
         &OVERHANGING_BEAM
@@ -383,9 +401,22 @@ impl Calculation for OverhangingBeam {
         );
 
         // A point load directly on a support transfers into that support and does not load the beam.
-        let p_at_a = if p != 0.0 && a == x_a { p } else { 0.0 };
-        let p_at_b = if p != 0.0 && a == x_b { p } else { 0.0 };
-        let p_beam = p - p_at_a - p_at_b;
+        // Use exact total_cmp (after normalizing -0.0) so clippy::float_cmp stays clean without
+        // snapping an off-support load into a support under extreme magnitudes.
+        let (p_at_a, p_at_b) = if p == 0.0 {
+            (0.0, 0.0)
+        } else if clean_zero(a).total_cmp(&clean_zero(x_a)).is_eq() {
+            (p, 0.0)
+        } else if clean_zero(a).total_cmp(&clean_zero(x_b)).is_eq() {
+            (0.0, p)
+        } else {
+            (0.0, 0.0)
+        };
+        let p_beam = if p_at_a == 0.0 && p_at_b == 0.0 {
+            p
+        } else {
+            0.0
+        };
 
         // Equilibrium about A and B for beam loads only. Computing both reactions
         // directly avoids catastrophic subtraction when a point load is very large.
@@ -476,18 +507,17 @@ impl Calculation for OverhangingBeam {
 
         let mut max_shear = 0.0_f64;
         let mut max_shear_pos = 0.0_f64;
-        let mut m_samples: Vec<(f64, f64)> = bps
-            .iter()
-            .map(|&s| {
-                // Pin/free outer ends with no applied end couples have zero bending moment identically.
-                let m = if s == 0.0 || s.total_cmp(&l_total).is_eq() {
-                    0.0
-                } else {
-                    moment_at_station(s, w, &forces)
-                };
-                (s, m)
-            })
-            .collect();
+        let moment_at = |s: f64| {
+            // Pin/free outer ends with no applied end couples have zero bending moment identically.
+            if s == 0.0 || s.total_cmp(&l_total).is_eq() {
+                0.0
+            } else if s >= x_b {
+                moment_from_right(s, w, l_total, p_beam, a, p_r)
+            } else {
+                moment_at_station(s, w, &forces)
+            }
+        };
+        let mut m_samples: Vec<(f64, f64)> = bps.iter().map(|&s| (s, moment_at(s))).collect();
 
         for win in bps.windows(2) {
             let (s0, s1) = (win[0], win[1]);
@@ -503,7 +533,7 @@ impl Calculation for OverhangingBeam {
             if w > 0.0 {
                 let x_zero = s0 + v0 / w;
                 if x_zero.is_finite() && x_zero > s0 && x_zero < s1 {
-                    m_samples.push((x_zero, moment_at_station(x_zero, w, &forces)));
+                    m_samples.push((x_zero, moment_at(x_zero)));
                 }
             }
         }
