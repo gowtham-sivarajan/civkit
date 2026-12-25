@@ -1,4 +1,4 @@
-// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-10 22:55 IST by Google Gemini (runtime model ID unavailable).
+// Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-25 15:35 IST by Google Gemini (runtime model ID unavailable).
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "./window-chrome";
@@ -305,7 +305,7 @@ function renderWorkspaceMode(workspace) {
     byId(id).hidden = Boolean(workspace);
   }
   byId("exit-workspace").hidden = !workspace;
-  byId("home-scope").textContent = workspace ? "WORKSPACE" : "LOCAL WORK";
+  byId("home-scope").textContent = workspace ? "Workspace" : "Local work";
   byId("home-title").textContent = workspace?.name ?? "Open local work";
   const path = byId("workspace-path");
   path.textContent = workspace?.path ?? "";

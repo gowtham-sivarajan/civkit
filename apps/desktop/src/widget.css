@@ -1,4 +1,4 @@
-/* Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-04 17:55 IST. */
+/* Provenance: OpenAI Codex (GPT-6, runtime model ID unavailable), last edited 2026-12-25 15:35 IST by Google Gemini (runtime model ID unavailable). */
 html:has(.orb-page),
 .orb-page {
   background: transparent;
@@ -11,14 +11,14 @@ html:has(.orb-page),
   inset: 8px 8px auto;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 40px;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border: 1px solid #36523c;
-  border-radius: 11px;
+  border-radius: 8px;
   background: #111912;
   color: var(--text);
-  font: 650 12px/1.3 var(--mono);
+  font: 500 12px/1.35 var(--mono);
 }
 
 #orb-task {
@@ -114,11 +114,11 @@ html:has(.orb-page),
 .orb-grip {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid #334039;
-  border-radius: 7px;
+  border-radius: 6px;
   background: #121714;
   color: var(--text);
   font: 16px/1 var(--mono);
@@ -126,24 +126,24 @@ html:has(.orb-page),
 
 .orb-control { cursor: pointer; }
 .orb-grip { cursor: move; user-select: none; }
-.orb-control svg { width: 16px; height: 16px; pointer-events: none; }
+.orb-control svg, .orb-grip svg { width: 16px; height: 16px; pointer-events: none; }
 
 .orb-value-actions {
   position: absolute;
   inset: auto 8px 8px;
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .orb-value-actions button,
 .orb-value-dialog > button {
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 1px solid #334039;
   border-radius: 6px;
   background: #121714;
   color: var(--text);
-  font: 650 11px/1.4 var(--mono);
+  font: 500 11px/1.4 var(--mono);
   cursor: pointer;
 }
 
@@ -152,31 +152,31 @@ html:has(.orb-page),
 
 .orb-value-dialog {
   max-width: calc(100% - 20px);
-  width: 234px;
+  width: 236px;
   max-height: calc(100% - 20px);
-  padding: 9px;
+  padding: 12px;
   border: 1px solid #334039;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #111713;
   color: var(--text);
   font: 12px/1.35 var(--mono);
 }
 .orb-value-dialog::backdrop { background: rgb(0 0 0 / .67); }
-.orb-value-dialog header { display: flex; align-items: start; justify-content: space-between; gap: .5rem; }
-.orb-value-dialog h1 { margin: 0; font: 700 13px/1.35 var(--mono); overflow-wrap: anywhere; }
+.orb-value-dialog header { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.orb-value-dialog h1 { margin: 0; font: 600 13px/1.35 var(--mono); overflow-wrap: anywhere; }
 .orb-value-dialog select,
 .orb-value-dialog textarea {
   width: 100%;
-  padding: 4px;
+  padding: 4px 8px;
   margin-bottom: 4px;
   color: var(--text);
   background: #080b09;
   border: 1px solid #334039;
-  border-radius: 4px;
+  border-radius: 6px;
   font: inherit;
 }
 .orb-value-dialog textarea { resize: none; }
-.orb-value-dialog p { margin: 4px 0 0; color: #a5aea6; font: 10px/1.3 var(--sans); }
+.orb-value-dialog p { margin: 4px 0 0; color: #a5aea6; font: 11px/1.35 var(--sans); }
 
 .orb-screen-reader {
   position: absolute;
